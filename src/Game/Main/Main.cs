@@ -18,6 +18,9 @@ namespace DLS.Game
 		public static readonly string LastUpdatedString = GetBuildDateString();
 		public static AppSettings ActiveAppSettings;
 
+		// The save folder from the settings, if it could not be used on startup (otherwise null)
+		public static string UnavailableSaveFolder { get; private set; }
+
 		public static Project ActiveProject { get; private set; }
 
 		public static Vector2Int FullScreenResolution => GameHost.DisplayResolution;
@@ -25,8 +28,9 @@ namespace DLS.Game
 
 		public static void Init(AudioState audioState)
 		{
-			SavePaths.EnsureDirectoryExists(SavePaths.ProjectsPath);
-			SaveAndApplyAppSettings(Loader.LoadAppSettings());
+			AppSettings settings = Loader.LoadAppSettings();
+			InitSaveFolder(settings.SaveFolder);
+			SaveAndApplyAppSettings(settings);
 			Main.audioState = audioState;
 		}
 
@@ -65,6 +69,41 @@ namespace DLS.Game
 		{
 			ActiveAppSettings.PanKeys = panKeys.ValidOrDefault();
 			Saver.SaveAppSettings(ActiveAppSettings);
+		}
+
+		// Use the save folder from the settings, or the default location for now if it isn't available (for example if the drive isn't connected).
+		static void InitSaveFolder(string saveFolder)
+		{
+			try
+			{
+				SavePaths.SetSaveFolder(saveFolder);
+			}
+			catch (Exception e) when (!string.IsNullOrEmpty(saveFolder))
+			{
+				Debug.LogError("Save folder is not available: " + e.Message);
+				UnavailableSaveFolder = saveFolder;
+				SavePaths.SetSaveFolder(null);
+			}
+		}
+
+		// Change the folder in which projects are saved (null for the default location). Existing projects are not moved.
+		// Saved immediately, without re-applying the display settings.
+		public static bool TrySetSaveFolder(string saveFolder, out string error)
+		{
+			try
+			{
+				SavePaths.SetSaveFolder(saveFolder);
+				ActiveAppSettings.SaveFolder = saveFolder;
+				Saver.SaveAppSettings(ActiveAppSettings);
+				UnavailableSaveFolder = null;
+				error = string.Empty;
+				return true;
+			}
+			catch (Exception e)
+			{
+				error = e is UnauthorizedAccessException ? "access denied" : e.Message; // (default message is too long to display, since it contains the path)
+				return false;
+			}
 		}
 
 		public static void LoadMainMenu()
@@ -109,7 +148,7 @@ namespace DLS.Game
 		{
 			try
 			{
-				string path = SavePaths.AllData;
+				string path = SavePaths.ProjectDataPath;
 
 				if (!Directory.Exists(path)) throw new DirectoryNotFoundException("Path does not exist: " + path);
 

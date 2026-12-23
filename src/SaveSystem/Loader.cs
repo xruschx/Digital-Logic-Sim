@@ -62,6 +62,9 @@ namespace DLS.SaveSystem
 		{
 			List<ProjectDescription> projectDescriptions = [];
 
+			// Save folder might be on a drive that has been disconnected
+			if (!Directory.Exists(SavePaths.ProjectsPath)) return [];
+
 			foreach (string dir in Directory.EnumerateDirectories(SavePaths.ProjectsPath))
 			{
 				try

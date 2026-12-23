@@ -135,6 +135,14 @@ namespace DLS.Graphics
 				case PopupKind.NamePopup_NewProject:
 					DrawNamePopup();
 					break;
+				case PopupKind.SaveFolder:
+					if (SaveFolderPopup.Draw())
+					{
+						activePopup = PopupKind.None;
+						EditedAppSettings.SaveFolder = Main.ActiveAppSettings.SaveFolder; // (has been saved already)
+					}
+
+					break;
 			}
 		}
 
@@ -153,6 +161,14 @@ namespace DLS.Graphics
 			float buttonWidth = 15;
 
 			int buttonIndex = UI.VerticalButtonGroup(menuButtonNames, theme.MainMenuButtonTheme, UI.Centre + Vector2.up * 6, new Vector2(buttonWidth, 0), false, true, 1);
+
+			if (Main.UnavailableSaveFolder != null)
+			{
+				Vector2 warningPos = UI.CentreBottom + Vector2.up * 8.5f;
+				string path = SaveFolderPopup.ShortenPath(Main.UnavailableSaveFolder, 60);
+				UI.DrawText("Save folder is not available: " + path, theme.FontRegular, theme.FontSizeRegular, warningPos, Anchor.Centre, Color.yellow);
+				UI.DrawText("Projects from the default folder are shown instead.", theme.FontRegular, theme.FontSizeRegular, warningPos + Vector2.down * 2, Anchor.Centre, Color.yellow);
+			}
 
 			if (buttonIndex == 0 || KeyboardShortcuts.MainMenu_NewProjectShortcutTriggered) // New project
 			{
@@ -316,6 +332,7 @@ namespace DLS.Graphics
 			float elementOriginRight = UI.Centre.x + regionWidth / 2;
 			Vector2 wheelSize = new(16, 2.5f);
 			Vector2 pos = new(labelOriginLeft, UI.Centre.y + 4);
+			using (UI.BeginDisabledScope(activePopup != PopupKind.None))
 			using (UI.BeginBoundsScope(true))
 			{
 				Draw.ID backgroundPanelID = UI.ReservePanel();
@@ -339,14 +356,27 @@ namespace DLS.Graphics
 				UI.DrawText("VSync", theme.FontRegular, theme.FontSizeRegular, pos, Anchor.CentreLeft, Color.white);
 				int vsyncSetting = UI.WheelSelector(EditedAppSettings.VSyncEnabled ? 1 : 0, SettingsWheelVSyncOptions, new Vector2(elementOriginRight, pos.y), wheelSize, theme.OptionsWheel, Anchor.CentreRight);
 				EditedAppSettings.VSyncEnabled = vsyncSetting == 1;
+				pos += Vector2.down * 4;
+
+				// -- Save folder --
+				UI.DrawText("Save folder", theme.FontRegular, theme.FontSizeRegular, pos, Anchor.CentreLeft, Color.white);
+				if (UI.Button("CHANGE", theme.MainMenuButtonTheme, new Vector2(elementOriginRight, pos.y), wheelSize, true, false, false, Anchor.CentreRight))
+				{
+					SaveFolderPopup.Open();
+					activePopup = PopupKind.SaveFolder;
+				}
+
+				pos += Vector2.down * 2.75f;
+				string saveFolderPath = SaveFolderPopup.ShortenPath(SavePaths.ProjectDataPath, regionWidth);
+				UI.DrawText(saveFolderPath, theme.FontRegular, theme.FontSizeRegular, pos, Anchor.CentreLeft, new Color(1, 1, 1, 0.5f));
 
 				// Background panel
 				UI.ModifyPanel(backgroundPanelID, UI.GetCurrentBoundsScope().Centre, UI.GetCurrentBoundsScope().Size + Vector2.one * 3, ColHelper.MakeCol255(37, 37, 43));
 			}
 
 			Vector2 buttonPos = UI.PrevBounds.BottomLeft + Vector2.down * DrawSettings.VerticalButtonSpacing;
-			settingsButtonGroupStates[0] = true;
-			settingsButtonGroupStates[1] = true;
+			settingsButtonGroupStates[0] = activePopup == PopupKind.None;
+			settingsButtonGroupStates[1] = activePopup == PopupKind.None;
 
 			int buttonIndex = UI.HorizontalButtonGroup(settingsButtonGroupNames, settingsButtonGroupStates, theme.MainMenuButtonTheme, buttonPos, UI.PrevBounds.Width, UILayoutHelper.DefaultSpacing, 0, Anchor.TopLeft);
 
@@ -514,7 +544,8 @@ namespace DLS.Graphics
 			DeleteConfirmation,
 			NamePopup_RenameProject,
 			NamePopup_DuplicateProject,
-			NamePopup_NewProject
+			NamePopup_NewProject,
+			SaveFolder
 		}
 	}
 }

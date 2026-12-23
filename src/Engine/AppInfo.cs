@@ -7,7 +7,7 @@ namespace Seb.Engine
 	public static class AppInfo
 	{
 		const string CompanyName = "SebastianLague";
-		const string ProductName = "Digital-Logic-Sim";
+		public const string ProductName = "Digital-Logic-Sim";
 
 #if DEBUG
 		public static bool IsDebugBuild => true;
