@@ -90,13 +90,19 @@ namespace DLS.Graphics
 
 			UI.DrawFullscreenPanel(ColHelper.MakeCol255(47, 47, 53));
 			const string title = "DIGITAL LOGIC SIM";
+			const string subTitle = "EVOLUTION";
 			const float titleFontSize = 11.5f;
-			const float titleHeight = 24;
+			const float titleHeight = 26.5f;
+			const float subTitleFontSize = 10;
+			const float subTitleHeight = titleHeight - 7.8f; // leaves room for the title above, and the open project panel below
 			const float shaddowOffset = -0.33f;
+			const float subTitleShaddowOffset = shaddowOffset * subTitleFontSize / titleFontSize; // same proportions as the title
 			Color shadowCol = ColHelper.MakeCol255(87, 94, 230);
 
 			UI.DrawText(title, FontType.Born2bSporty, titleFontSize, UI.Centre + Vector2.up * (titleHeight + shaddowOffset), Anchor.CentreTop, shadowCol);
 			UI.DrawText(title, FontType.Born2bSporty, titleFontSize, UI.Centre + Vector2.up * titleHeight, Anchor.CentreTop, Color.white);
+			UI.DrawText(subTitle, FontType.Born2bSporty, subTitleFontSize, UI.Centre + Vector2.up * (subTitleHeight + subTitleShaddowOffset), Anchor.CentreTop, shadowCol);
+			UI.DrawText(subTitle, FontType.Born2bSporty, subTitleFontSize, UI.Centre + Vector2.up * subTitleHeight, Anchor.CentreTop, Color.white);
 			DrawVersionInfo();
 
 			switch (activeMenuScreen)
@@ -184,8 +190,8 @@ namespace DLS.Graphics
 			const int openButtonIndex = 4;
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 
-			Vector2 pos = UI.Centre + new Vector2(0, -1);
-			Vector2 size = new(68, 32);
+			Vector2 pos = UI.Centre + new Vector2(0, -2.75f);
+			Vector2 size = new(68, 28.5f);
 
 			UI.DrawScrollView(ID_ProjectsScrollView, pos, size, Anchor.Centre, theme.ScrollTheme, loadProjectScrollViewDrawer);
 			ButtonTheme buttonTheme = DrawSettings.ActiveUITheme.MainMenuButtonTheme;
