@@ -13,6 +13,10 @@ namespace DLS.Simulation
 		// (can also be used for other arbitrary chip-specific data)
 		public readonly uint[] InternalState = [];
 		public readonly bool IsBuiltin;
+
+		// Simulation behaviour (null for custom chips, since these are simulated by processing their subchips)
+		public readonly IBuiltinChip BuiltinChip;
+
 		public SimPin[] InputPins = [];
 		public int numConnectedInputs;
 
@@ -52,41 +56,10 @@ namespace DLS.Simulation
 				}
 			}
 
-			// ---- Initialize internal state ----
-			const int addressSize_8Bit = 256;
-
-			if (ChipType is ChipType.DisplayRGB)
+			if (IsBuiltin)
 			{
-				// first 256 bits = display buffer, next 256 bits = back buffer, last bit = clock state (to allow edge-trigger behaviour)
-				InternalState = new uint[addressSize_8Bit * 2 + 1];
-			}
-			else if (ChipType is ChipType.DisplayDot)
-			{
-				// first 256 bits = display buffer, next 256 bits = back buffer, last bit = clock state (to allow edge-trigger behaviour)
-				InternalState = new uint[addressSize_8Bit * 2 + 1];
-			}
-			else if (ChipType is ChipType.dev_Ram_8Bit)
-			{
-				InternalState = new uint[addressSize_8Bit + 1]; // +1 for clock state (to allow edge-trigger behaviour)
-
-				// Initialize memory contents to random state
-				Span<byte> randomBytes = stackalloc byte[4];
-				for (int i = 0; i < InternalState.Length - 1; i++)
-				{
-					Simulator.rng.NextBytes(randomBytes);
-					InternalState[i] = BitConverter.ToUInt32(randomBytes);
-				}
-			}
-			else if (ChipType is ChipType.IC_74LS173)
-			{
-				// Stored bits, clock state. Clock starts out as high so that a clock input which is already high on startup isn't seen as a rising edge
-				InternalState = [0, 1];
-			}
-			// Load in serialized persistent state (rom data, etc.)
-			else if (internalState is { Length: > 0 })
-			{
-				InternalState = new uint[internalState.Length];
-				UpdateInternalState(internalState);
+				BuiltinChip = BuiltinChipRegistry.Get(ChipType);
+				InternalState = BuiltinChip.CreateInternalState(internalState);
 			}
 		}
 

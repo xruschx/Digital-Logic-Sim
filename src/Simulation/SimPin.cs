@@ -35,6 +35,18 @@ namespace DLS.Simulation
 
 		public bool FirstBitHigh => PinState.FirstBitHigh(State);
 
+		// Combine the states of four consecutive 1-bit pins into a single value (first pin is the least significant bit)
+		public static uint Read4Bits(SimPin[] pins, int firstPinIndex)
+		{
+			uint value = 0;
+			for (int i = 0; i < 4; i++)
+			{
+				if (pins[firstPinIndex + i].FirstBitHigh) value |= 1u << i;
+			}
+
+			return value;
+		}
+
 		public void PropagateSignal()
 		{
 			int length = ConnectedTargetPins.Length;

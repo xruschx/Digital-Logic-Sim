@@ -1,0 +1,63 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using DLS.Description;
+
+namespace DLS.Simulation
+{
+	// List of all built-in chips
+	public static class BuiltinChipRegistry
+	{
+		public static readonly IBuiltinChip[] All =
+		[
+			// ---- I/O Pins ----
+			new InputOutputPinChip(ChipType.In_1Bit, true, PinBitCount.Bit1),
+			new InputOutputPinChip(ChipType.Out_1Bit, false, PinBitCount.Bit1),
+			new InputOutputPinChip(ChipType.In_4Bit, true, PinBitCount.Bit4),
+			new InputOutputPinChip(ChipType.Out_4Bit, false, PinBitCount.Bit4),
+			new InputOutputPinChip(ChipType.In_8Bit, true, PinBitCount.Bit8),
+			new InputOutputPinChip(ChipType.Out_8Bit, false, PinBitCount.Bit8),
+			new KeyChip(),
+			// ---- Basic Chips ----
+			new NandChip(),
+			new TriStateBufferChip(),
+			new ClockChip(),
+			new PulseChip(),
+			// ---- Memory ----
+			new Ram8BitChip(),
+			new Rom256x16Chip(),
+			// ---- Merge / Split ----
+			new Split4To1BitChip(),
+			new Split8To4BitChip(),
+			new Split8To1BitChip(),
+			new Merge1To8BitChip(),
+			new Merge1To4BitChip(),
+			new Merge4To8BitChip(),
+			// ---- Displays ----
+			new SevenSegmentDisplayChip(),
+			new DisplayRGBChip(),
+			new DisplayDotChip(),
+			new DisplayLEDChip(),
+			// ---- Buses ----
+			new BusChip(ChipType.Bus_1Bit, PinBitCount.Bit1),
+			new BusTerminusChip(ChipType.BusTerminus_1Bit, PinBitCount.Bit1),
+			new BusChip(ChipType.Bus_4Bit, PinBitCount.Bit4),
+			new BusTerminusChip(ChipType.BusTerminus_4Bit, PinBitCount.Bit4),
+			new BusChip(ChipType.Bus_8Bit, PinBitCount.Bit8),
+			new BusTerminusChip(ChipType.BusTerminus_8Bit, PinBitCount.Bit8),
+			// ---- Audio ----
+			new BuzzerChip(),
+			// ---- Integrated Circuits (74LS series) ----
+			new IC74LS173Chip(),
+			new IC74LS181Chip()
+		];
+
+		static readonly Dictionary<ChipType, IBuiltinChip> chipsByType = All.ToDictionary(chip => chip.ChipType);
+
+		public static IBuiltinChip Get(ChipType type)
+		{
+			if (chipsByType.TryGetValue(type, out IBuiltinChip chip)) return chip;
+			throw new NotImplementedException($"Chip type {type} is not registered in {nameof(BuiltinChipRegistry)}");
+		}
+	}
+}
