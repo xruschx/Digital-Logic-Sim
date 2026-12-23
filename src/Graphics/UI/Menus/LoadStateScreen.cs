@@ -53,7 +53,7 @@ namespace DLS.Graphics
 			selectedIndex = -1;
 			states = Loader.LoadAllWorkStateInfos();
 			descriptions = states.Select(s => s.ProjectName + "  >  " + GetChipDisplayName(s)).ToArray();
-			saveTimes = states.Select(s => s.SaveTime.ToString("d MMMM yyyy  HH:mm", CultureInfo.InvariantCulture)).ToArray();
+			saveTimes = states.Select(s => s.SaveTime.ToString("d MMM yyyy  HH:mm", CultureInfo.InvariantCulture)).ToArray();
 
 			static string GetChipDisplayName(WorkStateInfo state) => string.IsNullOrEmpty(state.ChipName) ? "(unnamed chip)" : state.ChipName;
 		}
@@ -97,7 +97,7 @@ namespace DLS.Graphics
 
 		static void DrawStates(Vector2 topLeft, float width, bool isLayoutPass)
 		{
-			const float timePad = 1;
+			const float textPad = 1;
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 
 			for (int i = 0; i < states.Length; i++)
@@ -106,13 +106,13 @@ namespace DLS.Graphics
 				float alpha = states[i].Problem == null ? 1 : 0.5f;
 				buttonTheme.textCols.normal.a = alpha;
 
-				if (UI.Button(descriptions[i], buttonTheme, topLeft, new Vector2(width, 0), interactable, false, true, Anchor.TopLeft))
+				if (UI.Button(descriptions[i], buttonTheme, topLeft, new Vector2(width, 0), interactable, false, true, Anchor.TopLeft, true, textPad))
 				{
 					selectedIndex = i;
 				}
 
 				topLeft = UI.PrevBounds.BottomLeft;
-				Vector2 timePos = UI.PrevBounds.CentreRight + Vector2.left * timePad;
+				Vector2 timePos = UI.PrevBounds.CentreRight + Vector2.left * textPad;
 				UI.DrawText(saveTimes[i], buttonTheme.font, buttonTheme.fontSize, timePos, Anchor.TextCentreRight, new Color(1, 1, 1, 0.6f * alpha));
 			}
 		}
