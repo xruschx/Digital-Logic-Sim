@@ -7,6 +7,8 @@ namespace DLS.Description
 	{
 		public static string GetName(ChipType type) => BuiltinChipRegistry.Get(type).Name;
 
+		public static string GetSummary(ChipType type) => type == ChipType.Custom ? null : BuiltinChipRegistry.Get(type).Summary;
+
 		public static bool IsBusType(ChipType type) => IsBusOriginType(type) || IsBusTerminusType(type);
 
 		public static bool IsBusOriginType(ChipType type) => type is ChipType.Bus_1Bit or ChipType.Bus_4Bit or ChipType.Bus_8Bit;

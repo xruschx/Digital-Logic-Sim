@@ -8,6 +8,7 @@ namespace DLS.Simulation
 	{
 		public ChipType ChipType => ChipType.IC_74LS273;
 		public string Name => "74LS273";
+		public string Summary => "Octal D flip-flop";
 
 		// Pin names are from the datasheet (with '/' for active-low, which is displayed as a line above the name), and pin IDs are the pin numbers
 		// of the 20-pin package. The power pins are left out: 10 (GND) and 20 (VCC).

@@ -8,6 +8,7 @@ namespace DLS.Simulation
 	{
 		public ChipType ChipType => ChipType.IC_74LS157;
 		public string Name => "74LS157";
+		public string Summary => "Quad 2-to-1 line data selector";
 
 		// Pin names are from the datasheet (with '/' for active-low, which is displayed as a line above the name), and pin IDs are the pin numbers
 		// of the 16-pin package. The power pins are left out: 8 (GND) and 16 (VCC).

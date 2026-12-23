@@ -8,6 +8,7 @@ namespace DLS.Simulation
 	{
 		public ChipType ChipType => ChipType.IC_74LS107;
 		public string Name => "74LS107";
+		public string Summary => "Dual JK flip-flop";
 
 		// Pin names are from the datasheet (with '/' for active-low, which is displayed as a line above the name), and pin IDs are the pin numbers
 		// of the 14-pin package. The power pins are left out: 7 (GND) and 14 (VCC).

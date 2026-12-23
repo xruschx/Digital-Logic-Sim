@@ -337,13 +337,19 @@ namespace Seb.Vis.UI
 
 		public static void DrawText(string text, FontType font, float fontSize, Vector2 pos, Anchor anchor, Color col)
 		{
+			DrawTextOverlay(text, font, fontSize, pos, anchor, col);
+
+			TextRenderer.BoundingBox bounds = Draw.CalculateTextBounds(text.AsSpan(), font, fontSize, pos, anchor);
+			OnFinishedDrawingUIElement(bounds.Centre, bounds.Size);
+		}
+
+		// Draw text on top of an existing element, without it being treated as an element of its own (so has no effect on PrevBounds, etc.)
+		public static void DrawTextOverlay(string text, FontType font, float fontSize, Vector2 pos, Anchor anchor, Color col)
+		{
 			if (IsRendering)
 			{
 				Draw.Text(font, text, fontSize * scale, UIToScreenSpace(pos), anchor, col);
 			}
-
-			TextRenderer.BoundingBox bounds = Draw.CalculateTextBounds(text.AsSpan(), font, fontSize, pos, anchor);
-			OnFinishedDrawingUIElement(bounds.Centre, bounds.Size);
 		}
 
 		public static Vector2 CalculateTextSize(ReadOnlySpan<char> text, float fontSize, FontType font) => Draw.CalculateTextBoundsSize(text, fontSize, font);

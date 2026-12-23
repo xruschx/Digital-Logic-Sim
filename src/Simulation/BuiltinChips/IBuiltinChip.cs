@@ -11,6 +11,9 @@ namespace DLS.Simulation
 		ChipType ChipType { get; }
 		string Name { get; }
 
+		// Short explanation of what the chip is, displayed next to its name in the library (optional)
+		string Summary => null;
+
 		// Create description of the pins and appearance (see helper functions in BuiltinChipCreator)
 		ChipDescription CreateDescription();
 

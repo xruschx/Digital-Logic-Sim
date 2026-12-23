@@ -7,6 +7,7 @@ namespace DLS.Simulation
 	{
 		public override ChipType ChipType => ChipType.IC_74LS00;
 		public override string Name => "74LS00";
+		public override string Summary => "Quad NAND gate";
 
 		protected override uint CalculateGate(uint a, uint b) => (a & b) ^ 1;
 	}

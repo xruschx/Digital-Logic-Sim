@@ -11,6 +11,7 @@ namespace DLS.Simulation
 
 		public abstract ChipType ChipType { get; }
 		public abstract string Name { get; }
+		public abstract string Summary { get; }
 
 		// Logic function of a single gate (inputs and output are either 0 or 1)
 		protected abstract uint CalculateGate(uint a, uint b);

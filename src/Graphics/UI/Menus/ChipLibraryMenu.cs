@@ -63,6 +63,8 @@ namespace DLS.Graphics
 
 		static Project project => Project.ActiveProject;
 
+		static bool popupHasFocus => creatingNewCollection || renamingCollection || isConfirmingChipDeletion || isConfirmingCollectionDeletion;
+
 		public static void DrawMenu()
 		{
 			MenuHelper.DrawBackgroundOverlay();
@@ -70,8 +72,8 @@ namespace DLS.Graphics
 
 			const float interPanelSpacing = 1.5f;
 			const float menuOffsetY = 1.13f;
-			const float starredPanelWidthT = 0.35f;
-			const float collectionPanelWidthT = 0.37f;
+			const float starredPanelWidthT = 0.3f;
+			const float collectionPanelWidthT = 0.42f;
 			const float selectedPanelWidthT = 1 - (starredPanelWidthT + collectionPanelWidthT);
 
 			float panelWidthSum = UI.Width - interPanelSpacing * 2 - panelEdgePadding.x * 2;
@@ -86,7 +88,6 @@ namespace DLS.Graphics
 
 			isScrolling = UI.GetScrollbarState(ID_CollectionsScrollbar).isDragging || UI.GetScrollbarState(ID_StarredScrollbar).isDragging;
 
-			bool popupHasFocus = creatingNewCollection || renamingCollection || isConfirmingChipDeletion || isConfirmingCollectionDeletion;
 
 			using (UI.BeginDisabledScope(popupHasFocus))
 			{
@@ -190,6 +191,7 @@ namespace DLS.Graphics
 					ButtonTheme activeChipTheme = collectionIndex == selectedCollectionIndex && chipIndex == selectedChipInCollectionIndex ? ActiveUITheme.ChipLibraryChipToggleOn : ActiveUITheme.ChipLibraryChipToggleOff;
 					Vector2 chipLabelPos = new(topLeft.x + nestedInset, UI.PrevBounds.Bottom - UILayoutHelper.DefaultSpacing);
 					bool chipPressed = UI.Button(chipName, activeChipTheme, chipLabelPos, new Vector2(width - nestedInset, 2), true, false, false, Anchor.TopLeft, true, 1, isScrolling);
+					DrawChipSummary(chipName, activeChipTheme, UI.PrevBounds);
 					if (chipPressed)
 					{
 						bool alreadySelected = selectedChipInCollectionIndex == chipIndex && collectionHighlighted;
@@ -206,6 +208,22 @@ namespace DLS.Graphics
 					}
 				}
 			}
+		}
+
+		// Draw short explanation of what the chip is (if it has one) next to its name
+		static void DrawChipSummary(string chipName, ButtonTheme theme, Bounds2D buttonBounds)
+		{
+			const float offsetX = 8.5f; // leaves space for names of the integrated circuits, so that the summaries are aligned with one another
+			const float fontScale = 0.75f;
+
+			if (!project.chipLibrary.TryGetChipDescription(chipName, out ChipDescription description)) return;
+			string summary = ChipTypeHelper.GetSummary(description.ChipType);
+			if (string.IsNullOrEmpty(summary)) return;
+
+			bool mouseOver = UI.MouseInsideBounds(buttonBounds) && Draw.IsPointInsideActiveMask(InputHelper.MousePos) && !isScrolling;
+			Color col = theme.textCols.GetCol(mouseOver, InputHelper.IsMouseHeld(MouseButton.Left), !popupHasFocus);
+
+			UI.DrawTextOverlay(summary, theme.font, theme.fontSize * fontScale, buttonBounds.CentreLeft + Vector2.right * offsetX, Anchor.TextCentreLeft, col);
 		}
 
 		static void DrawSelectedItemPanel(Vector2 topLeft, Vector2 size)

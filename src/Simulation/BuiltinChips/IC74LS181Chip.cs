@@ -8,6 +8,7 @@ namespace DLS.Simulation
 	{
 		public ChipType ChipType => ChipType.IC_74LS181;
 		public string Name => "74LS181";
+		public string Summary => "4-bit arithmetic logic unit";
 
 		// Pin names are from the datasheet (with '/' for active-low, which is displayed as a line above the name), and pin IDs are the pin numbers
 		// of the 24-pin package. The power pins are left out: 12 (GND) and 24 (VCC).
