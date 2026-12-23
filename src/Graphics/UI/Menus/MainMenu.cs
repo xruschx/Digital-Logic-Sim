@@ -407,7 +407,7 @@ namespace DLS.Graphics
 
 			if (activePopup == PopupKind.None && UI.MouseInsideBounds(saveFolderPathBounds))
 			{
-				MenuHelper.DrawTooltip(SavePaths.ProjectDataPath, saveFolderPathBounds.CentreTop);
+				MenuHelper.DrawTooltip(SavePaths.ProjectDataPath, saveFolderPathBounds.CentreTop, Anchor.CentreBottom);
 			}
 
 			if (buttonIndex == 0)

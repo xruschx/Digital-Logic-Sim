@@ -68,7 +68,7 @@ namespace DLS.Graphics
 			if (SidebarUI.IsEnabled && menuToDraw is not (MenuType.ChipCustomization or MenuType.ChipLibrary))
 			{
 				int numBanners = (showSimPausedBanner ? 1 : 0) + (showViewedChipsBanner ? 1 : 0);
-				SidebarUI.Draw(BottomBarUI.Height, UI.Height - numBanners * DrawSettings.InfoBarHeight);
+				SidebarUI.Draw(UI.Height - numBanners * DrawSettings.InfoBarHeight);
 			}
 
 			if (menuToDraw != MenuType.ChipCustomization) BottomBarUI.DrawUI(project);
@@ -91,6 +91,7 @@ namespace DLS.Graphics
 				StatusMessageUI.Draw();
 			}
 
+			ChipTooltipUI.Draw();
 			ContextMenu.Update();
 		}
 

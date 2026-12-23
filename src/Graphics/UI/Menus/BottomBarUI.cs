@@ -17,6 +17,7 @@ namespace DLS.Graphics
 		const float buttonHeight = barHeight - padY * 2;
 		const float scrollbarHeight = 0.8f;
 		const float minScrollHandleWidth = 4;
+		const float tooltipSpacing = 0.5f;
 
 		const string shortcutTextCol = "<color=#666666ff>";
 
@@ -56,16 +57,19 @@ namespace DLS.Graphics
 		static ChipCollection activeCollection;
 		static Vector2 collectionPopupBottomLeft;
 		static Bounds2D barBounds_ScreenSpace;
+		static Bounds2D menuButtonBounds;
 
-		// Height of the bar, including the scrollbar below the buttons (which is only displayed if needed)
-		public static float Height => barHeight + ScrollbarRegionHeight;
+		// Height of the bar, including the scrollbar below the buttons (which is only displayed if needed).
+		// Note: there is no bottom bar while the sidebar is enabled, since that contains the menu button as well.
+		public static float Height => SidebarUI.IsEnabled ? 0 : barHeight + ScrollbarRegionHeight;
 		static float ScrollbarRegionHeight => chipBarOverflows ? scrollbarHeight + padY : 0;
 
 		static bool MenuButtonsAndShortcutsEnabled => Project.ActiveProject.CanEditViewedChip;
 
 		public static void DrawUI(Project project)
 		{
-			DrawBottomBar(project);
+			if (SidebarUI.IsEnabled) Reset();
+			else DrawBottomBar(project);
 
 			if (UIDrawer.ActiveMenu == UIDrawer.MenuType.BottomBarMenuPopup)
 			{
@@ -88,8 +92,15 @@ namespace DLS.Graphics
 				menuWidth = Mathf.Max(menuWidth, Draw.CalculateTextBoundsSize(text.AsSpan(), theme.fontSize, theme.font).x + textPad * 2);
 			}
 
-			Vector2 pos = new(buttonSpacing, Height + buttonSpacing);
 			Vector2 size = new(menuWidth, buttonHeight);
+			Vector2 pos = new(buttonSpacing, Height + buttonSpacing);
+			if (SidebarUI.IsEnabled)
+			{
+				// Open to the left of the sidebar, starting at the height of the menu button
+				pos.x = UI.Width - SidebarUI.Width - buttonSpacing - menuWidth;
+				pos.y = menuButtonBounds.Top - buttonSpacing - buttonHeight * menuButtonNames.Length;
+			}
+
 			Draw.ID panelID = UI.ReservePanel();
 
 			using (UI.BeginBoundsScope(true))
@@ -158,22 +169,7 @@ namespace DLS.Graphics
 
 			// Menu toggle button
 			float buttonPosY = ScrollbarRegionHeight + padY;
-			Vector2 menuButtonPos = new(buttonSpacing, buttonPosY);
-			Vector2 menuButtonSize = new(1.5f, buttonHeight);
-			bool menuButtonEnabled = !inOtherMenu;
-
-			if (UI.Button("MENU", theme.MenuButtonTheme, menuButtonPos, menuButtonSize, menuButtonEnabled, true, false, Anchor.BottomLeft, ignoreInputs: ignoreInputs))
-			{
-				UIDrawer.ToggleBottomPopupMenu();
-				toggleMenuFrame = Time.frameCount;
-			}
-
-			// Starred chips are displayed in the sidebar instead
-			if (SidebarUI.IsEnabled)
-			{
-				Reset();
-				return;
-			}
+			DrawMenuButton(new Vector2(buttonSpacing, buttonPosY), Anchor.BottomLeft, !inOtherMenu, ignoreInputs);
 
 			// Chips
 			ButtonTheme buttonTheme = theme.ChipButton;
@@ -264,7 +260,10 @@ namespace DLS.Graphics
 					{
 						ContextMenu.OpenBottomBarContextMenu(starred.Name, starred.IsCollection, false);
 					}
-
+					else if (!starred.IsCollection && activeCollection == null && !ignoreInputs && UI.MouseInsideBounds(UI.PrevBounds) && Draw.IsPointInsideActiveMask(InputHelper.MousePos))
+					{
+						ChipTooltipUI.Show(starred.Name, new Vector2(UI.PrevBounds.Centre.x, Height + tooltipSpacing), Anchor.CentreBottom);
+					}
 
 					buttonPosX += UI.PrevBounds.Width + buttonSpacing;
 				}
@@ -276,6 +275,18 @@ namespace DLS.Graphics
 
 			DrawCollectionsPopup();
 			chipBarOverflows = chipBarTotalWidthLastFrame > chipButtonRegionWidth;
+		}
+
+		// Button for opening/closing the popup menu (displayed in the bottom bar, or in the sidebar if that is enabled)
+		public static void DrawMenuButton(Vector2 pos, Anchor anchor, bool enabled, bool ignoreInputs)
+		{
+			if (UI.Button("MENU", DrawSettings.ActiveUITheme.MenuButtonTheme, pos, new Vector2(1.5f, buttonHeight), enabled, true, false, anchor, ignoreInputs: ignoreInputs))
+			{
+				UIDrawer.ToggleBottomPopupMenu();
+				toggleMenuFrame = Time.frameCount;
+			}
+
+			menuButtonBounds = UI.PrevBounds;
 		}
 
 		// Scrollbar for the chip buttons, displayed below them. Can be dragged, or clicked at any position to jump there.
@@ -418,6 +429,13 @@ namespace DLS.Graphics
 				{
 					ContextMenu.OpenBottomBarContextMenu(chipName, false, true);
 					openedContextMenu = true;
+				}
+				else if (!ignoreInputs && UI.MouseInsideBounds(UI.PrevBounds))
+				{
+					// Display to the side, so that the other chips in the collection aren't covered
+					bool showOnLeft = UI.PrevBounds.Centre.x > UI.HalfWidth;
+					Vector2 tooltipPos = showOnLeft ? UI.PrevBounds.CentreLeft + Vector2.left * (buttonSpacing + tooltipSpacing) : UI.PrevBounds.CentreRight + Vector2.right * (buttonSpacing + tooltipSpacing);
+					ChipTooltipUI.Show(chipName, tooltipPos, showOnLeft ? Anchor.CentreRight : Anchor.CentreLeft);
 				}
 
 				bottomLeftCurr = UI.PrevBounds.TopLeft + Vector2.up * buttonSpacing;

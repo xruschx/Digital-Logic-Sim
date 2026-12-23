@@ -85,8 +85,8 @@ namespace DLS.Graphics
 			DrawLeftAlignTextWithBackground(text, topLeft, new Vector2(width, 2.3f), Anchor.TopLeft, textCol, bgCol, true);
 		}
 
-		// Draw box with the full text above the given position. Text which is too wide for the screen is split over multiple lines (at any character).
-		public static void DrawTooltip(string text, Vector2 bottomCentre)
+		// Draw box with the full text at the given position (moved if needed to stay on the screen). Text which is too wide for the screen is split over multiple lines (at any character).
+		public static void DrawTooltip(string text, Vector2 pos, Anchor anchor, float opacity = 1)
 		{
 			const float maxTextWidth = 90;
 			const float lineHeight = 2;
@@ -98,13 +98,16 @@ namespace DLS.Graphics
 
 			UI.StartNewLayer();
 			Vector2 size = new(textWidth + pad * 2, lines.Length * lineHeight + pad);
-			Bounds2D bounds = Bounds2D.CreateFromCentreAndSize(bottomCentre + Vector2.up * (size.y / 2), size);
-			DrawReservedMenuPanel(UI.ReservePanel(), bounds, false);
+			Vector2 centre = UILayoutHelper.CalculateCentre(pos, size, anchor);
+			centre.x = Mathf.Clamp(centre.x, size.x / 2, UI.Width - size.x / 2);
+			centre.y = Mathf.Clamp(centre.y, size.y / 2, UI.Height - size.y / 2);
+			Bounds2D bounds = Bounds2D.CreateFromCentreAndSize(centre, size);
+			DrawReservedMenuPanel(UI.ReservePanel(), bounds, false, opacity);
 
 			for (int i = 0; i < lines.Length; i++)
 			{
 				Vector2 linePos = bounds.TopLeft + new Vector2(pad, -(pad + lineHeight) / 2 - i * lineHeight);
-				DrawText(lines[i], linePos, Anchor.TextCentreLeft, Color.white);
+				DrawText(lines[i], linePos, Anchor.TextCentreLeft, new Color(1, 1, 1, opacity));
 			}
 		}
 
@@ -113,13 +116,15 @@ namespace DLS.Graphics
 			UI.DrawFullscreenPanel(Theme.MenuBackgroundOverlayCol);
 		}
 
-		public static void DrawReservedMenuPanel(Draw.ID panelID, Bounds2D contentBounds, bool pad = true)
+		public static void DrawReservedMenuPanel(Draw.ID panelID, Bounds2D contentBounds, bool pad = true, float opacity = 1)
 		{
 			if (pad) contentBounds = Bounds2D.Grow(contentBounds, PanelUIPadding);
-			UI.ModifyPanel(panelID, contentBounds, Theme.MenuPanelCol);
-
+			Color panelCol = Theme.MenuPanelCol;
+			panelCol.a *= opacity;
+			UI.ModifyPanel(panelID, contentBounds, panelCol);
 
 			Color outlineCol = ColHelper.MakeCol(0.26f);
+			outlineCol.a *= opacity;
 			float outlineWidth = 0.05f;
 
 			UI.DrawLine(contentBounds.BottomLeft, contentBounds.TopLeft, outlineWidth, outlineCol);

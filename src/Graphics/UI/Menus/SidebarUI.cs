@@ -10,15 +10,18 @@ using Seb.Vis.UI;
 
 namespace DLS.Graphics
 {
-	// List of starred chips on the right side of the screen. Can be chosen in the preferences as an alternative to displaying these in the bottom bar.
+	// Menu button and list of starred chips on the right side of the screen. Can be chosen in the preferences as an alternative to the bottom bar.
 	public static class SidebarUI
 	{
 		const float minWidth = 16;
 		const float panelPad = 0.5f;
+
+		const float menuButtonPadY = 0.3f;
 		const float entryHeight = 2;
 		const float entryTextPad = 1;
 		const float nestedInset = 1.75f;
 		const float arrowRegionWidth = 2;
+		const float tooltipSpacing = 0.5f;
 
 		static readonly UIHandle ID_ScrollView = new("Sidebar_ScrollView");
 		static readonly UI.ScrollViewDrawElementFunc drawEntry = DrawEntry;
@@ -35,19 +38,20 @@ namespace DLS.Graphics
 		// Width of the region at the right of the screen which is covered by the sidebar
 		public static float Width => IsEnabled ? CalculateWidth() : 0;
 
-		// Draw between the given heights (it only takes up as much of the width as needed)
-		public static void Draw(float bottom, float top)
+		// Draw from the bottom of the screen up to the given height (it only takes up as much of the width as needed)
+		public static void Draw(float top)
 		{
 			ScrollViewTheme scrollTheme = DrawSettings.ActiveUITheme.ScrollTheme;
 			bool inOtherMenu = UIDrawer.ActiveMenu is not (UIDrawer.MenuType.BottomBarMenuPopup or UIDrawer.MenuType.None);
 			chipsEnabled = !inOtherMenu && project.CanEditViewedChip;
 			ignoreInputs = inOtherMenu || ContextMenu.HasFocus() || InputHelper.IsMouseHeld(MouseButton.Middle) || UI.GetScrollbarState(ID_ScrollView).isDragging;
 
-			Bounds2D bounds = new(new Vector2(UI.Width - Width, bottom), new Vector2(UI.Width, top));
+			Bounds2D bounds = new(new Vector2(UI.Width - Width, 0), new Vector2(UI.Width, top));
 			UI.DrawPanel(bounds, DrawSettings.ActiveUITheme.StarredBarCol);
-			MenuHelper.DrawPanelHeader("STARRED", bounds.TopLeft, bounds.Width);
+			// (aligned with the entries of the list)
+			BottomBarUI.DrawMenuButton(bounds.TopLeft + new Vector2(panelPad + scrollTheme.padding, -menuButtonPadY), Anchor.TopLeft, !inOtherMenu, ignoreInputs);
 
-			Vector2 listTopLeft = UI.PrevBounds.BottomLeft + new Vector2(panelPad, 0);
+			Vector2 listTopLeft = new(bounds.Left + panelPad, UI.PrevBounds.Bottom);
 			Vector2 listSize = new(bounds.Width - panelPad * 2, listTopLeft.y - bounds.Bottom - panelPad);
 			UI.DrawScrollView(ID_ScrollView, listTopLeft, listSize, UILayoutHelper.DefaultSpacing, Anchor.TopLeft, scrollTheme, drawEntry, project.description.StarredList.Count);
 		}
@@ -109,7 +113,15 @@ namespace DLS.Graphics
 				project.controller.StartPlacing(chipName);
 			}
 
-			if (!isLayoutPass) HandleContextMenuInput(chipName, UI.PrevBounds, false, isInsideCollection);
+			if (isLayoutPass) return;
+
+			Bounds2D bounds = UI.PrevBounds;
+			HandleContextMenuInput(chipName, bounds, false, isInsideCollection);
+
+			if (!ignoreInputs && MouseIsOverEntry(bounds))
+			{
+				ChipTooltipUI.Show(chipName, new Vector2(UI.Width - Width - tooltipSpacing, bounds.Centre.y), Anchor.CentreRight);
+			}
 		}
 
 		static bool DrawEntryButton(string text, ButtonTheme theme, Vector2 topLeft, float width, bool enabled)
