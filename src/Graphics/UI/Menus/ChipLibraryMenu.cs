@@ -180,7 +180,7 @@ namespace DLS.Graphics
 				selectedStarredItemIndex = -1;
 				lastAutoOpenedCollection = null;
 				// If holding control, select without toggling
-				if (!InputHelper.CtrlIsHeld) collection.IsToggledOpen = !collection.IsToggledOpen;
+				if (!InputHelper.ShortcutModifierIsHeld) collection.IsToggledOpen = !collection.IsToggledOpen;
 			}
 
 			const float nestedInset = 1.75f;

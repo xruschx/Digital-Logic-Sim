@@ -29,7 +29,7 @@ namespace DLS.Simulation
 				HasAnyInput = false;
 
 				if (!InputHelper.AnyKeyOrMouseHeldThisFrame) return; // early exit if no key held
-				if (InputHelper.CtrlIsHeld || InputHelper.ShiftIsHeld || InputHelper.AltIsHeld) return; // don't trigger key chips if modifier is held
+				if (InputHelper.CtrlIsHeld || InputHelper.ShiftIsHeld || InputHelper.AltIsHeld || InputHelper.CommandIsHeld) return; // don't trigger key chips if modifier is held
 
 				foreach (KeyCode key in ValidInputKeys)
 				{

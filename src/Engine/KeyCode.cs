@@ -34,6 +34,10 @@ namespace Seb.Engine
 		RightAlt = 307,
 		LeftAlt = 308,
 
+		// Command key on macOS, Windows key on other platforms
+		RightCommand = 309,
+		LeftCommand = 310,
+
 		Mouse0 = 323,
 		Mouse1 = 324,
 		Mouse2 = 325

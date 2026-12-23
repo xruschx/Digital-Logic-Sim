@@ -397,7 +397,7 @@ namespace Seb.Vis.UI
 					}
 
 					// Paste from clipboard
-					if (InputHelper.CtrlIsHeld && InputHelper.IsKeyDownThisFrame(KeyCode.V))
+					if (InputHelper.ShortcutModifierIsHeld && InputHelper.IsKeyDownThisFrame(KeyCode.V))
 					{
 						state.TryInsertText(InputHelper.GetClipboardContents(), validation);
 					}
@@ -407,7 +407,7 @@ namespace Seb.Vis.UI
 						// Backspace / delete
 						if (CanTrigger(ref state.backspaceTrigger, KeyCode.Backspace))
 						{
-							int charDeleteCount = InputHelper.CtrlIsHeld ? state.text.Length : 1; // delete all if ctrl is held
+							int charDeleteCount = InputHelper.ShortcutModifierIsHeld ? state.text.Length : 1; // delete all if ctrl is held
 							for (int i = 0; i < charDeleteCount; i++)
 							{
 								state.Delete(true, validation);
@@ -422,8 +422,8 @@ namespace Seb.Vis.UI
 						bool select = InputHelper.ShiftIsHeld;
 						bool leftArrow = CanTrigger(ref state.arrowKeyTrigger, KeyCode.LeftArrow);
 						bool rightArrow = CanTrigger(ref state.arrowKeyTrigger, KeyCode.RightArrow);
-						bool jumpToPrevWordStart = InputHelper.CtrlIsHeld && leftArrow;
-						bool jumpToNextWordEnd = InputHelper.CtrlIsHeld && rightArrow;
+						bool jumpToPrevWordStart = InputHelper.ShortcutModifierIsHeld && leftArrow;
+						bool jumpToNextWordEnd = InputHelper.ShortcutModifierIsHeld && rightArrow;
 						bool jumpToStart = InputHelper.IsKeyDownThisFrame(KeyCode.UpArrow) || InputHelper.IsKeyDownThisFrame(KeyCode.PageUp) || InputHelper.IsKeyDownThisFrame(KeyCode.Home) || (jumpToPrevWordStart && InputHelper.AltIsHeld);
 						bool jumpToEnd = InputHelper.IsKeyDownThisFrame(KeyCode.DownArrow) || InputHelper.IsKeyDownThisFrame(KeyCode.PageDown) || InputHelper.IsKeyDownThisFrame(KeyCode.End) || (jumpToNextWordEnd && InputHelper.AltIsHeld);
 
@@ -434,8 +434,8 @@ namespace Seb.Vis.UI
 						else if (leftArrow) state.DecrementCursor(select);
 						else if (rightArrow) state.IncrementCursor(select);
 
-						bool copyTriggered = InputHelper.CtrlIsHeld && InputHelper.IsKeyDownThisFrame(KeyCode.C);
-						bool cutTriggered = InputHelper.CtrlIsHeld && InputHelper.IsKeyDownThisFrame(KeyCode.X);
+						bool copyTriggered = InputHelper.ShortcutModifierIsHeld && InputHelper.IsKeyDownThisFrame(KeyCode.C);
+						bool cutTriggered = InputHelper.ShortcutModifierIsHeld && InputHelper.IsKeyDownThisFrame(KeyCode.X);
 
 						// Copy selected text (or all text if nothing selected)
 						if (copyTriggered || cutTriggered)
@@ -452,7 +452,7 @@ namespace Seb.Vis.UI
 						}
 
 						// Select all
-						if (InputHelper.CtrlIsHeld && InputHelper.IsKeyDownThisFrame(KeyCode.A)) state.SelectAll();
+						if (InputHelper.ShortcutModifierIsHeld && InputHelper.IsKeyDownThisFrame(KeyCode.A)) state.SelectAll();
 					}
 				}
 

@@ -152,6 +152,8 @@ namespace DLS.Platform
 				Keys.RightControl => KeyCode.RightControl,
 				Keys.LeftAlt => KeyCode.LeftAlt,
 				Keys.RightAlt => KeyCode.RightAlt,
+				Keys.LeftWindows => KeyCode.LeftCommand,
+				Keys.RightWindows => KeyCode.RightCommand,
 				_ => KeyCode.None
 			};
 		}
