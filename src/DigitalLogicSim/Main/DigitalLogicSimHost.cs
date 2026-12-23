@@ -48,7 +48,7 @@ namespace DLS.DigitalLogicSim
 			IsFixedTimeStep = false; // run exactly one update per rendered frame
 			IsMouseVisible = true;
 			Window.AllowUserResizing = true;
-			Window.Title = "Digital Logic Sim";
+			Window.Title = "Digital Logic Sim Evolution Mod";
 		}
 
 		public static void SetVSync(bool enabled) => instance.graphics.SynchronizeWithVerticalRetrace = enabled;
