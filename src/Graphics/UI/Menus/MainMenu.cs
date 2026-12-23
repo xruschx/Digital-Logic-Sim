@@ -90,14 +90,14 @@ namespace DLS.Graphics
 
 			UI.DrawFullscreenPanel(ColHelper.MakeCol255(47, 47, 53));
 			const string title = "DIGITAL LOGIC SIM";
-			const string subTitle = "EVOLUTION";
+			const string subTitle = "EVOLUTION MOD";
 			const float titleFontSize = 11.5f;
 			const float titleHeight = 26.5f;
 			const float subTitleFontSize = 10;
 			const float subTitleHeight = titleHeight - 7.8f; // leaves room for the title above, and the open project panel below
 			const float shaddowOffset = -0.33f;
 			const float subTitleShaddowOffset = shaddowOffset * subTitleFontSize / titleFontSize; // same proportions as the title
-			Color shadowCol = ColHelper.MakeCol255(87, 94, 230);
+			var shadowCol = ColHelper.MakeCol255(87, 94, 230);
 
 			UI.DrawText(title, FontType.Born2bSporty, titleFontSize, UI.Centre + Vector2.up * (titleHeight + shaddowOffset), Anchor.CentreTop, shadowCol);
 			UI.DrawText(title, FontType.Born2bSporty, titleFontSize, UI.Centre + Vector2.up * titleHeight, Anchor.CentreTop, Color.white);
