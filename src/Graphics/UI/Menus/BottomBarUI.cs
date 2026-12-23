@@ -11,10 +11,12 @@ namespace DLS.Graphics
 {
 	public static class BottomBarUI
 	{
-		public const float barHeight = 3;
+		const float barHeight = 3;
 		const float padY = 0.3f;
 		const float buttonSpacing = 0.25f;
 		const float buttonHeight = barHeight - padY * 2;
+		const float scrollbarHeight = 0.8f;
+		const float minScrollHandleWidth = 4;
 
 		const string shortcutTextCol = "<color=#666666ff>";
 
@@ -40,6 +42,9 @@ namespace DLS.Graphics
 		// ---- State ----
 		static float scrollX;
 		static float chipBarTotalWidthLastFrame;
+		static bool chipBarOverflows; // true if there are too many chips to fit on the screen
+		static bool isDraggingScrollbar;
+		static float scrollbarDragOffset;
 		static bool isDraggingChipBar;
 		static float mouseDragPrev;
 		static bool closeActiveCollectionMultiModeExit;
@@ -49,6 +54,10 @@ namespace DLS.Graphics
 		static ChipCollection activeCollection;
 		static Vector2 collectionPopupBottomLeft;
 		static Bounds2D barBounds_ScreenSpace;
+
+		// Height of the bar, including the scrollbar below the buttons (which is only displayed if needed)
+		public static float Height => barHeight + ScrollbarRegionHeight;
+		static float ScrollbarRegionHeight => chipBarOverflows ? scrollbarHeight + padY : 0;
 
 		static bool MenuButtonsAndShortcutsEnabled => Project.ActiveProject.CanEditViewedChip;
 
@@ -77,7 +86,7 @@ namespace DLS.Graphics
 				menuWidth = Mathf.Max(menuWidth, Draw.CalculateTextBoundsSize(text.AsSpan(), theme.fontSize, theme.font).x + textPad * 2);
 			}
 
-			Vector2 pos = new(buttonSpacing, barHeight + buttonSpacing);
+			Vector2 pos = new(buttonSpacing, Height + buttonSpacing);
 			Vector2 size = new(menuWidth, buttonHeight);
 			Draw.ID panelID = UI.ReservePanel();
 
@@ -127,14 +136,14 @@ namespace DLS.Graphics
 
 		static void DrawBottomBar(Project project)
 		{
-			Bounds2D bounds_UISpace = new(Vector2.zero, new Vector2(UI.Width, barHeight));
+			Bounds2D bounds_UISpace = new(Vector2.zero, new Vector2(UI.Width, Height));
 			barBounds_ScreenSpace = UI.UIToScreenSpace(bounds_UISpace);
 
 			bool inOtherMenu = UIDrawer.ActiveMenu is not (UIDrawer.MenuType.BottomBarMenuPopup or UIDrawer.MenuType.None);
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 			// If mouse is over context menu, then ignore inputs (don't want to actually disable the buttons because the grey-out effect is distracting here)
-			// Also if middle mouse is held, as may be dragging the bar so don't want to select buttons
-			bool ignoreInputs = ContextMenu.HasFocus() || InputHelper.IsMouseHeld(MouseButton.Middle);
+			// Also if middle mouse is held (or the scrollbar is being dragged), as may be dragging the bar so don't want to select buttons
+			bool ignoreInputs = ContextMenu.HasFocus() || InputHelper.IsMouseHeld(MouseButton.Middle) || isDraggingScrollbar;
 			bool isRightClick = InputHelper.IsMouseDownThisFrame(MouseButton.Right);
 			if (closeActiveCollectionMultiModeExit && !KeyboardShortcuts.MultiModeHeld)
 			{
@@ -145,8 +154,9 @@ namespace DLS.Graphics
 			UI.DrawPanel(bounds_UISpace, theme.StarredBarCol);
 
 			// Menu toggle button
-			Vector2 menuButtonPos = new(buttonSpacing, padY);
-			Vector2 menuButtonSize = new(1.5f, barHeight - padY * 2);
+			float buttonPosY = ScrollbarRegionHeight + padY;
+			Vector2 menuButtonPos = new(buttonSpacing, buttonPosY);
+			Vector2 menuButtonSize = new(1.5f, buttonHeight);
 			bool menuButtonEnabled = !inOtherMenu;
 
 			if (UI.Button("MENU", theme.MenuButtonTheme, menuButtonPos, menuButtonSize, menuButtonEnabled, true, false, Anchor.BottomLeft, ignoreInputs: ignoreInputs))
@@ -158,8 +168,13 @@ namespace DLS.Graphics
 
 			// Chips
 			ButtonTheme buttonTheme = theme.ChipButton;
+			float chipButtonsRegionStartX = UI.PrevBounds.Right + buttonSpacing;
+			float chipButtonRegionWidth = UI.Width - chipButtonsRegionStartX;
 
-			using (UI.CreateMaskScopeMinMax(new Vector2(UI.PrevBounds.Right + buttonSpacing, 0), new Vector2(UI.Width, barHeight)))
+			if (chipBarOverflows) DrawScrollbar(chipButtonRegionWidth, !inOtherMenu && !ContextMenu.HasFocus());
+			else isDraggingScrollbar = false;
+
+			using (UI.CreateMaskScopeMinMax(new Vector2(chipButtonsRegionStartX, 0), new Vector2(UI.Width, Height)))
 			{
 				bool chipButtonsEnabled = !inOtherMenu && project.CanEditViewedChip;
 
@@ -187,9 +202,6 @@ namespace DLS.Graphics
 				}
 
 				// -- Draw --
-				float chipButtonsRegionStartX = UI.PrevBounds.Right + buttonSpacing;
-				float chipButtonRegionWidth = UI.Width - chipButtonsRegionStartX;
-
 				scrollX = Mathf.Clamp(scrollX, Mathf.Min(0, chipButtonRegionWidth - chipBarTotalWidthLastFrame), 0);
 				float buttonPosX = chipButtonsRegionStartX + scrollX;
 				float firstButtonLeft = buttonPosX;
@@ -202,7 +214,7 @@ namespace DLS.Graphics
 
 					float textOffsetX = 0;
 
-					Vector2 buttonPos = new(buttonPosX, padY);
+					Vector2 buttonPos = new(buttonPosX, buttonPosY);
 					Vector2 buttonSize = new(0.5f, buttonHeight);
 
 					if (starred.IsCollection)
@@ -227,7 +239,7 @@ namespace DLS.Graphics
 							// Open collection in popup
 							else
 							{
-								collectionPopupBottomLeft = new Vector2(UI.PrevBounds.Left, barHeight);
+								collectionPopupBottomLeft = new Vector2(UI.PrevBounds.Left, Height);
 								activeCollection = newActiveCollection == activeCollection ? null : newActiveCollection;
 								collectionInteractFrame = Time.frameCount;
 								closeActiveCollectionMultiModeExit = false;
@@ -249,11 +261,52 @@ namespace DLS.Graphics
 				}
 
 				// Record total width of all buttons to be used as scroll bounds for the next frame
-				chipBarTotalWidthLastFrame = UI.PrevBounds.Right - firstButtonLeft + buttonSpacing;
+				chipBarTotalWidthLastFrame = buttonPosX - firstButtonLeft;
 			}
 
 
 			DrawCollectionsPopup();
+			chipBarOverflows = chipBarTotalWidthLastFrame > chipButtonRegionWidth;
+		}
+
+		// Scrollbar for the chip buttons, displayed below them. Can be dragged, or clicked at any position to jump there.
+		static void DrawScrollbar(float visibleWidth, bool canInteract)
+		{
+			ScrollViewTheme theme = DrawSettings.ActiveUITheme.ScrollTheme;
+			Bounds2D bounds = new(new Vector2(buttonSpacing, padY), new Vector2(UI.Width - buttonSpacing, padY + scrollbarHeight));
+			float handleWidth = Mathf.Max(minScrollHandleWidth, bounds.Width * visibleWidth / chipBarTotalWidthLastFrame);
+			float handleRange = bounds.Width - handleWidth; // distance that the handle is able to move
+			float scrollRange = chipBarTotalWidthLastFrame - visibleWidth;
+
+			float mouseX = UI.ScreenToUISpace(InputHelper.MousePos).x;
+			Bounds2D handleBounds = CalculateHandleBounds();
+			bool mouseOverHandle = canInteract && UI.MouseInsideBounds(handleBounds);
+
+			if (!canInteract || !InputHelper.IsMouseHeld(MouseButton.Left)) isDraggingScrollbar = false;
+
+			if (canInteract && InputHelper.IsMouseDownThisFrame(MouseButton.Left) && UI.MouseInsideBounds(bounds))
+			{
+				isDraggingScrollbar = true;
+				scrollbarDragOffset = mouseOverHandle ? mouseX - handleBounds.Centre.x : 0;
+			}
+
+			if (isDraggingScrollbar)
+			{
+				float handleLeft = mouseX - scrollbarDragOffset - handleWidth / 2;
+				scrollX = -Mathf.Clamp((handleLeft - bounds.Left) / handleRange, 0, 1) * scrollRange;
+				handleBounds = CalculateHandleBounds();
+			}
+
+			Color handleCol = isDraggingScrollbar ? theme.scrollBarColPressed : mouseOverHandle ? theme.scrollBarColHover : theme.scrollBarColNormal;
+			UI.DrawPanel(bounds, theme.scrollBarColBackground);
+			UI.DrawPanel(handleBounds, handleCol);
+
+			Bounds2D CalculateHandleBounds()
+			{
+				float scrollT = Mathf.Clamp(-scrollX / scrollRange, 0, 1);
+				Vector2 min = new(bounds.Left + scrollT * handleRange, bounds.Bottom);
+				return new Bounds2D(min, min + new Vector2(handleWidth, bounds.Height));
+			}
 		}
 
 
@@ -302,7 +355,7 @@ namespace DLS.Graphics
 
 				// Draw the collections (or as much as fit vertically), as well as a background panel
 				Bounds2D panelBounds = Bounds2D.Grow(collectionBounds, buttonSpacing * 2);
-				panelBounds = new Bounds2D(new Vector2(panelBounds.Min.x, barHeight), panelBounds.Max);
+				panelBounds = new Bounds2D(new Vector2(panelBounds.Min.x, Height), panelBounds.Max);
 				UI.DrawPanel(panelBounds, theme.StarredBarCol);
 				int buttonIndex = DrawCollectionsPopupPartial(collectionBounds.BottomLeft, collectionBounds.Width, firstButtonIndex, numButtonsToDraw, ref openedContextMenu);
 				if (buttonIndex != -1) pressedIndex = buttonIndex;
@@ -439,6 +492,8 @@ namespace DLS.Graphics
 		{
 			scrollX = 0;
 			chipBarTotalWidthLastFrame = 0;
+			chipBarOverflows = false;
+			isDraggingScrollbar = false;
 			isDraggingChipBar = false;
 			activeCollection = null;
 		}
