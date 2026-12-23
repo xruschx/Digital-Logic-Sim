@@ -72,7 +72,8 @@ namespace DLS.Graphics
 
 		static int selectedProjectIndex;
 
-		static readonly string authorString = "Created by: Sebastian Lague";
+		const string authorString = "Created by: Sebastian Lague";
+		const string modderString = "Modded by: xruschx";
 		static readonly string versionString = $"Version: {Main.DLSVersion} ({Main.LastUpdatedString})";
 		static string SelectedProjectName => allProjectDescriptions[selectedProjectIndex].ProjectName;
 
@@ -471,15 +472,19 @@ namespace DLS.Graphics
 		static void DrawVersionInfo()
 		{
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
-			UI.DrawPanel(UI.BottomLeft, new Vector2(UI.Width, 4), ColHelper.MakeCol255(37, 37, 43), Anchor.BottomLeft);
+			UI.DrawPanel(UI.BottomLeft, new Vector2(UI.Width, 5), ColHelper.MakeCol255(37, 37, 43), Anchor.BottomLeft);
 
 			float pad = 1;
+			float lineSpacing = 2;
 			Color col = new(1, 1, 1, 0.5f);
 
-			Vector2 versionPos = UI.PrevBounds.CentreLeft + Vector2.right * pad;
-			Vector2 datePos = UI.PrevBounds.CentreRight + Vector2.left * pad;
-			UI.DrawText(authorString, theme.FontRegular, theme.FontSizeRegular, versionPos, Anchor.TextCentreLeft, col);
-			UI.DrawText(versionString, theme.FontRegular, theme.FontSizeRegular, datePos, Anchor.TextCentreRight, col);
+			// Author and modder are drawn on two lines, centred vertically in the panel
+			Vector2 authorPos = UI.PrevBounds.CentreLeft + Vector2.right * pad + Vector2.up * (lineSpacing / 2);
+			Vector2 modderPos = authorPos + Vector2.down * lineSpacing;
+			Vector2 versionPos = UI.PrevBounds.CentreRight + Vector2.left * pad;
+			UI.DrawText(authorString, theme.FontRegular, theme.FontSizeRegular, authorPos, Anchor.TextCentreLeft, col);
+			UI.DrawText(modderString, theme.FontRegular, theme.FontSizeRegular, modderPos, Anchor.TextCentreLeft, col);
+			UI.DrawText(versionString, theme.FontRegular, theme.FontSizeRegular, versionPos, Anchor.TextCentreRight, col);
 		}
 
 		static string ResolutionToString(Vector2Int r) => $"{r.x} x {r.y}";
