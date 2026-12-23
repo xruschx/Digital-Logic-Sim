@@ -28,6 +28,7 @@ namespace DLS.DigitalLogicSim
 		public static bool CopyShortcutTriggered => CtrlShortcutTriggered(KeyCode.C);
 		public static bool PasteShortcutTriggered => CtrlShortcutTriggered(KeyCode.V);
 		public static bool ToggleGridShortcutTriggered => CtrlShortcutTriggered(KeyCode.G);
+		public static bool ToggleSidebarShortcutTriggered => CtrlShortcutTriggered(KeyCode.B);
 		public static bool ResetCameraShortcutTriggered => CtrlShortcutTriggered(KeyCode.R);
 		public static bool UndoShortcutTriggered => CtrlShortcutTriggered(KeyCode.Z);
 		public static bool RedoShortcutTriggered => CtrlShiftShortcutTriggered(KeyCode.Z);

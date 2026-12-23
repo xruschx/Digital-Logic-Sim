@@ -496,6 +496,12 @@ namespace DLS.DigitalLogicSim
 			description.Prefs_GridDisplayMode = 1 - description.Prefs_GridDisplayMode;
 		}
 
+		// Switch between displaying the starred chips in the bottom bar and in the sidebar
+		public void ToggleStarredChipsLocation()
+		{
+			description.Prefs_StarredChipsLocation = SidebarUI.IsEnabled ? PreferencesMenu.StarredChipsLocation_BottomBar : PreferencesMenu.StarredChipsLocation_Sidebar;
+		}
+
 		public bool ShouldSnapToGrid => KeyboardShortcuts.SnapModeHeld || (description.Prefs_Snapping == 1 && ShowGrid) || description.Prefs_Snapping == 2;
 		public bool ForceStraightWires => KeyboardShortcuts.StraightLineModeHeld || (description.Prefs_StraightWires == 1 && ShowGrid) || description.Prefs_StraightWires == 2;
 

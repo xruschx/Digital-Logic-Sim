@@ -22,13 +22,14 @@ namespace DLS.Graphics
 
 		static readonly string[] menuButtonNames =
 		[
-			$"NEW CHIP     {shortcutTextCol}{InputHelper.ShortcutModifierName}+N",
-			$"SAVE CHIP    {shortcutTextCol}{InputHelper.ShortcutModifierName}+Shift+S",
-			$"SAVE STATE   {shortcutTextCol}{InputHelper.ShortcutModifierName}+S",
-			$"FIND CHIP    {shortcutTextCol}{InputHelper.ShortcutModifierName}+F",
-			$"LIBRARY      {shortcutTextCol}{InputHelper.ShortcutModifierName}+L",
-			$"PREFS        {shortcutTextCol}{InputHelper.ShortcutModifierName}+P",
-			$"QUIT         {shortcutTextCol}{InputHelper.ShortcutModifierName}+Q"
+			$"NEW CHIP            {shortcutTextCol}{InputHelper.ShortcutModifierName}+N",
+			$"SAVE CHIP           {shortcutTextCol}{InputHelper.ShortcutModifierName}+Shift+S",
+			$"SAVE STATE          {shortcutTextCol}{InputHelper.ShortcutModifierName}+S",
+			$"FIND CHIP           {shortcutTextCol}{InputHelper.ShortcutModifierName}+F",
+			$"LIBRARY             {shortcutTextCol}{InputHelper.ShortcutModifierName}+L",
+			$"PREFS               {shortcutTextCol}{InputHelper.ShortcutModifierName}+P",
+			$"SIDEBAR/BOTTOM BAR  {shortcutTextCol}{InputHelper.ShortcutModifierName}+B",
+			$"QUIT                {shortcutTextCol}{InputHelper.ShortcutModifierName}+Q"
 		];
 
 		const int NewChipButtonIndex = 0;
@@ -37,7 +38,8 @@ namespace DLS.Graphics
 		const int FindChipButtonIndex = 3;
 		const int LibraryButtonIndex = 4;
 		const int OptionsButtonIndex = 5;
-		const int QuitButtonIndex = 6;
+		const int SidebarButtonIndex = 6;
+		const int QuitButtonIndex = 7;
 
 		// ---- State ----
 		static float scrollX;
@@ -94,7 +96,7 @@ namespace DLS.Graphics
 			{
 				for (int i = menuButtonNames.Length - 1; i >= 0; i--)
 				{
-					bool buttonEnabled = MenuButtonsAndShortcutsEnabled || i is QuitButtonIndex or OptionsButtonIndex or SaveStateButtonIndex;
+					bool buttonEnabled = MenuButtonsAndShortcutsEnabled || i is QuitButtonIndex or OptionsButtonIndex or SaveStateButtonIndex or SidebarButtonIndex;
 					string text = menuButtonNames[i];
 					if (UI.Button(text, theme, pos, size, buttonEnabled, false, false, Anchor.BottomLeft, true, textPad))
 					{
@@ -130,6 +132,7 @@ namespace DLS.Graphics
 				else if (i == FindChipButtonIndex) OpenSearchMenu();
 				else if (i == LibraryButtonIndex) OpenLibraryMenu();
 				else if (i == OptionsButtonIndex) OpenPreferencesMenu();
+				else if (i == SidebarButtonIndex) ToggleSidebar();
 				else if (i == QuitButtonIndex) ExitToMainMenu();
 			}
 		}
@@ -446,6 +449,13 @@ namespace DLS.Graphics
 		static void SaveState()
 		{
 			Project.ActiveProject.SaveWorkState();
+			UIDrawer.SetActiveMenu(UIDrawer.MenuType.None);
+		}
+
+		static void ToggleSidebar()
+		{
+			Project.ActiveProject.ToggleStarredChipsLocation();
+			Project.ActiveProject.SaveCurrentProjectDescription();
 			UIDrawer.SetActiveMenu(UIDrawer.MenuType.None);
 		}
 

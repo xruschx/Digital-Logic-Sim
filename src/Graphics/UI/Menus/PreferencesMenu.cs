@@ -76,6 +76,7 @@ namespace DLS.Graphics
 		static readonly UIHandle ID_ClockSpeedInput = new("PREFS_ClockSpeed");
 
 		static readonly string showGridLabel = "Show grid" + CreateShortcutString(InputHelper.ShortcutModifierName + "+G");
+		static readonly string starredChipsLocationLabel = "Show starred chips in" + CreateShortcutString(InputHelper.ShortcutModifierName + "+B");
 		static readonly string simStatusLabel = "Sim Status" + CreateShortcutString("Ctrl+Space"); // (cmd+space is reserved by macOS)
 		static readonly Func<string, bool> integerInputValidator = ValidateIntegerInput;
 
@@ -116,7 +117,7 @@ namespace DLS.Graphics
 				int mainPinNamesMode = DrawNextWheel("Show I/O pin names", PinDisplayOptions, ID_MainPinNames);
 				int chipPinNamesMode = DrawNextWheel("Show chip pin names", PinDisplayOptions, ID_ChipPinNames);
 				int gridDisplayMode = DrawNextWheel(showGridLabel, GridDisplayOptions, ID_GridDisplay);
-				int starredChipsLocation = DrawNextWheel("Show starred chips in", StarredChipsLocationOptions, ID_StarredChipsLocation);
+				int starredChipsLocation = DrawNextWheel(starredChipsLocationLabel, StarredChipsLocationOptions, ID_StarredChipsLocation);
 				DrawPanKeysEntry("Move view left / right", PanDirection.Left, PanDirection.Right);
 				DrawPanKeysEntry("Move view up / down", PanDirection.Up, PanDirection.Down);
 				DrawHeader("EDITING:");
@@ -296,6 +297,13 @@ namespace DLS.Graphics
 			if (KeyboardShortcuts.ToggleGridShortcutTriggered)
 			{
 				Project.ActiveProject.ToggleGridDisplay();
+				anyChange = true;
+			}
+
+			// (ignored in other menus, since the change wouldn't be visible there)
+			if (KeyboardShortcuts.ToggleSidebarShortcutTriggered && (inPrefsMenu || UIDrawer.ActiveMenu is UIDrawer.MenuType.None or UIDrawer.MenuType.BottomBarMenuPopup))
+			{
+				Project.ActiveProject.ToggleStarredChipsLocation();
 				anyChange = true;
 			}
 
