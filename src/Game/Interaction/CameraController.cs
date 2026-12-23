@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using DLS.Graphics;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;
 using Seb.Vis.UI;
-using Seb.Engine;
 using ContextMenu = DLS.Graphics.ContextMenu;
 
 namespace DLS.Game
@@ -28,17 +28,16 @@ namespace DLS.Game
 		static ViewState customizeView = new();
 		static ViewState mainMenuView = new();
 		public static ViewState activeView;
-		static Dictionary<string, ViewState> chipViewStateLookup = new();
+		static Dictionary<string, ViewState> chipViewStateLookup = [];
 
 		static bool CanMove => UIDrawer.ActiveMenu is UIDrawer.MenuType.None or UIDrawer.MenuType.BottomBarMenuPopup or UIDrawer.MenuType.ChipCustomization;
 		static bool CanZoom => UIDrawer.ActiveMenu is UIDrawer.MenuType.None or UIDrawer.MenuType.BottomBarMenuPopup or UIDrawer.MenuType.ChipCustomization;
 		static bool CanStartNewInput => !InteractionState.MouseIsOverUI;
 
-		static bool InChipView => UIDrawer.ActiveMenu != UIDrawer.MenuType.ChipCustomization;
 
 		public static void Reset()
 		{
-			chipViewStateLookup = new Dictionary<string, ViewState>();
+			chipViewStateLookup = [];
 			customizeView = new ViewState();
 			mainMenuView = new ViewState();
 			activeView = new ViewState();

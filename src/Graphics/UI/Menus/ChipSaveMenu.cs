@@ -2,11 +2,10 @@ using System;
 using DLS.Description;
 using DLS.Game;
 using DLS.SaveSystem;
+using Seb.Engine;
 using Seb.Types;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
-using Random = System.Random;
 
 namespace DLS.Graphics
 {
@@ -20,22 +19,21 @@ namespace DLS.Graphics
 		const int SaveAsButtonIndex = 3;
 		static readonly UIHandle ID_ChipNameField = new("SaveMenu_ChipNameField");
 		static readonly Func<string, bool> chipNameValidator = ValidateChipNameInput;
-		static readonly Random rng = new();
 
 		public static SubChipInstance ActiveCustomizeChip;
 		static SubChipInstance CustomizeStateBeforeEnteringCustomizeMenu;
 
 		static readonly string[] CancelSaveButtonNames =
-		{
+		[
 			"CANCEL", "CUSTOMIZE", "SAVE"
-		};
+		];
 
 		static readonly string[] CancelRenameSaveButtonNames =
-		{
+		[
 			"CANCEL", "CUSTOMIZE", "RENAME", "SAVE AS"
-		};
+		];
 
-		static readonly bool[] ButtonGroupInteractStates = { true, true, true, true };
+		static readonly bool[] ButtonGroupInteractStates = [true, true, true, true];
 		public static ChipDescription ActiveCustomizeDescription => ActiveCustomizeChip.Description;
 
 		public static void OnMenuOpened()
@@ -58,7 +56,6 @@ namespace DLS.Graphics
 
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 			InputFieldTheme inputTheme = DrawSettings.ActiveUITheme.ChipNameInputField;
-			InputFieldState inputFieldState;
 
 			using (UI.BeginBoundsScope(true))
 			{
@@ -66,7 +63,7 @@ namespace DLS.Graphics
 
 				// -- Chip name input field --
 				(Vector2 inputFieldSize, float inputFieldTextPad) = GetTextInputSize();
-				inputFieldState = UI.InputField(ID_ChipNameField, inputTheme, new Vector2(50, 33), inputFieldSize, "Name", Anchor.Centre, inputFieldTextPad, chipNameValidator, true);
+				InputFieldState inputFieldState = UI.InputField(ID_ChipNameField, inputTheme, new Vector2(50, 33), inputFieldSize, "Name", Anchor.Centre, inputFieldTextPad, chipNameValidator, true);
 
 				Vector2 buttonTopLeft = UI.PrevBounds.BottomLeft + Vector2.down * (DrawSettings.DefaultButtonSpacing * 2);
 				bool renaming = Project.ActiveProject.ChipHasBeenSavedBefore && !ChipDescription.NameMatch(inputFieldState.text, Project.ActiveProject.ViewedChip.LastSavedDescription.Name);
@@ -136,7 +133,7 @@ namespace DLS.Graphics
 
 		static SubChipInstance CreatePreviewSubChipInstance(ChipDescription desc)
 		{
-			SubChipDescription subChipDesc = new(desc.Name, 0, string.Empty, Vector2.zero, Array.Empty<OutputPinColourInfo>());
+			SubChipDescription subChipDesc = new(desc.Name, 0, string.Empty, Vector2.zero, []);
 			return new SubChipInstance(desc, subChipDesc);
 		}
 
@@ -186,12 +183,5 @@ namespace DLS.Graphics
 			CustomizeStateBeforeEnteringCustomizeMenu = null;
 		}
 
-		static Color RandomInitialColour()
-		{
-			float h = (float)rng.NextDouble();
-			float s = Mathf.Lerp(0.2f, 1, (float)rng.NextDouble());
-			float v = Mathf.Lerp(0.2f, 1, (float)rng.NextDouble());
-			return Color.HSVToRGB(h, s, v);
-		}
 	}
 }

@@ -143,7 +143,7 @@ namespace DLS.Game
 			if (mode is FullScreenMode.Windowed or FullScreenMode.MaximizedWindow)
 			{
 				int displayIndex = Math.Max(0, Sdl.SDL_GetWindowDisplayIndex(Window.Handle));
-				if (Sdl.SDL_GetDisplayUsableBounds(displayIndex, out Sdl.Rect usable) == 0 && usable.w > 0 && usable.h > 0)
+				if (Sdl.SDL_GetDisplayUsableBounds(displayIndex, out Sdl.Rect usable) == 0 && usable is { w: > 0, h: > 0 })
 				{
 					float fitScale = Math.Min(1, Math.Min(usable.w / (float)width, usable.h / (float)height));
 					width = (int)(width * fitScale);

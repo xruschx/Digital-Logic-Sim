@@ -1,6 +1,6 @@
 using System;
-using Seb.Helpers;
 using Seb.Engine;
+using Seb.Helpers;
 
 namespace Seb.Vis.UI
 {
@@ -27,7 +27,6 @@ namespace Seb.Vis.UI
 		static readonly ThemeCols blue = new(MakeCol(101, 101, 207), MakeCol(168, 168, 243), MakeCol(90, 90, 180), MakeCol(130, 130, 160));
 
 		public static readonly ButtonTheme RedTheme_Button = CreateButtonTheme(red);
-		//public static readonly WheelSelectorTheme RedTheme_WheelSelector = CreateWheelSelectorTheme(red);
 
 		public static UIThemeCLASS CreateTheme(ThemeName themeName)
 		{
@@ -35,7 +34,7 @@ namespace Seb.Vis.UI
 			{
 				ThemeName.RedTest => CreateRedTheme(),
 				ThemeName.BlueTest => CreateBlueTheme(),
-				_ => throw new Exception(themeName + " not implemented")
+				_ => throw new NotSupportedException(themeName + " not implemented")
 			};
 		}
 
@@ -50,13 +49,13 @@ namespace Seb.Vis.UI
 			return new UIThemeCLASS(themeName)
 			{
 				buttonTheme = buttonTheme,
-				wheelSelector = CreateWheelSelectorTheme(cols, buttonTheme),
-				checkboxTheme = CreateCheckboxTheme(cols),
+				wheelSelector = CreateWheelSelectorTheme(buttonTheme),
+				checkboxTheme = CreateCheckboxTheme(),
 				inputFieldTheme = CreateInputFieldTheme(cols)
 			};
 		}
 
-		static CheckboxTheme CreateCheckboxTheme(ThemeCols cols) =>
+		static CheckboxTheme CreateCheckboxTheme() =>
 			new()
 			{
 				boxCol = Color.white,
@@ -84,7 +83,7 @@ namespace Seb.Vis.UI
 				paddingScale = PaddingScaleButton
 			};
 
-		static WheelSelectorTheme CreateWheelSelectorTheme(ThemeCols cols, ButtonTheme buttonTheme) =>
+		static WheelSelectorTheme CreateWheelSelectorTheme(ButtonTheme buttonTheme) =>
 			new()
 			{
 				buttonTheme = buttonTheme,
@@ -95,7 +94,7 @@ namespace Seb.Vis.UI
 		static Color MakeCol(int r, int g, int b)
 		{
 			const float scale = 1 / 255f;
-			return new Color(r * scale, g * scale, b * scale, 1);
+			return new Color(r * scale, g * scale, b * scale);
 		}
 
 		readonly struct ThemeCols

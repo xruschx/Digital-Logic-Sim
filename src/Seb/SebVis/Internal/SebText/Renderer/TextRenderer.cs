@@ -151,7 +151,14 @@ namespace Seb.Vis.Text.Rendering
 				WordSpacing = wordSpacing;
 			}
 
-			public bool Equals(LayoutSettings other) => FontSize == other.FontSize && LineSpacing == other.LineSpacing && LetterSpacing == other.LetterSpacing && WordSpacing == other.WordSpacing;
+			public readonly bool Equals(LayoutSettings other) => FontSize == other.FontSize && LineSpacing == other.LineSpacing && LetterSpacing == other.LetterSpacing && WordSpacing == other.WordSpacing;
+
+			public readonly override bool Equals(object obj) => obj is LayoutSettings other && Equals(other);
+
+			public readonly override int GetHashCode() => HashCode.Combine(FontSize, LineSpacing, LetterSpacing, WordSpacing);
+
+			public static bool operator ==(LayoutSettings a, LayoutSettings b) => a.Equals(b);
+			public static bool operator !=(LayoutSettings a, LayoutSettings b) => !a.Equals(b);
 
 			public static LayoutSettings CreateDefault(float fontSize) => new(fontSize, 1, 1, 1);
 		}

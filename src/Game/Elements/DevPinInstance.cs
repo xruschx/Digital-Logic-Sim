@@ -1,9 +1,9 @@
 using System;
 using DLS.Description;
 using DLS.Simulation;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;
-using Seb.Engine;
 using static DLS.Graphics.DrawSettings;
 
 namespace DLS.Game
@@ -42,7 +42,7 @@ namespace DLS.Game
 				PinBitCount.Bit1 => new Vector2Int(1, 1),
 				PinBitCount.Bit4 => new Vector2Int(2, 2),
 				PinBitCount.Bit8 => new Vector2Int(4, 2),
-				_ => throw new Exception("Bit count not implemented")
+				_ => throw new NotSupportedException("Bit count not implemented")
 			};
 			StateGridSize = BitCount switch
 			{

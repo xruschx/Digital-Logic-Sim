@@ -13,8 +13,8 @@ namespace DLS.Game
 
 		public static ChipDescription[] CreateAllBuiltinChipDescriptions()
 		{
-			return new[]
-			{
+			return
+			[
 				// ---- I/O Pins ----
 				CreateInputOrOutputPin(ChipType.In_1Bit),
 				CreateInputOrOutputPin(ChipType.Out_1Bit),
@@ -55,7 +55,7 @@ namespace DLS.Game
 				CreateBuzzer(),
 				// ---- Integrated Circuits ----
 				Create74LS173()
-			};
+			];
 		}
 
 		static ChipDescription CreateNand()
@@ -63,8 +63,8 @@ namespace DLS.Game
 			Color col = new(0.73f, 0.26f, 0.26f);
 			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 8), GridSize * 4);
 
-			PinDescription[] inputPins = { CreatePinDescription("IN B", 0), CreatePinDescription("IN A", 1) };
-			PinDescription[] outputPins = { CreatePinDescription("OUT", 2) };
+			PinDescription[] inputPins = [CreatePinDescription("IN B", 0), CreatePinDescription("IN A", 1)];
+			PinDescription[] outputPins = [CreatePinDescription("OUT", 2)];
 
 			return CreateBuiltinChipDescription(ChipType.Nand, size, col, inputPins, outputPins);
 		}
@@ -74,15 +74,15 @@ namespace DLS.Game
 			Color col = new(0, 0, 0);
 
 			PinDescription[] inputPins =
-			{
+			[
 				CreatePinDescription("PITCH", 1, PinBitCount.Bit8),
 				CreatePinDescription("VOLUME", 0, PinBitCount.Bit4),
-			};
+			];
 
 			float height = SubChipInstance.MinChipHeightForPins(inputPins, null);
 			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 9), height);
 
-			return CreateBuiltinChipDescription(ChipType.Buzzer, size, col, inputPins, null, null);
+			return CreateBuiltinChipDescription(ChipType.Buzzer, size, col, inputPins, null);
 		}
 
 		// 4-bit D-type register with 3-state outputs. Pin names are from the datasheet (with '/' for active-low, which is displayed as a
@@ -91,7 +91,7 @@ namespace DLS.Game
 		static ChipDescription Create74LS173()
 		{
 			PinDescription[] inputPins =
-			{
+			[
 				CreatePinDescription("CLR", 15),
 				CreatePinDescription("M", 1),
 				CreatePinDescription("N", 2),
@@ -102,14 +102,14 @@ namespace DLS.Game
 				CreatePinDescription("2D", 13),
 				CreatePinDescription("3D", 12),
 				CreatePinDescription("4D", 11)
-			};
+			];
 			PinDescription[] outputPins =
-			{
+			[
 				CreatePinDescription("1Q", 3),
 				CreatePinDescription("2Q", 4),
 				CreatePinDescription("3Q", 5),
 				CreatePinDescription("4Q", 6)
-			};
+			];
 
 			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 12), SubChipInstance.MinChipHeightForPins(inputPins, outputPins));
 
@@ -121,14 +121,14 @@ namespace DLS.Game
 			Color col = new(0.85f, 0.45f, 0.3f);
 
 			PinDescription[] inputPins =
-			{
+			[
 				CreatePinDescription("ADDRESS", 0, PinBitCount.Bit8),
 				CreatePinDescription("DATA", 1, PinBitCount.Bit8),
 				CreatePinDescription("WRITE", 2),
 				CreatePinDescription("RESET", 3),
 				CreatePinDescription("CLOCK", 4)
-			};
-			PinDescription[] outputPins = { CreatePinDescription("OUT", 5, PinBitCount.Bit8) };
+			];
+			PinDescription[] outputPins = [CreatePinDescription("OUT", 5, PinBitCount.Bit8)];
 			Vector2 size = new(GridSize * 10, SubChipInstance.MinChipHeightForPins(inputPins, outputPins));
 
 			return CreateBuiltinChipDescription(ChipType.dev_Ram_8Bit, size, col, inputPins, outputPins);
@@ -137,14 +137,14 @@ namespace DLS.Game
 		static ChipDescription CreateROM_8()
 		{
 			PinDescription[] inputPins =
-			{
+			[
 				CreatePinDescription("ADDRESS", 0, PinBitCount.Bit8)
-			};
+			];
 			PinDescription[] outputPins =
-			{
+			[
 				CreatePinDescription("OUT B", 1, PinBitCount.Bit8),
 				CreatePinDescription("OUT A", 2, PinBitCount.Bit8)
-			};
+			];
 
 			Color col = new(0.25f, 0.35f, 0.5f);
 			Vector2 size = new(GridSize * 12, SubChipInstance.MinChipHeightForPins(inputPins, outputPins));
@@ -157,7 +157,7 @@ namespace DLS.Game
 			Color col = new(0.1f, 0.1f, 0.1f);
 			Vector2 size = new Vector2(GridSize, GridSize) * 3;
 
-			PinDescription[] outputPins = { CreatePinDescription("OUT", 0) };
+			PinDescription[] outputPins = [CreatePinDescription("OUT", 0)];
 
 			return CreateBuiltinChipDescription(ChipType.Key, size, col, null, outputPins, null, NameDisplayLocation.Hidden);
 		}
@@ -168,8 +168,8 @@ namespace DLS.Game
 			Color col = new(0.1f, 0.1f, 0.1f);
 			Vector2 size = new(CalculateGridSnappedWidth(1.5f), GridSize * 5);
 
-			PinDescription[] inputPins = { CreatePinDescription("IN", 0), CreatePinDescription("ENABLE", 1) };
-			PinDescription[] outputPins = { CreatePinDescription("OUT", 2) };
+			PinDescription[] inputPins = [CreatePinDescription("IN", 0), CreatePinDescription("ENABLE", 1)];
+			PinDescription[] outputPins = [CreatePinDescription("OUT", 2)];
 
 			return CreateBuiltinChipDescription(ChipType.TriStateBuffer, size, col, inputPins, outputPins);
 		}
@@ -178,7 +178,7 @@ namespace DLS.Game
 		{
 			Vector2 size = new(GridHelper.SnapToGrid(1), GridSize * 3);
 			Color col = new(0.1f, 0.1f, 0.1f);
-			PinDescription[] outputPins = { CreatePinDescription("CLK", 0) };
+			PinDescription[] outputPins = [CreatePinDescription("CLK", 0)];
 
 			return CreateBuiltinChipDescription(ChipType.Clock, size, col, null, outputPins);
 		}
@@ -187,8 +187,8 @@ namespace DLS.Game
 		{
 			Vector2 size = new(GridHelper.SnapToGrid(1), GridSize * 3);
 			Color col = new(0.1f, 0.1f, 0.1f);
-			PinDescription[] inputPins = { CreatePinDescription("IN", 0) };
-			PinDescription[] outputPins = { CreatePinDescription("PULSE", 1) };
+			PinDescription[] inputPins = [CreatePinDescription("IN", 0)];
+			PinDescription[] outputPins = [CreatePinDescription("PULSE", 1)];
 
 			return CreateBuiltinChipDescription(ChipType.Pulse, size, col, inputPins, outputPins);
 		}
@@ -226,7 +226,7 @@ namespace DLS.Game
 		static ChipDescription CreateDisplay7Seg()
 		{
 			PinDescription[] inputPins =
-			{
+			[
 				CreatePinDescription("A", 0),
 				CreatePinDescription("B", 1),
 				CreatePinDescription("C", 2),
@@ -235,7 +235,7 @@ namespace DLS.Game
 				CreatePinDescription("F", 5),
 				CreatePinDescription("G", 6),
 				CreatePinDescription("COL", 7)
-			};
+			];
 
 			Color col = new(0.1f, 0.1f, 0.1f);
 			float height = SubChipInstance.MinChipHeightForPins(inputPins, null);
@@ -243,14 +243,14 @@ namespace DLS.Game
 			float displayWidth = size.x - GridSize * 2;
 
 			DisplayDescription[] displays =
-			{
+			[
 				new()
 				{
 					Position = Vector2.zero,
 					Scale = displayWidth,
 					SubChipID = -1
 				}
-			};
+			];
 			return CreateBuiltinChipDescription(ChipType.SevenSegmentDisplay, size, col, inputPins, null, displays, NameDisplayLocation.Hidden);
 		}
 
@@ -264,7 +264,7 @@ namespace DLS.Game
 			Vector2 size = new(width, height);
 
 			PinDescription[] inputPins =
-			{
+			[
 				CreatePinDescription("ADDRESS", 0, PinBitCount.Bit8),
 				CreatePinDescription("RED", 1, PinBitCount.Bit4),
 				CreatePinDescription("GREEN", 2, PinBitCount.Bit4),
@@ -273,24 +273,24 @@ namespace DLS.Game
 				CreatePinDescription("WRITE", 5),
 				CreatePinDescription("REFRESH", 6),
 				CreatePinDescription("CLOCK", 7)
-			};
+			];
 
 			PinDescription[] outputPins =
-			{
+			[
 				CreatePinDescription("R OUT", 8, PinBitCount.Bit4),
 				CreatePinDescription("G OUT", 9, PinBitCount.Bit4),
 				CreatePinDescription("B OUT", 10, PinBitCount.Bit4)
-			};
+			];
 
 			DisplayDescription[] displays =
-			{
+			[
 				new()
 				{
 					Position = Vector2.zero,
 					Scale = displayWidth,
 					SubChipID = -1
 				}
-			};
+			];
 
 			return CreateBuiltinChipDescription(ChipType.DisplayRGB, size, col, inputPins, outputPins, displays, NameDisplayLocation.Hidden);
 		}
@@ -298,19 +298,19 @@ namespace DLS.Game
 		static ChipDescription CreateDisplayDot()
 		{
 			PinDescription[] inputPins =
-			{
+			[
 				CreatePinDescription("ADDRESS", 0, PinBitCount.Bit8),
 				CreatePinDescription("PIXEL IN", 1),
 				CreatePinDescription("RESET", 2),
 				CreatePinDescription("WRITE", 3),
 				CreatePinDescription("REFRESH", 4),
 				CreatePinDescription("CLOCK", 5)
-			};
+			];
 
 			PinDescription[] outputPins =
-			{
+			[
 				CreatePinDescription("PIXEL OUT", 6)
-			};
+			];
 
 			float height = SubChipInstance.MinChipHeightForPins(inputPins, null);
 			float width = height;
@@ -321,14 +321,14 @@ namespace DLS.Game
 
 
 			DisplayDescription[] displays =
-			{
+			[
 				new()
 				{
 					Position = Vector2.zero,
 					Scale = displayWidth,
 					SubChipID = -1
 				}
-			};
+			];
 
 			return CreateBuiltinChipDescription(ChipType.DisplayDot, size, col, inputPins, outputPins, displays, NameDisplayLocation.Hidden);
 		}
@@ -338,7 +338,7 @@ namespace DLS.Game
 		{
 			(bool isInput, bool isOutput, PinBitCount numBits) = ChipTypeHelper.IsInputOrOutputPin(type);
 			string name = isInput ? "IN" : "OUT";
-			PinDescription[] pin = { CreatePinDescription(name, 0, numBits) };
+			PinDescription[] pin = [CreatePinDescription(name, 0, numBits)];
 
 			PinDescription[] inputs = isInput ? pin : null;
 			PinDescription[] outputs = isOutput ? pin : null;
@@ -353,7 +353,7 @@ namespace DLS.Game
 				PinBitCount.Bit1 => new Vector2(GridSize * 2, GridSize * 2),
 				PinBitCount.Bit4 => new Vector2(GridSize * 2, GridSize * 3),
 				PinBitCount.Bit8 => new Vector2(GridSize * 2, GridSize * 4),
-				_ => throw new Exception("Bus bit count not implemented")
+				_ => throw new NotSupportedException("Bus bit count not implemented")
 			};
 		}
 
@@ -364,13 +364,13 @@ namespace DLS.Game
 				PinBitCount.Bit1 => ChipType.Bus_1Bit,
 				PinBitCount.Bit4 => ChipType.Bus_4Bit,
 				PinBitCount.Bit8 => ChipType.Bus_8Bit,
-				_ => throw new Exception("Bus bit count not implemented")
+				_ => throw new NotSupportedException("Bus bit count not implemented")
 			};
 
 			string name = ChipTypeHelper.GetName(type);
 
-			PinDescription[] inputs = { CreatePinDescription(name + " (Hidden)", 0, bitCount) };
-			PinDescription[] outputs = { CreatePinDescription(name, 1, bitCount) };
+			PinDescription[] inputs = [CreatePinDescription(name + " (Hidden)", 0, bitCount)];
+			PinDescription[] outputs = [CreatePinDescription(name, 1, bitCount)];
 
 			Color col = new(0.1f, 0.1f, 0.1f);
 
@@ -380,9 +380,9 @@ namespace DLS.Game
 		static ChipDescription CreateDisplayLED()
 		{
 			PinDescription[] inputPins =
-			{
+			[
 				CreatePinDescription("IN", 0)
-			};
+			];
 
 			float height = SubChipInstance.MinChipHeightForPins(inputPins, null);
 			float width = height;
@@ -393,14 +393,14 @@ namespace DLS.Game
 
 
 			DisplayDescription[] displays =
-			{
+			[
 				new()
 				{
 					Position = Vector2.zero,
 					Scale = displayWidth,
 					SubChipID = -1
 				}
-			};
+			];
 
 			return CreateBuiltinChipDescription(ChipType.DisplayLED, size, col, inputPins, null, displays, NameDisplayLocation.Hidden);
 		}
@@ -413,11 +413,11 @@ namespace DLS.Game
 				PinBitCount.Bit1 => ChipType.BusTerminus_1Bit,
 				PinBitCount.Bit4 => ChipType.BusTerminus_4Bit,
 				PinBitCount.Bit8 => ChipType.BusTerminus_8Bit,
-				_ => throw new Exception("Bus bit count not implemented")
+				_ => throw new NotSupportedException("Bus bit count not implemented")
 			};
 
 			ChipDescription busOrigin = CreateBus(bitCount);
-			PinDescription[] inputs = { CreatePinDescription(busOrigin.Name, 0, bitCount) };
+			PinDescription[] inputs = [CreatePinDescription(busOrigin.Name, 0, bitCount)];
 
 			return CreateBuiltinChipDescription(type, BusChipSize(bitCount), busOrigin.Colour, inputs, null, null, NameDisplayLocation.Hidden);
 		}
@@ -434,10 +434,10 @@ namespace DLS.Game
 				NameLocation = nameLoc,
 				Colour = col,
 				Size = new Vector2(size.x, size.y),
-				InputPins = inputs ?? Array.Empty<PinDescription>(),
-				OutputPins = outputs ?? Array.Empty<PinDescription>(),
-				SubChips = Array.Empty<SubChipDescription>(),
-				Wires = Array.Empty<WireDescription>(),
+				InputPins = inputs ?? [],
+				OutputPins = outputs ?? [],
+				SubChips = [],
+				Wires = [],
 				Displays = displays,
 				ChipType = type
 			};
@@ -459,7 +459,7 @@ namespace DLS.Game
 
 		static void ValidatePinIDs(PinDescription[] inputs, PinDescription[] outputs, string chipName)
 		{
-			HashSet<int> pinIDs = new();
+			HashSet<int> pinIDs = [];
 
 			AddPins(inputs);
 			AddPins(outputs);
@@ -472,7 +472,7 @@ namespace DLS.Game
 				{
 					if (!pinIDs.Add(pin.ID))
 					{
-						throw new Exception($"Pin has duplicate ID ({pin.ID}) in builtin chip: {chipName}");
+						throw new InvalidOperationException($"Pin has duplicate ID ({pin.ID}) in builtin chip: {chipName}");
 					}
 				}
 			}

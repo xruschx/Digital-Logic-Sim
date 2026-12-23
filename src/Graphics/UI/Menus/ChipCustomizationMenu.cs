@@ -3,21 +3,21 @@ using System.Collections.Generic;
 using System.Linq;
 using DLS.Description;
 using DLS.Game;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 
 namespace DLS.Graphics
 {
 	public static class ChipCustomizationMenu
 	{
 		static readonly string[] nameDisplayOptions =
-		{
+		[
 			"Name: Middle",
 			"Name: Top",
 			"Name: Hidden"
-		};
+		];
 
 
 		// ---- State ----
@@ -89,7 +89,7 @@ namespace DLS.Graphics
 			float scrollViewSpacing = UILayoutHelper.DefaultSpacing;
 			UI.DrawScrollView(ID_DisplaysScrollView, NextPos(), new Vector2(pw, scrollViewHeight), scrollViewSpacing, Anchor.TopLeft, theme.ScrollTheme, drawDisplayScrollEntry, subChipsWithDisplays.Length);
 
-			Vector2 NextPos(float extraPadding = 0)
+			static Vector2 NextPos(float extraPadding = 0)
 			{
 				return UI.PrevBounds.BottomLeft + Vector2.down * (pad + extraPadding);
 			}

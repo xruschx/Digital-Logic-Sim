@@ -78,7 +78,7 @@ namespace DLS.Graphics
 			ContextMenu.Update();
 		}
 
-		public static bool InInputBlockingMenu() => !(ActiveMenu is MenuType.None or MenuType.BottomBarMenuPopup or MenuType.ChipCustomization);
+		public static bool InInputBlockingMenu() => ActiveMenu is not (MenuType.None or MenuType.BottomBarMenuPopup or MenuType.ChipCustomization);
 
 		static void NotifyIfActiveMenuChanged()
 		{

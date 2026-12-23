@@ -10,8 +10,8 @@ namespace DLS.Game
 {
 	public class DevChipInstance
 	{
-		public readonly List<IMoveable> Elements = new();
-		public readonly List<WireInstance> Wires = new();
+		public readonly List<IMoveable> Elements = [];
+		public readonly List<WireInstance> Wires = [];
 
 		public readonly UndoController UndoController;
 
@@ -19,7 +19,7 @@ namespace DLS.Game
 		public readonly HashSet<string> AllParentChipNames = new(ChipDescription.NameComparer);
 
 		public ChipDescription LastSavedDescription;
-		DevPinInstance[] inputPins_cached = Array.Empty<DevPinInstance>();
+		DevPinInstance[] inputPins_cached = [];
 		bool elementsModifiedSinceLastArrayUpdate;
 
 		public SimChip SimChip;
@@ -59,14 +59,16 @@ namespace DLS.Game
 
 		public static (DevChipInstance devChip, bool anyElementFailedToLoad) LoadFromDescriptionTest(ChipDescription description, ChipLibrary library)
 		{
-			DevChipInstance instance = new();
-			instance.LastSavedDescription = description;
+			DevChipInstance instance = new()
+			{
+				LastSavedDescription = description
+			};
 
 			// Set any null arrays to empty so don't have to check
-			description.SubChips ??= Array.Empty<SubChipDescription>();
-			description.InputPins ??= Array.Empty<PinDescription>();
-			description.OutputPins ??= Array.Empty<PinDescription>();
-			description.Wires ??= Array.Empty<WireDescription>();
+			description.SubChips ??= [];
+			description.InputPins ??= [];
+			description.OutputPins ??= [];
+			description.Wires ??= [];
 
 			bool anyElementFailedToLoad = false;
 
@@ -188,7 +190,7 @@ namespace DLS.Game
 
 		public void DeleteSubchipsByName(string removeName)
 		{
-			List<SubChipInstance> subchipsToDelete = new();
+			List<SubChipInstance> subchipsToDelete = [];
 
 			foreach (IMoveable element in Elements)
 			{
@@ -474,7 +476,7 @@ namespace DLS.Game
 			else srcAddress = new PinAddress(simPin.latestSourceParentChipID, simPin.latestSourceID); // subchip pin
 
 			if (TryFindPin(srcAddress, out PinInstance colSource)) return colSource;
-			throw new Exception($"Failed to find colour source: pinID: {srcAddress.PinID}  pinOwnerID: {srcAddress.PinOwnerID}");
+			throw new InvalidOperationException($"Failed to find colour source: pinID: {srcAddress.PinID}  pinOwnerID: {srcAddress.PinOwnerID}");
 		}
 
 		public bool TryFindPin(PinAddress address, out PinInstance pinInstance) => TryFindPin(Elements, address, out pinInstance);
@@ -539,13 +541,13 @@ namespace DLS.Game
 
 		// Recursively get the names of all the chips which contain this chip (either directly, or inside of some other subchip)
 		// (and add to the hashset)
-		void GetAllParentChipNames(string name, ChipLibrary library, HashSet<string> hashset)
+		static void GetAllParentChipNames(string name, ChipLibrary library, HashSet<string> hashset)
 		{
 			RecursivelyAddParents(name);
 
-			void RecursivelyAddParents(string name)
+			void RecursivelyAddParents(string childName)
 			{
-				ChipDescription[] directParents = library.GetDirectParentChips(name);
+				ChipDescription[] directParents = library.GetDirectParentChips(childName);
 				foreach (ChipDescription parent in directParents)
 				{
 					if (hashset.Add(parent.Name))

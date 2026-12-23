@@ -213,9 +213,9 @@ namespace Seb.Helpers
 			return windingNumber != 0;
 
 			// Calculate which side of line AB point P is on
-			bool PointIsOnLeftSideOfLine(Vector2 p, Vector2 a, Vector2 b)
+			static bool PointIsOnLeftSideOfLine(Vector2 point, Vector2 a, Vector2 b)
 			{
-				return (b.x - a.x) * (p.y - a.y) - (p.x - a.x) * (b.y - a.y) > 0;
+				return (b.x - a.x) * (point.y - a.y) - (point.x - a.x) * (b.y - a.y) > 0;
 			}
 		}
 
@@ -346,7 +346,7 @@ namespace Seb.Helpers
 			float t = ((b1.y - b2.y) * (a1.x - b1.x) + (b2.x - b1.x) * (a1.y - b1.y)) / d;
 			float u = ((a1.y - a2.y) * (a1.x - b1.x) + (a2.x - a1.x) * (a1.y - b1.y)) / d;
 
-			return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+			return t is >= 0 and <= 1 && u is >= 0 and <= 1;
 		}
 
 		/// <summary> Test if ray intersects line segment, and get point of intersection </summary>
@@ -812,17 +812,17 @@ namespace Seb.Helpers
 			{
 				float asinh = Asinh(3 * q / (2 * p) * Sqrt(3 / p));
 				float root0 = -2 * Sqrt(p / 3) * Sinh(1 / 3f * asinh) + tToX;
-				return new[] { root0, float.NaN, float.NaN };
+				return [root0, float.NaN, float.NaN];
 			}
 
 			if (onlyOneRealRoot)
 			{
 				float acosh = Acosh(-3 * Math.Abs(q) / (2 * p) * Sqrt(-3 / p));
 				float root0 = -2 * Math.Sign(q) * Sqrt(-p / 3) * Cosh(1 / 3f * acosh) + tToX;
-				return new[] { root0, float.NaN, float.NaN };
+				return [root0, float.NaN, float.NaN];
 			}
 
-			return new[] { CalcRoot(0), CalcRoot(1), CalcRoot(2) };
+			return [CalcRoot(0), CalcRoot(1), CalcRoot(2)];
 
 			float CalcRoot(int k) // where k is 0, 1, or 2
 			{

@@ -6,7 +6,7 @@ namespace Seb.Helpers
 {
 	public static class StringHelper
 	{
-		static readonly string[] newLineStrings = { "\r\n", "\r", "\n" };
+		static readonly string[] newLineStrings = ["\r\n", "\r", "\n"];
 
 		public static string[] SplitByLine(string text, bool removeEmptyEntries = false)
 		{

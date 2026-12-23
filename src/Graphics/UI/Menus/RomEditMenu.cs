@@ -1,11 +1,12 @@
 using System;
+using System.Globalization;
 using System.Text;
 using DLS.Game;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 
 namespace DLS.Graphics
 {
@@ -24,12 +25,12 @@ namespace DLS.Graphics
 
 
 		static readonly string[] DataDisplayOptions =
-		{
+		[
 			"Unsigned Decimal",
 			"Signed Decimal",
 			"Binary",
 			"HEX"
-		};
+		];
 
 		static DataDisplayMode[] allDisplayModes;
 
@@ -213,9 +214,9 @@ namespace DLS.Graphics
 			return displayFormat switch
 			{
 				DataDisplayMode.Binary => Convert.ToString(raw, 2).PadLeft(bitCount, '0'),
-				DataDisplayMode.DecimalSigned => Maths.TwosComplement(raw, bitCount) + "",
-				DataDisplayMode.DecimalUnsigned => raw + "",
-				DataDisplayMode.HEX => raw.ToString("X").PadLeft(bitCount / 4, '0'),
+				DataDisplayMode.DecimalSigned => Maths.TwosComplement(raw, bitCount).ToString(CultureInfo.InvariantCulture),
+				DataDisplayMode.DecimalUnsigned => raw.ToString(CultureInfo.InvariantCulture),
+				DataDisplayMode.HEX => raw.ToString("X", CultureInfo.InvariantCulture).PadLeft(bitCount / 4, '0'),
 				_ => throw new NotImplementedException("Unsupported display format: " + displayFormat)
 			};
 		}
@@ -232,22 +233,22 @@ namespace DLS.Graphics
 					uintVal = Convert.ToUInt32(displayString, 2);
 					break;
 				case DataDisplayMode.DecimalSigned:
-				{
-					int signedValue = int.Parse(displayString);
-					uint unsignedRange = 1u << bitCount;
-					if (signedValue < 0)
 					{
-						uintVal = (uint)(signedValue + unsignedRange);
-					}
-					else
-					{
-						uintVal = (uint)signedValue;
-					}
+						int signedValue = int.Parse(displayString, CultureInfo.InvariantCulture);
+						uint unsignedRange = 1u << bitCount;
+						if (signedValue < 0)
+						{
+							uintVal = (uint)(signedValue + unsignedRange);
+						}
+						else
+						{
+							uintVal = (uint)signedValue;
+						}
 
-					break;
-				}
+						break;
+					}
 				case DataDisplayMode.DecimalUnsigned:
-					uintVal = uint.Parse(displayString);
+					uintVal = uint.Parse(displayString, CultureInfo.InvariantCulture);
 					break;
 				case DataDisplayMode.HEX:
 					int value = Convert.ToInt32(displayString, 16);
@@ -346,13 +347,13 @@ namespace DLS.Graphics
 			ID_DataDisplayMode = new UIHandle("ROM_DataDisplayMode", romChip.ID);
 			ID_scrollbar = new UIHandle("ROM_EditScrollbar", romChip.ID);
 
-			allDisplayModes = (DataDisplayMode[])Enum.GetValues(typeof(DataDisplayMode));
+			allDisplayModes = Enum.GetValues<DataDisplayMode>();
 			focusedRowIndex = 0;
 			IDS_inputRow = new UIHandle[RowCount];
 			rowNumberStrings = new string[RowCount];
 			dataDisplayMode = (DataDisplayMode)UI.GetWheelSelectorState(ID_DataDisplayMode).index;
 
-			int lineNumberPadLength = RowCount.ToString().Length;
+			int lineNumberPadLength = RowCount.ToString(CultureInfo.InvariantCulture).Length;
 
 			for (int i = 0; i < IDS_inputRow.Length; i++)
 			{

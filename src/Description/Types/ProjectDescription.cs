@@ -29,7 +29,7 @@ namespace DLS.Description
 		public List<ChipCollection> ChipCollections;
 
 		// ---- Helper functions ----
-		public bool IsStarred(string chipName, bool isCollection)
+		public readonly bool IsStarred(string chipName, bool isCollection)
 		{
 			foreach (StarredItem item in StarredList)
 			{
@@ -64,7 +64,7 @@ namespace DLS.Description
 			bottomBar_collectionDisplayNameClosed = "\u25b8<halfSpace>" + Name;
 		}
 
-		public string GetDisplayStringForBottomBar(bool open)
+		public readonly string GetDisplayStringForBottomBar(bool open)
 		{
 			if (IsCollection) return open ? bottomBar_collectionDisplayNameOpen : bottomBar_collectionDisplayNameClosed;
 			return Name;

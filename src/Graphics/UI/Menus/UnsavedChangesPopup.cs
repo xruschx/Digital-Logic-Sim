@@ -1,9 +1,9 @@
 using System;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 
 namespace DLS.Graphics
 {

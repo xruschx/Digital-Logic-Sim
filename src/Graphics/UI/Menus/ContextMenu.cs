@@ -1,13 +1,12 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using DLS.Description;
 using DLS.Game;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 
 namespace DLS.Graphics
 {
@@ -24,8 +23,8 @@ namespace DLS.Graphics
 		static bool wasMouseOverMenu;
 		static string contextMenuHeader;
 
-		static readonly MenuEntry[] pinColEntries = ((PinColour[])Enum.GetValues(typeof(PinColour))).Select(col =>
-			new MenuEntry(Format(Enum.GetName(typeof(PinColour), col)), () => SetCol(col), CanSetCol)
+		static readonly MenuEntry[] pinColEntries = Enum.GetValues<PinColour>().Select(col =>
+			new MenuEntry(Format(Enum.GetName(col)), () => SetCol(col), CanSetCol)
 		).ToArray();
 
 
@@ -34,48 +33,48 @@ namespace DLS.Graphics
 		static readonly MenuEntry labelChipEntry = new(Format("LABEL"), OpenChipLabelPopup, CanLabelChip);
 
 		static readonly MenuEntry[] entries_customSubchip =
-		{
+		[
 			new(Format("VIEW"), EnterViewMode, CanEnterViewMode),
 			openChipEntry,
 			labelChipEntry,
 			deleteEntry
-		};
+		];
 
 		static readonly MenuEntry[] entries_builtinSubchip =
-		{
+		[
 			labelChipEntry,
 			deleteEntry
-		};
+		];
 
 		static readonly MenuEntry[] entries_builtinLED = entries_builtinSubchip.Concat(new[] { dividerMenuEntry }).Concat(pinColEntries).ToArray();
 
 		static readonly MenuEntry[] entries_builtinBus =
-		{
+		[
 			new(Format("FLIP"), FlipBus, CanFlipBus),
 			labelChipEntry,
 			deleteEntry
-		};
+		];
 
 		static readonly MenuEntry[] entries_builtinKeySubchip =
-		{
+		[
 			new(Format("REBIND"), OpenKeyBindMenu, CanEditCurrentChip),
 			labelChipEntry,
 			deleteEntry
-		};
+		];
 
 		static readonly MenuEntry[] entries_builtinRomSubchip =
-		{
+		[
 			new(Format("EDIT"), OpenRomEditMenu, CanEditCurrentChip),
 			labelChipEntry,
 			deleteEntry
-		};
+		];
 
 		static readonly MenuEntry[] entries_builtinPulseChip =
-		{
+		[
 			new(Format("EDIT"), OpenPulseEditMenu, CanEditCurrentChip),
 			labelChipEntry,
 			deleteEntry
-		};
+		];
 
 
 		static readonly MenuEntry[] entries_subChipOutput = pinColEntries;
@@ -88,32 +87,32 @@ namespace DLS.Graphics
 		}.Concat(pinColEntries).ToArray();
 
 		static readonly MenuEntry[] entries_outputDevPin =
-		{
+		[
 			entries_inputDevPin[0],
 			entries_inputDevPin[1]
-		};
+		];
 
 		static readonly MenuEntry[] entries_wire =
-		{
+		[
 			new(Format("EDIT"), EditWire, CanEditWire),
 			new(Format("DELETE"), Delete, CanDelete)
-		};
+		];
 
 		static readonly MenuEntry[] entries_bottomBarChip =
-		{
+		[
 			openChipEntry,
 			new(Format("UN-STAR"), UnstarBottomBarEntry, () => true)
-		};
+		];
 
 		static readonly MenuEntry[] entries_collectionPopupChip =
-		{
+		[
 			openChipEntry
-		};
+		];
 
 		static readonly MenuEntry[] entries_bottomBarCollection =
-		{
+		[
 			new(Format("UN-STAR"), UnstarBottomBarEntry, () => true)
-		};
+		];
 
 		public static bool IsOpen { get; private set; }
 		public static IInteractable interactionContext { get; private set; }
@@ -121,13 +120,13 @@ namespace DLS.Graphics
 
 		static string Format(string s)
 		{
-			s = char.ToUpper(s[0]) + s.Substring(1).ToLower();
+			s = char.ToUpperInvariant(s[0]) + s.Substring(1).ToLowerInvariant();
 			return s.PadRight(pad);
 		}
 
 		public static void Update()
 		{
-			bool inMenu = !(UIDrawer.ActiveMenu is UIDrawer.MenuType.None or UIDrawer.MenuType.BottomBarMenuPopup or UIDrawer.MenuType.ChipCustomization);
+			bool inMenu = UIDrawer.ActiveMenu is not (UIDrawer.MenuType.None or UIDrawer.MenuType.BottomBarMenuPopup or UIDrawer.MenuType.ChipCustomization);
 			if (inMenu)
 			{
 				CloseContextMenu();
@@ -156,15 +155,15 @@ namespace DLS.Graphics
 				IInteractable hoverElement = InteractionState.ElementUnderMouse;
 
 				bool openSubChipContextMenu = hoverElement is SubChipInstance && !inCustomizeMenu;
-				bool openDevPinContextMenu = (hoverElement is PinInstance pin && pin.parent is DevPinInstance) || hoverElement is DevPinInstance;
+				bool openDevPinContextMenu = hoverElement is PinInstance { parent: DevPinInstance } or DevPinInstance;
 				bool openWireContextMenu = hoverElement is WireInstance;
-				bool openSubchipOutputPinContextMenu = hoverElement is PinInstance pin2 && pin2.parent is SubChipInstance && pin2.IsSourcePin && !pin2.IsBusPin;
+				bool openSubchipOutputPinContextMenu = hoverElement is PinInstance { parent: SubChipInstance, IsSourcePin: true, IsBusPin: false };
 
 				if (openSubChipContextMenu || openDevPinContextMenu || openWireContextMenu || openSubchipOutputPinContextMenu)
 				{
 					interactionContextName = string.Empty;
 					interactionContext = hoverElement;
-					string headerName = string.Empty;
+					string headerName;
 
 					if (openSubChipContextMenu)
 					{
@@ -207,7 +206,7 @@ namespace DLS.Graphics
 
 						activeContextMenuEntries = entries_wire;
 					}
-					else if (openSubchipOutputPinContextMenu)
+					else // subchip output pin
 					{
 						PinInstance pinContext = (PinInstance)interactionContext;
 						headerName = CreatePinHeaderName(pinContext.Name);
@@ -365,7 +364,7 @@ namespace DLS.Graphics
 			{
 				Project.ActiveProject.NotifyLEDColourChanged(subchip, (uint)col);
 			}
-			
+
 		}
 
 		static void OpenChipLabelPopup()
@@ -452,7 +451,7 @@ namespace DLS.Graphics
 
 		public static void UnstarBottomBarEntry()
 		{
-			Project.ActiveProject.SetStarred(interactionContextName, false, bottomBarItemIsCollection, true);
+			Project.ActiveProject.SetStarred(interactionContextName, false, bottomBarItemIsCollection);
 		}
 
 		public readonly struct MenuEntry

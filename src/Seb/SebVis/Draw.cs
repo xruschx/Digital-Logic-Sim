@@ -1,8 +1,8 @@
 using System;
+using Seb.Engine;
 using Seb.Vis.Internal;
 using Seb.Vis.Text.FontLoading;
 using Seb.Vis.Text.Rendering;
-using Seb.Engine;
 
 namespace Seb.Vis
 {

@@ -9,17 +9,16 @@ namespace Seb.Helpers
 	{
 		public static Color WithAlpha(Color col, float a) => new(col.r, col.g, col.b, a);
 
-		public static Color MakeCol(float value) => new(value, value, value, 1);
-		public static Color MakeCol(double value) => new((float)value, (float)value, (float)value, 1);
-		public static Color MakeCol(double r, double g, double b) => new((float)r, (float)g, (float)b, 1);
+		public static Color MakeCol(float value) => new(value, value, value);
+		public static Color MakeCol(double value) => new((float)value, (float)value, (float)value);
+		public static Color MakeCol(double r, double g, double b) => new((float)r, (float)g, (float)b);
 		public static Color MakeCol255(int v) => MakeCol255(v, v, v, 255);
 		public static Color MakeCol255(int r, int g, int b) => MakeCol255(r, g, b, 255);
 		public static Color MakeCol255(int r, int g, int b, int a) => new(r / 255f, g / 255f, b / 255f, a / 255f);
 
 		public static Color MakeCol(string hex)
 		{
-			TryParseHexCode(hex, out Color col);
-			return col;
+			return TryParseHexCode(hex, out Color col) ? col : Color.magenta;
 		}
 
 		// Get hex code in format "RRGGBBAA"
@@ -33,24 +32,22 @@ namespace Seb.Helpers
 		public static bool TryParseHexCode(ReadOnlySpan<char> code, out Color col)
 		{
 			col = Color.magenta;
-			if (code[0] == '#') code = code.Slice(1);
+			if (code.Length > 0 && code[0] == '#') code = code.Slice(1);
 
 			// invalid length
-			if (code.Length != 6 && code.Length != 8) return false;
+			if (code.Length is not (6 or 8)) return false;
 			bool hasAlpha = code.Length == 8;
 
 			// ensure all inputs are valid hex values
-			for (int i = 0; i < code.Length; i++)
+			foreach (char c in code)
 			{
-				char c = code[i];
-				bool validChar = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
-				if (!validChar) return false;
+				if (!char.IsAsciiHexDigit(c)) return false;
 			}
 
-			byte r = byte.Parse(code.Slice(0, 2), NumberStyles.HexNumber);
-			byte g = byte.Parse(code.Slice(2, 2), NumberStyles.HexNumber);
-			byte b = byte.Parse(code.Slice(4, 2), NumberStyles.HexNumber);
-			byte a = hasAlpha ? byte.Parse(code.Slice(6, 2), NumberStyles.HexNumber) : (byte)255;
+			byte r = byte.Parse(code.Slice(0, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+			byte g = byte.Parse(code.Slice(2, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+			byte b = byte.Parse(code.Slice(4, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+			byte a = hasAlpha ? byte.Parse(code.Slice(6, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) : (byte)255;
 
 			const float byteToFloat = 1 / 255f;
 			col = new Color(r * byteToFloat, g * byteToFloat, b * byteToFloat, a * byteToFloat);
@@ -72,7 +69,7 @@ namespace Seb.Helpers
 
 		public static float Saturation(Color col)
 		{
-			Color.RGBToHSV(col, out float h, out float s, out float v);
+			Color.RGBToHSV(col, out _, out float s, out _);
 			return s;
 		}
 

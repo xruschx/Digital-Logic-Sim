@@ -71,7 +71,7 @@ namespace DLS.Description
 				ChipType.Bus_1Bit => ChipType.BusTerminus_1Bit,
 				ChipType.Bus_4Bit => ChipType.BusTerminus_4Bit,
 				ChipType.Bus_8Bit => ChipType.BusTerminus_8Bit,
-				_ => throw new Exception("No corresponding bus terminus found for type: " + type)
+				_ => throw new NotSupportedException("No corresponding bus terminus found for type: " + type)
 			};
 		}
 
@@ -84,7 +84,7 @@ namespace DLS.Description
 					PinBitCount.Bit1 => ChipType.In_1Bit,
 					PinBitCount.Bit4 => ChipType.In_4Bit,
 					PinBitCount.Bit8 => ChipType.In_8Bit,
-					_ => throw new Exception("No input pin type found for bitcount: " + numBits)
+					_ => throw new NotSupportedException("No input pin type found for bitcount: " + numBits)
 				};
 			}
 
@@ -93,7 +93,7 @@ namespace DLS.Description
 				PinBitCount.Bit1 => ChipType.Out_1Bit,
 				PinBitCount.Bit4 => ChipType.Out_4Bit,
 				PinBitCount.Bit8 => ChipType.Out_8Bit,
-				_ => throw new Exception("No output pin type found for bitcount: " + numBits)
+				_ => throw new NotSupportedException("No output pin type found for bitcount: " + numBits)
 			};
 		}
 

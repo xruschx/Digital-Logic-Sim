@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using DLS.Description;
@@ -75,7 +74,7 @@ namespace DLS.SaveSystem
 				id,
 				string.Empty,
 				position,
-				Array.Empty<OutputPinColourInfo>(),
+				[],
 				CreateDefaultInstanceData(type)
 			);
 		}
@@ -85,9 +84,9 @@ namespace DLS.SaveSystem
 			return type switch
 			{
 				ChipType.Rom_256x16 => new uint[256], // ROM contents
-				ChipType.Key => new uint[] { 'K' }, // Key binding
-				ChipType.Pulse => new uint[] { 50, 0, 0 }, // Pulse width, ticks remaining, input state old
-				ChipType.DisplayLED => new uint[] { 0 }, // LED colour
+				ChipType.Key => ['K'], // Key binding
+				ChipType.Pulse => [50, 0, 0], // Pulse width, ticks remaining, input state old
+				ChipType.DisplayLED => [0], // LED colour
 				_ => ChipTypeHelper.IsBusType(type) ? new uint[2] : null
 			};
 		}

@@ -6,12 +6,12 @@ namespace DLS.Game
 {
 	public class ChipLibrary
 	{
-		public readonly List<ChipDescription> allChips = new();
+		public readonly List<ChipDescription> allChips = [];
 
 		readonly HashSet<string> builtinChipNames = new(ChipDescription.NameComparer);
 		readonly Dictionary<string, ChipDescription> descriptionFromNameLookup = new(ChipDescription.NameComparer);
 
-		readonly List<ChipDescription> hiddenChips = new();
+		readonly List<ChipDescription> hiddenChips = [];
 
 		public ChipLibrary(ChipDescription[] customChips, ChipDescription[] builtinChips)
 		{
@@ -101,7 +101,7 @@ namespace DLS.Game
 
 		public string[] GetAllCustomChipNames()
 		{
-			List<string> customChipNames = new();
+			List<string> customChipNames = [];
 
 			foreach (ChipDescription chip in allChips)
 			{
@@ -117,7 +117,7 @@ namespace DLS.Game
 		// Returns the descriptions of all chips that use the given chip as a direct subchip
 		public ChipDescription[] GetDirectParentChips(string chipName)
 		{
-			List<ChipDescription> parents = new();
+			List<ChipDescription> parents = [];
 
 			foreach (ChipDescription other in allChips)
 			{

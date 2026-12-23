@@ -1,11 +1,11 @@
-using Seb.Helpers;
 using System;
 using DLS.Description;
 using DLS.Game;
+using Seb.Engine;
+using Seb.Helpers;
 using Seb.Types;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 
 namespace DLS.Graphics
 {
@@ -20,37 +20,37 @@ namespace DLS.Graphics
 		public const int DisplayMode_TabToggle = 2;
 
 		static readonly string[] PinDisplayOptions =
-		{
+		[
 			"Always",
 			"On Hover",
 			"Tab to Toggle",
-		};
+		];
 
 		static readonly string[] GridDisplayOptions =
-		{
+		[
 			"Off",
 			"On"
-		};
+		];
 
 		static readonly string[] SnappingOptions =
-		{
+		[
 			"Hold " + InputHelper.ShortcutModifierName,
 			"If Grid Shown",
 			"Always"
-		};
+		];
 
 		static readonly string[] StraightWireOptions =
-		{
+		[
 			"Hold Shift",
 			"If Grid Shown",
 			"Always"
-		};
+		];
 
 		static readonly string[] SimulationStatusOptions =
-		{
+		[
 			"Active",
 			"Paused"
-		};
+		];
 
 		static readonly Vector2 entrySize = new(menuWidth, DrawSettings.SelectorWheelHeight);
 		public static readonly Vector2 settingFieldSize = new(entrySize.x / 3, entrySize.y);
@@ -90,7 +90,7 @@ namespace DLS.Graphics
 
 			// While choosing a key, don't let escape/enter close the menu
 			bool wasChoosingPanKey = panDirectionToRebind.HasValue;
-			if (wasChoosingPanKey) HandlePanKeyInput();
+			if (panDirectionToRebind is { } directionToRebind) HandlePanKeyInput(directionToRebind);
 
 			const int inputTextPad = 1;
 			const float headerSpacing = 1.5f;
@@ -133,10 +133,10 @@ namespace DLS.Graphics
 				MenuHelper.DrawReservedMenuPanel(panelID, menuBounds);
 
 				// ---- Handle changes ----
-				int.TryParse(clockSpeedInputFieldState.text, out int clockSpeed);
+				if (!int.TryParse(clockSpeedInputFieldState.text, out int clockSpeed)) clockSpeed = 0;
 
 				// Parse target sim tick rate
-				int.TryParse(freqState.text, out int targetSimTicksPerSecond);
+				if (!int.TryParse(freqState.text, out int targetSimTicksPerSecond)) targetSimTicksPerSecond = 0;
 				targetSimTicksPerSecond = Mathf.Max(1, targetSimTicksPerSecond);
 				if (project.targetTicksPerSecond != targetSimTicksPerSecond || project.simPaused != pauseSim) lastSimTickRateSetTime = Time.time;
 
@@ -227,10 +227,8 @@ namespace DLS.Graphics
 		}
 
 		// Assign the pressed key to the direction that is currently being rebound
-		static void HandlePanKeyInput()
+		static void HandlePanKeyInput(PanDirection direction)
 		{
-			PanDirection direction = panDirectionToRebind.Value;
-
 			// Cancel (note: if one of the key buttons was clicked, it will be selected again when drawn)
 			if (KeyboardShortcuts.CancelShortcutTriggered || InputHelper.IsAnyMouseButtonDownThisFrame_IgnoreConsumed())
 			{
@@ -322,7 +320,7 @@ namespace DLS.Graphics
 		public static bool ValidateIntegerInput(string s)
 		{
 			if (string.IsNullOrEmpty(s)) return true;
-			if (s.Contains(" ")) return false;
+			if (s.Contains(' ')) return false;
 			return int.TryParse(s, out _);
 		}
 
@@ -345,6 +343,6 @@ namespace DLS.Graphics
 			return frequencyErrorCol;
 		}
 
-		static string CreateShortcutString(string s) => UI.CreateColouredText("  " +s, new Color(1, 1, 1, 0.3f));
+		static string CreateShortcutString(string s) => UI.CreateColouredText("  " + s, new Color(1, 1, 1, 0.3f));
 	}
 }

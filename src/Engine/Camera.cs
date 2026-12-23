@@ -9,7 +9,7 @@ namespace Seb.Engine
 		public float orthographicSize = 5; // half of the view height (in world units)
 		public Color backgroundColor = Color.black;
 
-		public float aspect => Screen.width / (float)Screen.height;
+		public static float aspect => Screen.width / (float)Screen.height;
 
 		// Number of world units covered by a single pixel
 		public float WorldUnitsPerPixel => orthographicSize * 2 / Screen.height;

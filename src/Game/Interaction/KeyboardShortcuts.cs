@@ -1,6 +1,6 @@
 using DLS.Description;
-using Seb.Helpers;
 using Seb.Engine;
+using Seb.Helpers;
 
 namespace DLS.Game
 {
@@ -79,6 +79,5 @@ namespace DLS.Game
 		// Note: on macOS, the command key can be used in place of ctrl
 		static bool CtrlShortcutTriggered(KeyCode key) => InputHelper.IsKeyDownThisFrame(key) && InputHelper.ShortcutModifierIsHeld && !(InputHelper.AltIsHeld || InputHelper.ShiftIsHeld);
 		static bool CtrlShiftShortcutTriggered(KeyCode key) => InputHelper.IsKeyDownThisFrame(key) && InputHelper.ShortcutModifierIsHeld && InputHelper.ShiftIsHeld && !(InputHelper.AltIsHeld);
-		static bool ShiftShortcutTriggered(KeyCode key) => InputHelper.IsKeyDownThisFrame(key) && InputHelper.ShiftIsHeld && !(InputHelper.AltIsHeld || InputHelper.ShortcutModifierIsHeld);
 	}
 }

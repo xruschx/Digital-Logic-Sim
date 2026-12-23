@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using DLS.Description;
 using DLS.Game;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 using static DLS.Graphics.DrawSettings;
 
 namespace DLS.Graphics
@@ -22,9 +22,8 @@ namespace DLS.Graphics
 		static string[] filteredChipNames;
 		static readonly UI.ScrollViewDrawElementFunc drawChipSearchEntry = DrawChipSearchEntry;
 		static int menuOpenedFrame;
-		static bool isDraggingScrollbar;
 
-		static readonly List<string> recentChipNames = new();
+		static readonly List<string> recentChipNames = [];
 
 		public static void DrawMenu()
 		{
@@ -46,8 +45,7 @@ namespace DLS.Graphics
 				topLeft = UI.PrevBounds.BottomLeft + Vector2.down * 2;
 
 				// Draw scroll view
-				ScrollBarState scrollState = UI.DrawScrollView(ID_Scrollbar, topLeft, new Vector2(width, UI.Height * 0.7f), UILayoutHelper.DefaultSpacing, Anchor.TopLeft, ActiveUITheme.ScrollTheme, drawChipSearchEntry, filteredChipNames.Length);
-				isDraggingScrollbar = scrollState.isDragging;
+				UI.DrawScrollView(ID_Scrollbar, topLeft, new Vector2(width, UI.Height * 0.7f), UILayoutHelper.DefaultSpacing, Anchor.TopLeft, ActiveUITheme.ScrollTheme, drawChipSearchEntry, filteredChipNames.Length);
 
 				// Draw background panel
 				MenuHelper.DrawReservedMenuPanel(panelID, UI.GetCurrentBoundsScope());
@@ -101,7 +99,7 @@ namespace DLS.Graphics
 
 
 				bool isStarred = Project.ActiveProject.description.IsStarred(chipName, false);
-				int buttonIndex = MenuHelper.DrawButtonTriplet("USE", "OPEN", isStarred ? "UN-STAR" : "STAR", buttonsTopLeft, buttonsWidth, false, canPlaceChip, canOpenChip, true);
+				int buttonIndex = MenuHelper.DrawButtonTriplet("USE", "OPEN", isStarred ? "UN-STAR" : "STAR", buttonsTopLeft, buttonsWidth, false, canPlaceChip, canOpenChip);
 
 
 				if (buttonIndex == 0) UseChip(chipName);
@@ -132,7 +130,7 @@ namespace DLS.Graphics
 				remainingChipNames.ExceptWith(recentChipNames);
 
 				List<string> sortedList = remainingChipNames.ToList();
-				sortedList.Sort();
+				sortedList.Sort(StringComparer.CurrentCulture);
 				sortedList.Reverse();
 				sortedList.AddRange(recentChipNames);
 				sortedList.Reverse();

@@ -28,7 +28,7 @@ namespace DLS.Description
 				Down = KeyCode.DownArrow
 			};
 
-		public KeyCode Get(PanDirection direction) =>
+		public readonly KeyCode Get(PanDirection direction) =>
 			direction switch
 			{
 				PanDirection.Left => Left,
@@ -52,7 +52,7 @@ namespace DLS.Description
 		}
 
 		// Use default keys if bindings are missing (settings saved by an older version) or invalid
-		public PanKeyBindings ValidOrDefault()
+		public readonly PanKeyBindings ValidOrDefault()
 		{
 			bool allBindable = IsBindable(Left) && IsBindable(Right) && IsBindable(Up) && IsBindable(Down);
 			bool allDifferent = Left != Right && Left != Up && Left != Down && Right != Up && Right != Down && Up != Down;
@@ -76,8 +76,8 @@ namespace DLS.Description
 				KeyCode.DownArrow => "DOWN",
 				KeyCode.PageUp => "PG UP",
 				KeyCode.PageDown => "PG DN",
-				_ when IsCharacterKey(key) => char.ToUpper((char)key).ToString(),
-				_ => key.ToString().ToUpper()
+				_ when IsCharacterKey(key) => char.ToUpperInvariant((char)key).ToString(),
+				_ => key.ToString().ToUpperInvariant()
 			};
 
 		void Set(PanDirection direction, KeyCode key)

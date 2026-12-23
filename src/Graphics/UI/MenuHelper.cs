@@ -1,10 +1,10 @@
 using System;
 using DLS.Game;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 using static DLS.Graphics.DrawSettings;
 
 namespace DLS.Graphics
@@ -18,11 +18,11 @@ namespace DLS.Graphics
 			Confirm
 		}
 
-		static readonly string[] CancelConfirmButtonNames = { "CANCEL", "CONFIRM" };
-		static readonly bool[] CancelConfirmInteractableState = { true, true };
+		static readonly string[] CancelConfirmButtonNames = ["CANCEL", "CONFIRM"];
+		static readonly bool[] CancelConfirmInteractableState = [true, true];
 
-		static readonly string[] ButtonGroupNames = { "A", "B", "C" };
-		static readonly bool[] ButtonGroupInteractableStates = { true, true, true };
+		static readonly string[] ButtonGroupNames = ["A", "B", "C"];
+		static readonly bool[] ButtonGroupInteractableStates = [true, true, true];
 
 		public static UIThemeDLS Theme => ActiveUITheme;
 

@@ -9,7 +9,7 @@ namespace DLS.Game
 {
 	public class UndoController
 	{
-		readonly List<UndoAction> undoHistory = new();
+		readonly List<UndoAction> undoHistory = [];
 		int undoIndex = -1;
 		readonly DevChipInstance devChip;
 
@@ -101,8 +101,8 @@ namespace DLS.Game
 
 		public void RecordDeleteElements(List<IMoveable> deletedElements)
 		{
-			bool hasConnectedWires = true; // Todo: test if true so don't backup wire state unnecessarily
-			RecordAddOrDeleteElements(deletedElements, true, hasConnectedWires);
+			// Todo: test if there are any connected wires, so don't backup wire state unnecessarily
+			RecordAddOrDeleteElements(deletedElements, true, true);
 		}
 
 		public void RecordAddElements(List<IMoveable> addedElements, bool hasWires)
@@ -122,7 +122,7 @@ namespace DLS.Game
 			FullWireState wireState = null;
 			if (hasWires)
 			{
-				HashSet<WireInstance> wiresThatWillBeDeletedAutomatically = new();
+				HashSet<WireInstance> wiresThatWillBeDeletedAutomatically = [];
 				foreach (IMoveable element in elements)
 				{
 					devChip.GetWiresAttachedToElement(element.ID, wiresThatWillBeDeletedAutomatically);
@@ -203,7 +203,7 @@ namespace DLS.Game
 		}
 
 
-		class MoveUndoAction : UndoAction
+		sealed class MoveUndoAction : UndoAction
 		{
 			public int[] subChipIDs;
 			public Vector2[] originalPositions;
@@ -218,7 +218,7 @@ namespace DLS.Game
 				{
 					IMoveable element = elementLookupByID[subChipIDs[i]];
 					element.Position = undo ? originalPositions[i] : newPositions[i];
-					Project.ActiveProject.controller.Select(element, true);
+					Project.ActiveProject.controller.Select(element);
 				}
 
 				for (int i = 0; i < devChip.Wires.Count; i++)
@@ -229,7 +229,7 @@ namespace DLS.Game
 			}
 		}
 
-		class WireExistenceAction : UndoAction
+		sealed class WireExistenceAction : UndoAction
 		{
 			public WireDescription wireDescription;
 			public int wireIndex;
@@ -251,7 +251,7 @@ namespace DLS.Game
 					else
 					{
 						(WireInstance loadedWire, bool failed) = DevChipInstance.TryLoadWireFromDescription(wireDescription, wireIndex, devChip, devChip.Wires);
-						if (failed) throw new Exception("Failed to load wire in undo/redo action");
+						if (failed) throw new InvalidOperationException("Failed to load wire in undo/redo action");
 						else devChip.AddWire(loadedWire, false, wireIndex);
 					}
 				}
@@ -262,7 +262,7 @@ namespace DLS.Game
 			}
 		}
 
-		class FullWireState
+		sealed class FullWireState
 		{
 			public WireDescription[] wireDescriptions;
 			public bool[] createFlags;
@@ -273,7 +273,7 @@ namespace DLS.Game
 				{
 					//Debug.Log($"Restoring wire {i} | Create new = {createFlags[i]}");
 					(WireInstance loadedWire, bool failed) res = DevChipInstance.TryLoadWireFromDescription(wireDescriptions[i], i, devChip, devChip.Wires);
-					if (res.failed) throw new Exception("Failed to load wire in undo/redo action");
+					if (res.failed) throw new InvalidOperationException("Failed to load wire in undo/redo action");
 
 					if (createFlags[i]) devChip.AddWire(res.loadedWire, false, i);
 					else devChip.Wires[i] = res.loadedWire;
@@ -281,7 +281,7 @@ namespace DLS.Game
 			}
 		}
 
-		class ElementExistenceAction : UndoAction
+		sealed class ElementExistenceAction : UndoAction
 		{
 			public string[] chipNames;
 			public SubChipDescription[] subchipDescriptions;
@@ -307,12 +307,12 @@ namespace DLS.Game
 					{
 						SubChipInstance subchip = new(description, subchipDescriptions[i]);
 						devChip.AddNewSubChip(subchip, false);
-						Project.ActiveProject.controller.Select(subchip, true);
+						Project.ActiveProject.controller.Select(subchip);
 					}
 					else if (!devChip.TryDeleteSubChipByID(subchipDescriptions[i].ID))
 					{
 						// (bus pairs deleted automatically, so the other part is expected to fail)
-						if (!ChipTypeHelper.IsBusType(description.ChipType)) throw new Exception("Failed to delete subchip");
+						if (!ChipTypeHelper.IsBusType(description.ChipType)) throw new InvalidOperationException("Failed to delete subchip");
 					}
 				}
 
@@ -325,11 +325,11 @@ namespace DLS.Game
 					{
 						DevPinInstance devPin = new(pinDescription, pinInInputFlags[i]);
 						devChip.AddNewDevPin(devPin, false);
-						Project.ActiveProject.controller.Select(devPin, true);
+						Project.ActiveProject.controller.Select(devPin);
 					}
 					else
 					{
-						if (!devChip.TryDeleteDevPinByID(pinDescription.ID)) throw new Exception("Failed to delete dev pin");
+						if (!devChip.TryDeleteDevPinByID(pinDescription.ID)) throw new InvalidOperationException("Failed to delete dev pin");
 					}
 				}
 
@@ -340,8 +340,6 @@ namespace DLS.Game
 			}
 		}
 
-		class UndoAction
-		{
-		}
+		class UndoAction;
 	}
 }

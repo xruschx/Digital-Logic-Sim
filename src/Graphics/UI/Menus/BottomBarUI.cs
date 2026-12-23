@@ -1,11 +1,11 @@
 using System;
 using DLS.Description;
 using DLS.Game;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 
 namespace DLS.Graphics
 {
@@ -19,14 +19,14 @@ namespace DLS.Graphics
 		const string shortcutTextCol = "<color=#666666ff>";
 
 		static readonly string[] menuButtonNames =
-		{
+		[
 			$"NEW CHIP     {shortcutTextCol}{InputHelper.ShortcutModifierName}+N",
 			$"SAVE CHIP    {shortcutTextCol}{InputHelper.ShortcutModifierName}+S",
 			$"FIND CHIP    {shortcutTextCol}{InputHelper.ShortcutModifierName}+F",
 			$"LIBRARY      {shortcutTextCol}{InputHelper.ShortcutModifierName}+L",
 			$"PREFS        {shortcutTextCol}{InputHelper.ShortcutModifierName}+P",
 			$"QUIT         {shortcutTextCol}{InputHelper.ShortcutModifierName}+Q"
-		};
+		];
 
 		const int NewChipButtonIndex = 0;
 		const int SaveChipButtonIndex = 1;
@@ -105,7 +105,7 @@ namespace DLS.Graphics
 				}
 			}
 
-			void ButtonPressed(int i)
+			static void ButtonPressed(int i)
 			{
 				if (i == NewChipButtonIndex) CreateNewChip();
 				else if (i == SaveChipButtonIndex) OpenSaveMenu();
@@ -121,7 +121,7 @@ namespace DLS.Graphics
 			Bounds2D bounds_UISpace = new(Vector2.zero, new Vector2(UI.Width, barHeight));
 			barBounds_ScreenSpace = UI.UIToScreenSpace(bounds_UISpace);
 
-			bool inOtherMenu = !(UIDrawer.ActiveMenu is UIDrawer.MenuType.BottomBarMenuPopup or UIDrawer.MenuType.None);
+			bool inOtherMenu = UIDrawer.ActiveMenu is not (UIDrawer.MenuType.BottomBarMenuPopup or UIDrawer.MenuType.None);
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 			// If mouse is over context menu, then ignore inputs (don't want to actually disable the buttons because the grey-out effect is distracting here)
 			// Also if middle mouse is held, as may be dragging the bar so don't want to select buttons
@@ -275,7 +275,7 @@ namespace DLS.Graphics
 					for (int i = firstButtonIndex; i >= 0; i--)
 					{
 						string chipName = activeCollection.Chips[i];
-						UI.Button(chipName, DrawSettings.ActiveUITheme.ChipButton, buttonLayoutPos, new Vector2(0, buttonHeight), false, true, false, Anchor.BottomLeft, false, 0);
+						UI.Button(chipName, DrawSettings.ActiveUITheme.ChipButton, buttonLayoutPos, new Vector2(0, buttonHeight), false, true, false, Anchor.BottomLeft);
 						buttonLayoutPos = UI.PrevBounds.TopLeft + Vector2.up * buttonSpacing;
 
 						// Stop if approaching top of screen (we'll draw the rest of the collection starting on a new line)
@@ -365,7 +365,7 @@ namespace DLS.Graphics
 				}
 			}
 
-			throw new Exception("Failed to find collection with name: " + name);
+			throw new InvalidOperationException("Failed to find collection with name: " + name);
 		}
 
 		static bool MouseIsOverBar() => InputHelper.MouseInBounds_ScreenSpace(barBounds_ScreenSpace);

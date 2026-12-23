@@ -1,6 +1,5 @@
 using System;
 using Seb.Helpers;
-using Seb.Engine;
 
 namespace DLS.Simulation
 {
@@ -14,7 +13,7 @@ namespace DLS.Simulation
 		// Very crude correction factors to make different frequencies sound more equal in volume
 		// (boosts amplitude of low frequencies)
 		readonly float[] perceptualGainCorrection = new float[freqCount];
-		
+
 		// ---- State ----
 		bool hasInputSinceLastInit;
 		bool isSmoothing;

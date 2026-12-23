@@ -1,6 +1,6 @@
 using System;
-using Seb.Helpers;
 using Seb.Engine;
+using Seb.Helpers;
 
 namespace Seb.Vis.UI
 {
@@ -97,7 +97,7 @@ namespace Seb.Vis.UI
 				focused = newFocusState;
 				lastInputTime = Time.time;
 
-				if (newFocusState == false)
+				if (!newFocusState)
 				{
 					isSelecting = false;
 				}

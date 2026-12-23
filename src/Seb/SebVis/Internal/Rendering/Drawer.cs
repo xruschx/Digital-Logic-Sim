@@ -6,9 +6,9 @@ namespace Seb.Vis.Internal
 	// Holds draw data that is submitted over the course of a frame, organized into layers
 	public abstract class Drawer<T> where T : struct
 	{
-		public readonly List<T> allDrawData = new();
-		readonly List<Draw.LayerInfo> layers = new();
-		readonly List<int> layerSizes = new();
+		public readonly List<T> allDrawData = [];
+		readonly List<Draw.LayerInfo> layers = [];
+		readonly List<int> layerSizes = [];
 		int layerDrawIndex;
 		int startIndex;
 
@@ -30,14 +30,14 @@ namespace Seb.Vis.Internal
 
 		public void AddToLayer(T drawData)
 		{
-			if (layers.Count == 0) throw new Exception("Layer has not yet been started.");
+			if (layers.Count == 0) throw new InvalidOperationException("Layer has not yet been started.");
 			layerSizes[^1]++;
 			allDrawData.Add(drawData);
 		}
 
 		public void AddToLayer(T[] drawData)
 		{
-			if (layers.Count == 0) throw new Exception("Layer has not yet been started.");
+			if (layers.Count == 0) throw new InvalidOperationException("Layer has not yet been started.");
 			layerSizes[^1] += drawData.Length;
 			allDrawData.AddRange(drawData);
 		}

@@ -1,8 +1,8 @@
 using DLS.Game;
+using Seb.Engine;
 using Seb.Types;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 
 namespace DLS.Graphics
 {
@@ -13,11 +13,11 @@ namespace DLS.Graphics
 		static readonly UIHandle ID_NameField = new("ChipLabelMenu_NameField");
 
 		static readonly string[] CancelConfirmButtonNames =
-		{
+		[
 			"CANCEL", "CONFIRM"
-		};
+		];
 
-		static readonly bool[] ButtonGroupInteractStates = { true, true };
+		static readonly bool[] ButtonGroupInteractStates = [true, true];
 
 		public static void OnMenuOpened()
 		{

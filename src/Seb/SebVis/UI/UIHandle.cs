@@ -17,6 +17,11 @@ namespace Seb.Vis.UI
 
 		public bool Equals(UIHandle other) => intID == other.intID && string.Equals(stringID, other.stringID, StringComparison.Ordinal);
 
+		public override bool Equals(object obj) => obj is UIHandle other && Equals(other);
+
 		public override int GetHashCode() => hashCode;
+
+		public static bool operator ==(UIHandle a, UIHandle b) => a.Equals(b);
+		public static bool operator !=(UIHandle a, UIHandle b) => !a.Equals(b);
 	}
 }

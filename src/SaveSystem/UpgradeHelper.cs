@@ -1,12 +1,11 @@
 using DLS.Description;
 using DLS.Game;
-using Seb.Engine;
 
 namespace DLS.SaveSystem
 {
 	public static class UpgradeHelper
 	{
-		public static void ApplyVersionChanges(ChipDescription[] customChips, ChipDescription[] builtinChips)
+		public static void ApplyVersionChanges(ChipDescription[] customChips)
 		{
 			Main.Version defaultVersion = new(2, 0, 0);
 			Main.Version version_2_1_4 = new(2, 1, 4);

@@ -1,6 +1,6 @@
 using DLS.Game;
-using Seb.Helpers;
 using Seb.Engine;
+using Seb.Helpers;
 
 namespace DLS.Graphics
 {

@@ -1,8 +1,8 @@
 using DLS.Game;
+using Seb.Engine;
 using Seb.Types;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 using static DLS.Graphics.DrawSettings;
 
 namespace DLS.Graphics
@@ -11,7 +11,7 @@ namespace DLS.Graphics
 	{
 		static int stepCountPrev;
 		static string stepString;
-		
+
 		public static void DrawPausedBanner()
 		{
 			UI.DrawPanel(UI.TopLeft, new Vector2(UI.Width, InfoBarHeight), ActiveUITheme.InfoBarCol, Anchor.TopLeft);

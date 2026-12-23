@@ -1,6 +1,4 @@
 namespace DLS.Game
 {
-	public interface IInteractable
-	{
-	}
+	public interface IInteractable;
 }

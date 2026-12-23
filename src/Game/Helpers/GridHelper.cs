@@ -1,4 +1,4 @@
-﻿using Seb.Engine;
+using Seb.Engine;
 using static DLS.Graphics.DrawSettings;
 
 namespace DLS.Game

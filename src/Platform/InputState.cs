@@ -14,13 +14,13 @@ namespace DLS.Platform
 	// Events are used (rather than comparing the state of devices between frames) so that very quick presses can't be missed.
 	static unsafe class InputState
 	{
-		static readonly HashSet<KeyCode> held = new();
-		static readonly HashSet<KeyCode> down = new();
-		static readonly HashSet<KeyCode> up = new();
-		static readonly HashSet<Keys> heldRaw = new();
+		static readonly HashSet<KeyCode> held = [];
+		static readonly HashSet<KeyCode> down = [];
+		static readonly HashSet<KeyCode> up = [];
+		static readonly HashSet<Keys> heldRaw = [];
 
 		// Events are received while the window is processing messages (before the start of a frame), so are queued up here
-		static readonly List<(KeyCode key, bool isDown)> pendingKeys = new();
+		static readonly List<(KeyCode key, bool isDown)> pendingKeys = [];
 		static readonly StringBuilder pendingText = new();
 		static Vector2 pendingScroll;
 		static bool pendingAnyDown;

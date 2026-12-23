@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;
 using Seb.Vis.Text.Rendering;
-using Seb.Engine;
 using static Seb.Vis.UI.UILayoutHelper;
 
 namespace Seb.Vis.UI
@@ -25,12 +25,12 @@ namespace Seb.Vis.UI
 		static readonly Scope<DisabledScope> disabledScopes = new();
 
 		// -- State lookups --
-		static readonly Dictionary<UIHandle, InputFieldState> inputFieldStates = new();
-		static readonly Dictionary<UIHandle, ButtonState> buttonStates = new();
-		static readonly Dictionary<UIHandle, ColourPickerState> colPickerStates = new();
-		static readonly Dictionary<UIHandle, ScrollBarState> scrollbarStates = new();
-		static readonly Dictionary<UIHandle, WheelSelectorState> wheelSelectorStates = new();
-		static readonly Dictionary<UIHandle, bool> checkBoxStates = new();
+		static readonly Dictionary<UIHandle, InputFieldState> inputFieldStates = [];
+		static readonly Dictionary<UIHandle, ButtonState> buttonStates = [];
+		static readonly Dictionary<UIHandle, ColourPickerState> colPickerStates = [];
+		static readonly Dictionary<UIHandle, ScrollBarState> scrollbarStates = [];
+		static readonly Dictionary<UIHandle, WheelSelectorState> wheelSelectorStates = [];
+		static readonly Dictionary<UIHandle, bool> checkBoxStates = [];
 
 
 		// Scroll draw state
@@ -58,7 +58,6 @@ namespace Seb.Vis.UI
 		static Vector2 canvasSize => currUIScope.canvasSize;
 		static Vector2 screenSize => currUIScope.screenSize;
 		static float scale => currUIScope.scale; // Scale to go from UISpace to ScreenSpace
-		static float invScale => currUIScope.invScale;
 
 		public static Bounds2D PrevBounds { get; private set; }
 		static bool forceInteractionDisabled => disabledScopes.IsInsideScope && disabledScopes.CurrentScope.IsDisabled;
@@ -780,7 +779,7 @@ namespace Seb.Vis.UI
 			int buttonPressIndex = -1;
 			for (int i = 0; i < names.Length; i++)
 			{
-				bool active = activeStates == null ? true : activeStates[i];
+				bool active = activeStates == null || activeStates[i];
 				if (Button(names[i], theme, pos, buttonSize, active, fitToTextX, fitToTextY))
 				{
 					buttonPressIndex = i;
@@ -1040,7 +1039,7 @@ namespace Seb.Vis.UI
 
 				if (text.Length == textLenPrev)
 				{
-					throw new Exception("Failed to make progress");
+					throw new InvalidOperationException("Failed to make progress");
 				}
 
 				textLenPrev = text.Length;
@@ -1062,7 +1061,7 @@ namespace Seb.Vis.UI
 				// End of word
 				if (c is ' ' or '\n' || i == text.Length - 1)
 				{
-					if (c != ' ' && c != '\n') word += c; // add the final char
+					if (c is not (' ' or '\n')) word += c; // add the final char
 
 					if (word.Length > 0)
 					{
@@ -1167,7 +1166,7 @@ namespace Seb.Vis.UI
 		}
 
 
-		public class UIScope : IDisposable
+		public sealed class UIScope : IDisposable
 		{
 			public float aspect;
 			public Vector2 canvasBottomLeft;
@@ -1184,7 +1183,7 @@ namespace Seb.Vis.UI
 			}
 		}
 
-		public class BoundsScope : IDisposable
+		public sealed class BoundsScope : IDisposable
 		{
 			public bool DrawUI; //
 			public bool IsEmpty;
@@ -1220,7 +1219,7 @@ namespace Seb.Vis.UI
 			}
 		}
 
-		public class DisabledScope : IDisposable
+		public sealed class DisabledScope : IDisposable
 		{
 			public bool IsDisabled;
 			Scope<DisabledScope> scope;

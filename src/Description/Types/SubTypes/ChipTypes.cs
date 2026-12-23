@@ -45,7 +45,7 @@ namespace DLS.Description
 		BusTerminus_4Bit,
 		Bus_8Bit,
 		BusTerminus_8Bit,
-		
+
 		// ---- Audio ----
 		Buzzer,
 

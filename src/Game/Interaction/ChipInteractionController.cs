@@ -3,8 +3,8 @@ using System.Linq;
 using DLS.Description;
 using DLS.Graphics;
 using DLS.SaveSystem;
-using Seb.Helpers;
 using Seb.Engine;
+using Seb.Helpers;
 
 namespace DLS.Game
 {
@@ -13,8 +13,8 @@ namespace DLS.Game
 		public readonly Project project;
 
 		// ---- Selection and placement state ----
-		public readonly List<IMoveable> SelectedElements = new();
-		public List<WireInstance> DuplicatedWires = new();
+		public readonly List<IMoveable> SelectedElements = [];
+		public List<WireInstance> DuplicatedWires = [];
 		public WireInstance WireToPlace;
 		bool isPlacingNewElements;
 		float itemPlacementCurrVerticalSpacing;
@@ -113,7 +113,7 @@ namespace DLS.Game
 		}
 
 		public static bool IsSelected(IMoveable element) => element.IsSelected;
-		
+
 		public void Delete(IMoveable element)
 		{
 			DeleteElements(new List<IMoveable>(new[] { element }));
@@ -260,12 +260,12 @@ namespace DLS.Game
 
 		List<IMoveable> GetNonIncludedLinkedBusElements(List<IMoveable> elements)
 		{
-			List<IMoveable> nonIncludedBusPairs = new();
+			List<IMoveable> nonIncludedBusPairs = [];
 			HashSet<int> elementIDs = elements.Select(e => e.ID).ToHashSet();
 
 			foreach (IMoveable element in elements)
 			{
-				if (element is SubChipInstance subChip && subChip.IsBus)
+				if (element is SubChipInstance { IsBus: true } subChip)
 				{
 					if (!elementIDs.Contains(subChip.LinkedBusPairID))
 					{
@@ -281,10 +281,10 @@ namespace DLS.Game
 		// Set the correct LinkedBusPairIDs on duplicated elements (still set to original IDs at this point)
 		static void LinkDuplicatedBuses(List<IMoveable> duplicatedElements, IMoveable[] originalElements)
 		{
-			List<SubChipInstance> busOrigins = new();
-			List<SubChipInstance> busTerminuses = new();
+			List<SubChipInstance> busOrigins = [];
+			List<SubChipInstance> busTerminuses = [];
 
-			Dictionary<int, int> lookup = new();
+			Dictionary<int, int> lookup = [];
 			foreach (IMoveable element in originalElements)
 			{
 				if (element is not SubChipInstance subChip) continue;
@@ -343,7 +343,7 @@ namespace DLS.Game
 		void StartPlacingDuplicates(IMoveable[] elementsToDuplicate, List<WireInstance> wires)
 		{
 			List<IMoveable> duplicatedElements = new(elementsToDuplicate.Length);
-			Dictionary<int, int> duplicatedElementIDFromOriginalID = new();
+			Dictionary<int, int> duplicatedElementIDFromOriginalID = [];
 
 			// Get description of each element, and start placing a copy of it
 			foreach (IMoveable element in elementsToDuplicate)
@@ -362,8 +362,8 @@ namespace DLS.Game
 		// Create copies of all wires for which the elements at both ends have been duplicated
 		List<WireInstance> DuplicateWires(List<WireInstance> wires, List<IMoveable> duplicatedElements, Dictionary<int, int> duplicatedElementIDFromOriginalID)
 		{
-			List<WireInstance> duplicatedWires = new();
-			Dictionary<WireInstance, WireInstance> duplicatedWireFromOriginal = new();
+			List<WireInstance> duplicatedWires = [];
+			Dictionary<WireInstance, WireInstance> duplicatedWireFromOriginal = [];
 
 			foreach (WireInstance wire in wires)
 			{
@@ -1091,7 +1091,7 @@ namespace DLS.Game
 
 				foreach (IMoveable element in SelectedElements)
 				{
-					if (element is SubChipInstance subChipInstance && subChipInstance.IsBus)
+					if (element is SubChipInstance { IsBus: true } subChipInstance)
 					{
 						ActiveDevChip.TryDeleteSubChipByID(subChipInstance.LinkedBusPairID);
 					}

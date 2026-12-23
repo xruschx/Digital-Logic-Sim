@@ -37,7 +37,7 @@ namespace DLS.SaveSystem
 		public static ProjectDescription LoadProjectDescription(string projectName)
 		{
 			string path = SavePaths.GetProjectDescriptionPath(projectName);
-			if (!File.Exists(path)) throw new Exception("No project description found at " + path);
+			if (!File.Exists(path)) throw new FileNotFoundException("No project description found at " + path);
 
 			ProjectDescription desc = Serializer.DeserializeProjectDescription(File.ReadAllText(path));
 			desc.ProjectName = projectName; // Enforce name = directory name (in case player modifies manually -- operations like deleting projects rely on this)
@@ -60,7 +60,7 @@ namespace DLS.SaveSystem
 		// Get list of saved project descriptions (ordered by last save time)
 		public static ProjectDescription[] LoadAllProjectDescriptions()
 		{
-			List<ProjectDescription> projectDescriptions = new();
+			List<ProjectDescription> projectDescriptions = [];
 
 			foreach (string dir in Directory.EnumerateDirectories(SavePaths.ProjectsPath))
 			{
@@ -104,7 +104,7 @@ namespace DLS.SaveSystem
 			// In that case, simply exclude the built-in chip. TODO: warn player that they should rename their chip if they want access to new builtin version
 			builtinChips = builtinChips.Where(b => !customChipNameHashset.Contains(b.Name)).ToArray();
 
-			UpgradeHelper.ApplyVersionChanges(loadedChips, builtinChips);
+			UpgradeHelper.ApplyVersionChanges(loadedChips);
 			return new ChipLibrary(loadedChips, builtinChips);
 		}
 	}

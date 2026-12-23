@@ -106,7 +106,7 @@ namespace Seb.Vis
 		}
 
 
-		public class MaskScope : IDisposable
+		public sealed class MaskScope : IDisposable
 		{
 			public Vector2 boundsMax;
 			public Vector2 boundsMin;

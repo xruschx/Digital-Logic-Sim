@@ -1,4 +1,3 @@
-using System;
 
 namespace DLS.Simulation
 {
@@ -9,7 +8,7 @@ namespace DLS.Simulation
 		public readonly bool isInput;
 		public uint State;
 
-		public SimPin[] ConnectedTargetPins = Array.Empty<SimPin>();
+		public SimPin[] ConnectedTargetPins = [];
 
 		// Simulation frame index on which pin last received an input
 		public int lastUpdatedFrameIndex;

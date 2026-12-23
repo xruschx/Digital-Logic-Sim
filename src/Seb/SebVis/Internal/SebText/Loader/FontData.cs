@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using Seb.Vis.Text.Rendering.Helpers;
 using Seb.Engine;
+using Seb.Vis.Text.Rendering.Helpers;
 
 namespace Seb.Vis.Text.FontLoading
 {
@@ -31,7 +31,7 @@ namespace Seb.Vis.Text.FontLoading
 			MonospacedAdvanceWidth = Glyphs[0].AdvanceWidth;
 
 			// -- Create char to glyph lookup -- 
-			glyphLookup = new Dictionary<uint, Glyph>();
+			glyphLookup = [];
 
 			foreach (Glyph c in Glyphs)
 			{
@@ -40,7 +40,7 @@ namespace Seb.Vis.Text.FontLoading
 				if (c.GlyphIndex == 0) MissingGlyph = c;
 			}
 
-			if (MissingGlyph == null) throw new Exception("No missing character glyph provided!");
+			if (MissingGlyph == null) throw new InvalidOperationException("No missing character glyph provided!");
 		}
 
 		public Glyph[] Glyphs { get; }

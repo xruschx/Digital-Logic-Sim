@@ -74,9 +74,9 @@ namespace DLS.Platform
 		{
 			if (name != Lib) return IntPtr.Zero;
 
-			string[] candidates = OperatingSystem.IsWindows() ? new[] { "SDL2.dll" }
-				: OperatingSystem.IsMacOS() ? new[] { "libSDL2.dylib", "libSDL2-2.0.0.dylib" }
-				: new[] { "libSDL2-2.0.so.0", "libSDL2-2.0.so", "libSDL2.so" };
+			string[] candidates = OperatingSystem.IsWindows() ? ["SDL2.dll"]
+				: OperatingSystem.IsMacOS() ? ["libSDL2.dylib", "libSDL2-2.0.0.dylib"]
+				: ["libSDL2-2.0.so.0", "libSDL2-2.0.so", "libSDL2.so"];
 
 			foreach (string candidate in candidates)
 			{

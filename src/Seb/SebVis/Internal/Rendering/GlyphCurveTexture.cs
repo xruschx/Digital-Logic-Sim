@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -9,7 +8,9 @@ namespace Seb.Vis.Internal
 {
 	// Stores the bezier curves of all glyphs used so far in a floating point texture, so that they can be read by the text shader.
 	// Positions are in em units, relative to the centre of the glyph.
+#pragma warning disable CA1001 // The texture is disposed by the owner (see TextDrawer.Release)
 	public class GlyphCurveTexture
+#pragma warning restore CA1001
 	{
 		// Note: size must match definition in Text.frag
 		const int Width = 1024;
@@ -20,7 +21,7 @@ namespace Seb.Vis.Internal
 		public readonly Texture2D Texture;
 
 		readonly Vector4[] texels = new Vector4[Width * Height];
-		readonly Dictionary<Glyph, CurveRange> glyphLookup = new();
+		readonly Dictionary<Glyph, CurveRange> glyphLookup = [];
 		int numCurves;
 		int numCurvesUploaded;
 

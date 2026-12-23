@@ -69,8 +69,7 @@ namespace Seb.Vis.Text.FontLoading
 			reader.GoTo(tableMap.Hhea);
 
 			reader.SkipBytes(8); // unused: version, ascent, descent
-			int lineGap = reader.ReadInt16();
-			int advanceWidthMax = reader.ReadInt16();
+			reader.SkipBytes(4); // unused: lineGap, advanceWidthMax
 			reader.SkipBytes(22); // unused: minLeftSideBearing, minRightSideBearing, xMaxExtent, caretSlope/Offset, reserved, metricDataFormat
 			int numAdvanceWidthMetrics = reader.ReadInt16();
 
@@ -109,7 +108,7 @@ namespace Seb.Vis.Text.FontLoading
 		// -- Read Font Directory to create a lookup of table locations by their 4-character nametag --
 		static TableMap ReadTableLocations(FontReader reader)
 		{
-			Dictionary<string, uint> tableLocationLookup = new();
+			Dictionary<string, uint> tableLocationLookup = [];
 
 			// -- offset subtable --
 			reader.SkipBytes(4); // unused: scalerType
@@ -120,9 +119,9 @@ namespace Seb.Vis.Text.FontLoading
 			for (int i = 0; i < numTables; i++)
 			{
 				string tag = reader.ReadString(4);
-				uint checksum = reader.ReadUInt32();
+				reader.SkipBytes(4); // unused: checksum
 				uint offset = reader.ReadUInt32();
-				uint length = reader.ReadUInt32();
+				reader.SkipBytes(4); // unused: length
 
 				tableLocationLookup.Add(tag, offset);
 			}
@@ -178,11 +177,13 @@ namespace Seb.Vis.Text.FontLoading
 
 			reader.GoTo(glyphLocations[glyphIndex]);
 
-			GlyphRaw glyph = new();
-			glyph.GlyphIndex = glyphIndex;
+			GlyphRaw glyph = new()
+			{
+				GlyphIndex = glyphIndex
+			};
 
 			int contourCount = reader.ReadInt16();
-			if (contourCount < 0) throw new Exception("Expected simple glyph, but found compound glyph instead");
+			if (contourCount < 0) throw new InvalidOperationException("Expected simple glyph, but found compound glyph instead");
 
 			glyph.MinX = reader.ReadInt16();
 			glyph.MinY = reader.ReadInt16();
@@ -270,8 +271,10 @@ namespace Seb.Vis.Text.FontLoading
 
 		static GlyphRaw ReadCompoundGlyph(FontReader reader, uint[] glyphLocations, uint glyphIndex)
 		{
-			GlyphRaw compoundGlyph = new();
-			compoundGlyph.GlyphIndex = glyphIndex;
+			GlyphRaw compoundGlyph = new()
+			{
+				GlyphIndex = glyphIndex
+			};
 
 			uint glyphLocation = glyphLocations[glyphIndex];
 			reader.GoTo(glyphLocation);
@@ -282,8 +285,8 @@ namespace Seb.Vis.Text.FontLoading
 			compoundGlyph.MaxX = reader.ReadInt16();
 			compoundGlyph.MaxY = reader.ReadInt16();
 
-			List<Point> allPoints = new();
-			List<int> allContourEndIndices = new();
+			List<Point> allPoints = [];
+			List<int> allContourEndIndices = [];
 
 			while (true)
 			{
@@ -317,26 +320,24 @@ namespace Seb.Vis.Text.FontLoading
 			// There's likely a bug in my parsing somewhere, but this is my work-around for now...
 			if (componentGlyphLocation == glyphLocation)
 			{
-				return (new GlyphRaw { Points = Array.Empty<Point>(), ContourEndIndices = Array.Empty<int>() }, false);
+				return (new GlyphRaw { Points = [], ContourEndIndices = [] }, false);
 			}
 
 			// Decode flags
 			bool argsAre2Bytes = FlagBitIsSet(flag, 0);
 			bool argsAreXYValues = FlagBitIsSet(flag, 1);
-			bool roundXYToGrid = FlagBitIsSet(flag, 2);
+			// bit 2 (unused): roundXYToGrid
 			bool isSingleScaleValue = FlagBitIsSet(flag, 3);
 			bool isMoreComponentsAfterThis = FlagBitIsSet(flag, 5);
 			bool isXAndYScale = FlagBitIsSet(flag, 6);
 			bool is2x2Matrix = FlagBitIsSet(flag, 7);
-			bool hasInstructions = FlagBitIsSet(flag, 8);
-			bool useThisComponentMetrics = FlagBitIsSet(flag, 9);
-			bool componentsOverlap = FlagBitIsSet(flag, 10);
+			// bits 8, 9, 10 (unused): hasInstructions, useThisComponentMetrics, componentsOverlap
 
 			// Read args (these are either x/y offsets, or point number)
 			int arg1 = argsAre2Bytes ? reader.ReadInt16() : reader.ReadSByte();
 			int arg2 = argsAre2Bytes ? reader.ReadInt16() : reader.ReadSByte();
 
-			if (!argsAreXYValues) throw new Exception("TODO: Args1&2 are point indices to be matched, rather than offsets");
+			if (!argsAreXYValues) throw new NotSupportedException("TODO: Args1&2 are point indices to be matched, rather than offsets");
 
 			double offsetX = arg1;
 			double offsetY = arg2;
@@ -359,7 +360,7 @@ namespace Seb.Vis.Text.FontLoading
 			// Todo: incomplete implemntation
 			else if (is2x2Matrix)
 			{
-				throw new Exception("TOOD: Implement 2x2 matrix mode in font parser");
+				throw new NotSupportedException("TOOD: Implement 2x2 matrix mode in font parser");
 			}
 
 			uint currentCompoundGlyphReadLocation = reader.GetLocation();
@@ -404,10 +405,10 @@ namespace Seb.Vis.Text.FontLoading
 		// Create a lookup from unicode to font's internal glyph index
 		static GlyphMap[] GetUnicodeToGlyphIndexMappings(FontReader reader, uint cmapOffset)
 		{
-			List<GlyphMap> glyphPairs = new();
+			List<GlyphMap> glyphPairs = [];
 			reader.GoTo(cmapOffset);
 
-			uint version = reader.ReadUInt16();
+			reader.SkipBytes(2); // unused: version
 			uint numSubtables = reader.ReadUInt16(); // font can contain multiple character maps for different platforms
 
 			// --- Read through metadata for each character map to find the one we want to use ---
@@ -442,7 +443,7 @@ namespace Seb.Vis.Text.FontLoading
 
 			if (cmapSubtableOffset == 0)
 			{
-				throw new Exception("Font does not contain supported character map type (TODO)");
+				throw new NotSupportedException("Font does not contain supported character map type (TODO)");
 			}
 
 			// Go to the character map
@@ -450,17 +451,16 @@ namespace Seb.Vis.Text.FontLoading
 			int format = reader.ReadUInt16();
 			bool hasReadMissingCharGlyph = false;
 
-			if (format != 12 && format != 4)
+			if (format is not (12 or 4))
 			{
-				throw new Exception("Font cmap format not supported (TODO): " + format);
+				throw new NotSupportedException("Font cmap format not supported (TODO): " + format);
 			}
 
 			// ---- Parse Format 4 ----
 			if (format == 4)
 			{
-				int length = reader.ReadUInt16();
-				int languageCode = reader.ReadUInt16();
-				// Number of contiguous segments of character codes
+				reader.SkipBytes(4); // unused: length, languageCode
+									 // Number of contiguous segments of character codes
 				int segCount2X = reader.ReadUInt16();
 				int segCount = segCount2X / 2;
 				reader.SkipBytes(6); // Skip: searchRange, entrySelector, rangeShift
@@ -534,7 +534,7 @@ namespace Seb.Vis.Text.FontLoading
 				}
 			}
 			// ---- Parse Format 12 ----
-			else if (format == 12)
+			else
 			{
 				reader.SkipBytes(10); // Skip: reserved, subtableByteLengthInlcudingHeader, languageCode
 				uint numGroups = reader.ReadUInt32();

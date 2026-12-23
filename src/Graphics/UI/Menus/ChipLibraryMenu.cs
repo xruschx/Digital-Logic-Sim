@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using DLS.Description;
 using DLS.Game;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 using static DLS.Graphics.DrawSettings;
 
 namespace DLS.Graphics
@@ -19,21 +19,20 @@ namespace DLS.Graphics
 		static readonly UIHandle ID_CollectionsScrollbar = new("ChipLibrary_CollectionsScrollbar");
 		static readonly UIHandle ID_StarredScrollbar = new("ChipLibrary_StarredScrollbar");
 		static readonly UIHandle ID_NameInput = new("ChipLibrary_NameField");
-		static readonly string[] buttonNames_moveSingleStep = { "MOVE UP", "MOVE DOWN" };
-		static readonly string[] buttonNames_jump = { "JUMP UP", "JUMP DOWN" };
-		static readonly string[] buttonNames_chipAction = { "USE", "OPEN", "DELETE" };
-		static readonly string[] buttonNames_collectionRenameOrDelete = { "RENAME", "DELETE" };
+		static readonly string[] buttonNames_moveSingleStep = ["MOVE UP", "MOVE DOWN"];
+		static readonly string[] buttonNames_jump = ["JUMP UP", "JUMP DOWN"];
+		static readonly string[] buttonNames_chipAction = ["USE", "OPEN", "DELETE"];
+		static readonly string[] buttonNames_collectionRenameOrDelete = ["RENAME", "DELETE"];
 
 		static readonly string[][] buttonName_starUnstar =
-		{
-			new[] { "ADD TO STARRED" },
-			new[] { "REMOVE FROM STARRED" }
-		};
+		[
+			["ADD TO STARRED"],
+			["REMOVE FROM STARRED"]
+		];
 
-		static readonly bool[] interactableStates_renameDelete = { true, true };
-		static readonly bool[] interactableStates_move = { true, true };
-		static readonly bool[] interactableStates_starredList = { true, true, true };
-		static readonly bool[] interactable_chipActionButtons = { true, true, true };
+		static readonly bool[] interactableStates_renameDelete = [true, true];
+		static readonly bool[] interactableStates_move = [true, true];
+		static readonly bool[] interactable_chipActionButtons = [true, true, true];
 
 		static readonly UI.ScrollViewDrawElementFunc drawCollectionEntry = DrawCollectionEntry;
 		static readonly UI.ScrollViewDrawElementFunc drawStarredEntry = DrawStarredEntry;
@@ -140,8 +139,6 @@ namespace DLS.Graphics
 			StarredItem starredItem = project.description.StarredList[index];
 			ButtonTheme theme = GetButtonTheme(starredItem.IsCollection, index == selectedStarredItemIndex);
 
-			interactableStates_starredList[0] = index < project.description.StarredList.Count - 1; // can move down
-			interactableStates_starredList[1] = index > 0; // can move up
 
 			bool entryPressed = UI.Button(starredItem.Name, theme, topLeft, new Vector2(width, 2), true, false, false, Anchor.TopLeft, true, 1, isScrolling);
 			if (entryPressed)
@@ -274,7 +271,7 @@ namespace DLS.Graphics
 							}
 							else // move down to next collection
 							{
-								collection = MoveSelectedChipToNewCollection(selectedCollectionIndex + 1);
+								MoveSelectedChipToNewCollection(selectedCollectionIndex + 1);
 							}
 						}
 						else if (moveSingleStepUp || moveJumpUp) // Move chip up
@@ -289,7 +286,7 @@ namespace DLS.Graphics
 							}
 							else // move up to next collection
 							{
-								collection = MoveSelectedChipToNewCollection(selectedCollectionIndex - 1);
+								MoveSelectedChipToNewCollection(selectedCollectionIndex - 1);
 							}
 						}
 					}
@@ -342,7 +339,6 @@ namespace DLS.Graphics
 							int indexEnd = selectedCollectionIndex - 1;
 							(collections[indexStart], collections[indexEnd]) = (collections[indexEnd], collections[indexStart]);
 							selectedCollectionIndex = indexEnd;
-							collection = collections[selectedCollectionIndex];
 						}
 						else if (buttonIndexOrganize == 1) // Move collection down
 						{
@@ -350,10 +346,9 @@ namespace DLS.Graphics
 							int indexEnd = selectedCollectionIndex + 1;
 							(collections[indexStart], collections[indexEnd]) = (collections[indexEnd], collections[indexStart]);
 							selectedCollectionIndex = indexEnd;
-							collection = collections[selectedCollectionIndex];
 						}
 					}
-					else if (hasStarredItemSelected)
+					else // starred item selected
 					{
 						StarredItem starredItem = project.description.StarredList[selectedStarredItemIndex];
 						ButtonTheme colSource = GetButtonTheme(starredItem.IsCollection, true);
@@ -370,7 +365,7 @@ namespace DLS.Graphics
 							ChipActionButtons(starredItem.Name, ref topLeft, panelContentBounds.Width);
 						}
 
-						if (buttonIndexOrganize == 0 || buttonIndexOrganize == 1) // move down/up
+						if (buttonIndexOrganize is 0 or 1) // move down/up
 						{
 							int fromIndex = selectedStarredItemIndex;
 							int targetIndex = buttonIndexOrganize == 0 ? fromIndex - 1 : fromIndex + 1;
@@ -548,7 +543,7 @@ namespace DLS.Graphics
 				}
 			}
 
-			static ChipCollection MoveSelectedChipToNewCollection(int newCollectionIndex)
+			static void MoveSelectedChipToNewCollection(int newCollectionIndex)
 			{
 				ChipCollection collectionOld = collections[selectedCollectionIndex];
 				string chipName = collectionOld.Chips[selectedChipInCollectionIndex];
@@ -581,8 +576,6 @@ namespace DLS.Graphics
 					lastAutoOpenedCollection = collectionNew;
 					collectionNew.IsToggledOpen = true;
 				}
-
-				return collectionNew;
 			}
 		}
 

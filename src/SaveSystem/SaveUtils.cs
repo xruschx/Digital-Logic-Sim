@@ -11,7 +11,7 @@ namespace DLS.SaveSystem
 
 		// Reserved file names on windows
 		static readonly string[] ReservedNames =
-		{
+		[
 			"CON",
 			"PRN",
 			"AUX",
@@ -34,7 +34,7 @@ namespace DLS.SaveSystem
 			"LPT7",
 			"LPT8",
 			"LPT9"
-		};
+		];
 
 		// Test if file name is valid on all operating systems
 		public static bool ValidFileName(string name)

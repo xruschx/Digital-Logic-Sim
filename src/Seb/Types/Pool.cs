@@ -13,13 +13,13 @@ namespace Seb.Types
 		public Pool()
 		{
 			available = new Queue<T>();
-			inUse = new HashSet<T>();
+			inUse = [];
 		}
 
 		public Pool(Func<T> creator)
 		{
 			available = new Queue<T>();
-			inUse = new HashSet<T>();
+			inUse = [];
 			this.creator = creator;
 		}
 

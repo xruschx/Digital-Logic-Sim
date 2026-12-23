@@ -1,9 +1,9 @@
 using DLS.Description;
 using DLS.Game;
+using Seb.Engine;
 using Seb.Types;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 
 namespace DLS.Graphics
 {
@@ -15,19 +15,19 @@ namespace DLS.Graphics
 		static readonly UIHandle ID_ValueDisplayMode = new("PinEditMenu_ValueDisplayMode");
 
 		static readonly string[] CancelConfirmButtonNames =
-		{
+		[
 			"CANCEL", "CONFIRM"
-		};
+		];
 
-		static readonly bool[] ButtonGroupInteractStates = { true, true };
+		static readonly bool[] ButtonGroupInteractStates = [true, true];
 
 		static readonly string[] PinDecimalDisplayOptions =
-		{
+		[
 			"Off",
 			"Unsigned",
 			"Signed",
 			"HEX"
-		};
+		];
 
 		public static void OnMenuOpened()
 		{

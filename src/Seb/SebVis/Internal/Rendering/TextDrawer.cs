@@ -12,7 +12,7 @@ namespace Seb.Vis.Internal
 		readonly QuadBatch<TextVertex> batch;
 		readonly GlyphCurveTexture curves;
 		readonly Effect effect;
-		readonly List<TextRenderer.GlyphInstance> glyphs = new();
+		readonly List<TextRenderer.GlyphInstance> glyphs = [];
 
 		public TextDrawer(GraphicsDevice device)
 		{

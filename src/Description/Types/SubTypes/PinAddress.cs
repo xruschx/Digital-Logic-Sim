@@ -14,6 +14,6 @@ namespace DLS.Description
 		}
 
 		public static bool Equals(PinAddress a, PinAddress b) => a.PinID == b.PinID && a.PinOwnerID == b.PinOwnerID;
-		public override string ToString() => $"Address(OwnerID: {PinOwnerID}, PinID: {PinID})";
+		public readonly override string ToString() => $"Address(OwnerID: {PinOwnerID}, PinID: {PinID})";
 	}
 }

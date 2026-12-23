@@ -1,8 +1,8 @@
 using DLS.Game;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 
 namespace DLS.Graphics
 {
@@ -24,7 +24,7 @@ namespace DLS.Graphics
 			{
 				if (InputHelper.AnyKeyOrMouseDownThisFrame && !string.IsNullOrEmpty(InputHelper.InputStringThisFrame))
 				{
-					char activeChar = char.ToUpper(InputHelper.InputStringThisFrame[0]);
+					char activeChar = char.ToUpperInvariant(InputHelper.InputStringThisFrame[0]);
 					if (allowedChars.Contains(activeChar))
 					{
 						chosenKey = activeChar.ToString();

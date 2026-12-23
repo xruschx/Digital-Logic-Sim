@@ -1,6 +1,6 @@
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Vis;
-using Seb.Engine;
 
 namespace DLS.Graphics
 {

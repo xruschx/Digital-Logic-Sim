@@ -62,10 +62,9 @@ namespace Seb.Vis.UI
 		static Color MakeCol(int r, int g, int b)
 		{
 			const float scale = 1 / 255f;
-			return new Color(r * scale, g * scale, b * scale, 1);
+			return new Color(r * scale, g * scale, b * scale);
 		}
 
-		static Color Darken(Color col, float darkenAmount, float desaturateAmount = 0) => TweakHSV(col, 0, -desaturateAmount, -darkenAmount);
 
 		static Color Brighten(Color col, float brightenAmount) => TweakHSV(col, 0, 0, brightenAmount);
 

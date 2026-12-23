@@ -1,7 +1,7 @@
 using System;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Vis.Text.FontLoading;
-using Seb.Engine;
 
 namespace Seb.Vis.Text.Rendering
 {
@@ -64,7 +64,7 @@ namespace Seb.Vis.Text.Rendering
 			else
 			{
 				info.type = ChunkType.RichTextTag;
-				
+
 				if (info.richTextInfo.tagType == RichTextTagType.HalfSpace)
 				{
 					info.advance.x += SpaceSize(fontData) * settings.WordSpacing * 0.5f;

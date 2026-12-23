@@ -11,14 +11,14 @@ namespace DLS.Simulation
 
 		// Some builtin chips, such as RAM, require an internal state for memory
 		// (can also be used for other arbitrary chip-specific data)
-		public readonly uint[] InternalState = Array.Empty<uint>();
+		public readonly uint[] InternalState = [];
 		public readonly bool IsBuiltin;
-		public SimPin[] InputPins = Array.Empty<SimPin>();
+		public SimPin[] InputPins = [];
 		public int numConnectedInputs;
 
 		public int numInputsReady;
-		public SimPin[] OutputPins = Array.Empty<SimPin>();
-		public SimChip[] SubChips = Array.Empty<SimChip>();
+		public SimPin[] OutputPins = [];
+		public SimChip[] SubChips = [];
 
 
 		public SimChip()
@@ -36,7 +36,7 @@ namespace DLS.Simulation
 			// ---- Create pins (don't allocate unnecessarily as very many sim chips maybe created!) ----
 			if (desc.InputPins.Length > 0)
 			{
-				InputPins = new SimPin [desc.InputPins.Length];
+				InputPins = new SimPin[desc.InputPins.Length];
 				for (int i = 0; i < InputPins.Length; i++)
 				{
 					InputPins[i] = CreateSimPinFromDescription(desc.InputPins[i], true, this);
@@ -45,7 +45,7 @@ namespace DLS.Simulation
 
 			if (desc.OutputPins.Length > 0)
 			{
-				OutputPins = new SimPin [desc.OutputPins.Length];
+				OutputPins = new SimPin[desc.OutputPins.Length];
 				for (int i = 0; i < OutputPins.Length; i++)
 				{
 					OutputPins[i] = CreateSimPinFromDescription(desc.OutputPins[i], false, this);
@@ -80,7 +80,7 @@ namespace DLS.Simulation
 			else if (ChipType is ChipType.IC_74LS173)
 			{
 				// Stored bits, clock state. Clock starts out as high so that a clock input which is already high on startup isn't seen as a rising edge
-				InternalState = new uint[] { 0, 1 };
+				InternalState = [0, 1];
 			}
 			// Load in serialized persistent state (rom data, etc.)
 			else if (internalState is { Length: > 0 })
@@ -116,7 +116,7 @@ namespace DLS.Simulation
 		}
 
 		public bool Sim_IsReady() => numInputsReady == numConnectedInputs;
-		
+
 		public (bool success, SimChip chip) TryGetSubChipFromID(int id)
 		{
 			// Todo: address possible errors if accessing from main thread while being modified on sim thread?
@@ -136,7 +136,7 @@ namespace DLS.Simulation
 			(bool success, SimChip chip) = TryGetSubChipFromID(id);
 			if (success) return chip;
 
-			throw new Exception("Failed to find subchip with id " + id);
+			throw new InvalidOperationException("Failed to find subchip with id " + id);
 		}
 
 		public (SimPin pin, SimChip chip) GetSimPinFromAddressWithChip(PinAddress address)
@@ -167,7 +167,7 @@ namespace DLS.Simulation
 				if (pin.ID == address.PinOwnerID) return (pin, null);
 			}
 
-			throw new Exception("Failed to find pin with address: " + address.PinID + ", " + address.PinOwnerID);
+			throw new InvalidOperationException("Failed to find pin with address: " + address.PinID + ", " + address.PinOwnerID);
 		}
 
 		public SimPin GetSimPinFromAddress(PinAddress address)
@@ -199,7 +199,7 @@ namespace DLS.Simulation
 				if (pin.ID == address.PinOwnerID) return pin;
 			}
 
-			throw new Exception("Failed to find pin with address: " + address.PinID + ", " + address.PinOwnerID);
+			throw new InvalidOperationException("Failed to find pin with address: " + address.PinID + ", " + address.PinOwnerID);
 		}
 
 

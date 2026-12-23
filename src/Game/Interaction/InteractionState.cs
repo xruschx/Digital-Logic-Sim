@@ -11,7 +11,7 @@ namespace DLS.Game
 		// Note: set to null prior to drawing each frame, and set during the drawing process
 		public static IInteractable ElementUnderMouse { get; private set; }
 		public static IInteractable ElementUnderMousePrevFrame { get; private set; }
-		
+
 		public static PinInstance PinUnderMouse => ElementUnderMouse as PinInstance;
 
 		public static void NotifyElementUnderMouse(IInteractable element)
@@ -22,7 +22,7 @@ namespace DLS.Game
 		// Notify that something is under the mouse, without specifying what it is.
 		// Useful for interactions with sub-elements (such as the status display on an input pin) which don't have their own associated object and are handled specially
 		public static void NotifyUnspecifiedElementUnderMouse() => NotifyElementUnderMouse(unspecifiedElement);
-		
+
 
 		public static void ClearFrame()
 		{
@@ -36,8 +36,6 @@ namespace DLS.Game
 			MouseIsOverUI = false;
 		}
 
-		class UnspecifiedInteractableElement : IInteractable
-		{
-		}
+		sealed class UnspecifiedInteractableElement : IInteractable;
 	}
 }

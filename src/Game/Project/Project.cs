@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -7,8 +6,8 @@ using DLS.Description;
 using DLS.Graphics;
 using DLS.SaveSystem;
 using DLS.Simulation;
-using Seb.Helpers;
 using Seb.Engine;
+using Seb.Helpers;
 using Debug = Seb.Engine.Debug;
 
 namespace DLS.Game
@@ -29,8 +28,8 @@ namespace DLS.Game
 
 		// Detached copies of the elements (and the wires between them) that were last copied by the player.
 		// Stored here rather than in the controller so that they can be pasted into a different chip.
-		public IMoveable[] CopiedElements = Array.Empty<IMoveable>();
-		public List<WireInstance> CopiedWires = new();
+		public IMoveable[] CopiedElements = [];
+		public List<WireInstance> CopiedWires = [];
 
 		public ProjectDescription description;
 
@@ -60,15 +59,15 @@ namespace DLS.Game
 		public AudioState audioState;
 
 		// ---- Simulation settings and state ----
-		static readonly bool debug_logSimTime = false;
-		static readonly bool debug_runSimMainThread = false;
+		static bool debug_logSimTime => false;
+		static bool debug_runSimMainThread => false;
 		public const float SimulationPerformanceTimeWindowSec = 1.5f;
 
 		bool simThreadActive;
 		public bool advanceSingleSimStep;
 		public int simPausedSingleStepCounter;
 		int mainThreadFrameCount;
-		DevPinInstance[] inputPins = Array.Empty<DevPinInstance>();
+		DevPinInstance[] inputPins = [];
 		public int targetTicksPerSecond => Mathf.Max(1, description.Prefs_SimTargetStepsPerSecond);
 		public int stepsPerClockTransition => description.Prefs_SimStepsPerClockTick;
 		public bool simPaused => description.Prefs_SimPaused;
@@ -117,7 +116,7 @@ namespace DLS.Game
 			simThreadActive = true;
 			Thread simThread = new(SimThread)
 			{
-				Priority = System.Threading.ThreadPriority.Highest,
+				Priority = ThreadPriority.Highest,
 				Name = "DLS_SimThread",
 				IsBackground = true
 			};
@@ -397,7 +396,7 @@ namespace DLS.Game
 			}
 		}
 
-		bool ChipContainsSubChipDirectly(DevChipInstance chip, string targetName)
+		static bool ChipContainsSubChipDirectly(DevChipInstance chip, string targetName)
 		{
 			foreach (IMoveable element in chip.Elements)
 			{
@@ -423,7 +422,7 @@ namespace DLS.Game
 			ChipDescription[] affectedChips = chipLibrary.GetDirectParentChips(root_desc.Name);
 			bool willRename = !willDelete && !ChipDescription.NameMatch(root_desc.Name, root_descNew.Name);
 
-			HashSet<int> newDesc_AllDevPinIDs = new();
+			HashSet<int> newDesc_AllDevPinIDs = [];
 			if (!willDelete)
 			{
 				foreach (PinDescription p in root_descNew.InputPins) newDesc_AllDevPinIDs.Add(p.ID);

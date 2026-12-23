@@ -15,7 +15,7 @@ namespace Seb.Vis.Internal
 		public Vector4 endPoints;
 		public Vector4 mask;
 
-		public static readonly string[] AttributeNames = { "a_position", "a_col", "a_uvSize", "a_pos", "a_endPoints", "a_mask" };
+		public static readonly string[] AttributeNames = ["a_position", "a_col", "a_uvSize", "a_pos", "a_endPoints", "a_mask"];
 
 		public static readonly VertexDeclaration Declaration = new(
 			new VertexElement(0, VertexElementFormat.Vector4, VertexElementUsage.Position, 0),

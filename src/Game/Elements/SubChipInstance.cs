@@ -4,9 +4,9 @@ using System.Linq;
 using DLS.Description;
 using DLS.Graphics;
 using DLS.SaveSystem;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;
-using Seb.Engine;
 using Exception = System.Exception;
 
 namespace DLS.Game
@@ -122,14 +122,14 @@ namespace DLS.Game
 
 		public void SetLinkedBusPair(SubChipInstance busPair)
 		{
-			if (!IsBus) throw new Exception("Can't link bus to non-bus chip");
+			if (!IsBus) throw new InvalidOperationException("Can't link bus to non-bus chip");
 
 			InternalData[0] = (uint)busPair.ID;
 		}
 
 		public void SetKeyChipActivationChar(char c)
 		{
-			if (ChipType != ChipType.Key) throw new Exception("Expected KeyChip type, but instead got: " + ChipType);
+			if (ChipType != ChipType.Key) throw new InvalidOperationException("Expected KeyChip type, but instead got: " + ChipType);
 			activationKeyString = c.ToString();
 			InternalData[0] = c;
 		}
@@ -212,7 +212,7 @@ namespace DLS.Game
 
 		static List<DisplayInstance> CreateDisplayInstances(ChipDescription chipDesc)
 		{
-			List<DisplayInstance> list = new();
+			List<DisplayInstance> list = [];
 			if (chipDesc.HasDisplay())
 			{
 				foreach (DisplayDescription displayDesc in chipDesc.Displays)
@@ -233,9 +233,11 @@ namespace DLS.Game
 
 		static DisplayInstance CreateDisplayInstance(DisplayDescription displayDesc, ChipDescription chipDesc)
 		{
-			DisplayInstance instance = new();
-			instance.Desc = displayDesc;
-			instance.DisplayType = chipDesc.ChipType;
+			DisplayInstance instance = new()
+			{
+				Desc = displayDesc,
+				DisplayType = chipDesc.ChipType
+			};
 
 			if (chipDesc.ChipType == ChipType.Custom)
 			{
@@ -260,7 +262,7 @@ namespace DLS.Game
 				}
 			}
 
-			throw new Exception("Chip for display not found " + chipDesc.Name + " subchip id: " + subchipID);
+			throw new InvalidOperationException("Chip for display not found " + chipDesc.Name + " subchip id: " + subchipID);
 		}
 
 		Bounds2D CreateBoundingBox(float pad)
@@ -309,7 +311,7 @@ namespace DLS.Game
 				PinBitCount.Bit1 => DrawSettings.PinRadius * 2,
 				PinBitCount.Bit4 => DrawSettings.PinHeight4Bit,
 				PinBitCount.Bit8 => DrawSettings.PinHeight8Bit,
-				_ => throw new Exception("Bit count not implemented " + bitCount)
+				_ => throw new NotSupportedException("Bit count not implemented " + bitCount)
 			};
 		}
 
@@ -319,7 +321,7 @@ namespace DLS.Game
 			// If name is short, or contains no spaces, then just keep on single line
 			if (name.Length <= 6 || !name.Contains(' ')) return name;
 
-			string[] lines = { name };
+			string[] lines = [name];
 			float bestSplitPenalty = float.MaxValue;
 
 			for (int i = 0; i < name.Length; i++)
@@ -332,7 +334,7 @@ namespace DLS.Game
 					float splitPenalty = Mathf.Abs(lenDiff);
 					if (splitPenalty < bestSplitPenalty)
 					{
-						lines = new[] { lineA, lineB };
+						lines = [lineA, lineB];
 						bestSplitPenalty = splitPenalty;
 					}
 				}
@@ -367,7 +369,7 @@ namespace DLS.Game
 
 		public void FlipBus()
 		{
-			if (!IsBus) throw new Exception("Can't flip non-bus type");
+			if (!IsBus) throw new InvalidOperationException("Can't flip non-bus type");
 
 			bool isFlipped = !BusIsFlipped;
 			InternalData[1] = isFlipped ? 1u : 0;

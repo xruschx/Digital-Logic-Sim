@@ -1,8 +1,8 @@
 using System;
 using DLS.Platform;
+using Seb.Engine;
 using Seb.Helpers.InputHandling;
 using Seb.Types;
-using Seb.Engine;
 
 namespace Seb.Helpers
 {
@@ -59,7 +59,7 @@ namespace Seb.Helpers
 		public static bool IsMouseInGameWindow()
 		{
 			Vector2 mousePos = MousePos;
-			return mousePos.x >= 0 && mousePos.y >= 0 && mousePos.x < Screen.width && mousePos.y < Screen.height;
+			return mousePos is { x: >= 0, y: >= 0 } && mousePos.x < Screen.width && mousePos.y < Screen.height;
 		}
 
 		public static bool MouseInBounds_ScreenSpace(Vector2 centre, Vector2 size)

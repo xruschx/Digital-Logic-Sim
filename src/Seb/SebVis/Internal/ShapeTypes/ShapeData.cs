@@ -1,4 +1,3 @@
-using System;
 using Seb.Engine;
 
 namespace Seb.Vis.Internal

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using DLS.Description;
@@ -36,7 +37,7 @@ namespace DLS.Game
 				ActiveProject.Update();
 
 				InteractionState.ClearFrame();
-				WorldDrawer.DrawWorld(ActiveProject);
+				WorldDrawer.DrawWorld();
 			}
 
 			UIDrawer.Draw();
@@ -94,7 +95,7 @@ namespace DLS.Game
 				Prefs_SimTargetStepsPerSecond = 1000,
 				Prefs_SimStepsPerClockTick = 250,
 				Prefs_SimPaused = false,
-				AllCustomChipNames = Array.Empty<string>(),
+				AllCustomChipNames = [],
 				StarredList = BuiltinCollectionCreator.GetDefaultStarredList().ToList(),
 				ChipCollections = new List<ChipCollection>(BuiltinCollectionCreator.CreateDefaultChipCollections())
 			};
@@ -109,10 +110,10 @@ namespace DLS.Game
 			{
 				string path = SavePaths.AllData;
 
-				if (!Directory.Exists(path)) throw new Exception("Path does not not exist: " + path);
+				if (!Directory.Exists(path)) throw new DirectoryNotFoundException("Path does not exist: " + path);
 
 				path = path.Replace("\\", "/");
-				string url = "file://" + (path.StartsWith("/") ? path : "/" + path);
+				string url = "file://" + (path.StartsWith('/') ? path : "/" + path);
 				AppInfo.OpenURL(url);
 			}
 			catch (Exception e)
@@ -146,9 +147,9 @@ namespace DLS.Game
 			public static Version Parse(string versionString)
 			{
 				string[] versionParts = versionString.Split('.');
-				int major = int.Parse(versionParts[0]);
-				int minor = int.Parse(versionParts[1]);
-				int patch = int.Parse(versionParts[2]);
+				int major = int.Parse(versionParts[0], CultureInfo.InvariantCulture);
+				int minor = int.Parse(versionParts[1], CultureInfo.InvariantCulture);
+				int patch = int.Parse(versionParts[2], CultureInfo.InvariantCulture);
 				return new Version(major, minor, patch);
 			}
 

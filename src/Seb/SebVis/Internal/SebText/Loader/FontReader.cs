@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Text;
 
 namespace Seb.Vis.Text.FontLoading
 {
@@ -12,7 +11,6 @@ namespace Seb.Vis.Text.FontLoading
 		public readonly BinaryReader reader;
 		public readonly Stream stream;
 
-		readonly StringBuilder stringBuilder;
 		bool _isDisposed;
 
 		public FontReader(string pathToFont)
@@ -20,7 +18,6 @@ namespace Seb.Vis.Text.FontLoading
 			stream = File.Open(pathToFont, FileMode.Open);
 			reader = new BinaryReader(stream);
 			convertToLittleEndian = BitConverter.IsLittleEndian;
-			stringBuilder = new StringBuilder();
 		}
 
 		public FontReader(byte[] bytes)
@@ -28,7 +25,6 @@ namespace Seb.Vis.Text.FontLoading
 			stream = new MemoryStream(bytes);
 			reader = new BinaryReader(stream);
 			convertToLittleEndian = BitConverter.IsLittleEndian;
-			stringBuilder = new StringBuilder();
 		}
 
 

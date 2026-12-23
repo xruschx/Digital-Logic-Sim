@@ -16,7 +16,7 @@ namespace Seb.Engine
 			this.z = z;
 		}
 
-		public static Vector3 zero => new(0, 0, 0);
+		public static Vector3 zero => new(0, 0);
 
 		public readonly float sqrMagnitude => x * x + y * y + z * z;
 		public readonly float magnitude => MathF.Sqrt(sqrMagnitude);

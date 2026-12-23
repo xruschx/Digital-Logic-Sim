@@ -126,7 +126,7 @@ namespace Seb.Vis.Internal
 			// FNV-1a
 			uint hash = 2166136261;
 			foreach (char c in text) hash = (hash ^ c) * 16777619;
-			return (int)hash;
+			return unchecked((int)hash);
 		}
 	}
 }

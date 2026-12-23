@@ -59,7 +59,7 @@ namespace Seb.Engine
 		public static bool operator !=(Vector2 a, Vector2 b) => !(a == b);
 
 		public static implicit operator Vector2(Vector3 v) => new(v.x, v.y);
-		public static implicit operator Vector3(Vector2 v) => new(v.x, v.y, 0);
+		public static implicit operator Vector3(Vector2 v) => new(v.x, v.y);
 
 		public readonly bool Equals(Vector2 other) => x == other.x && y == other.y;
 		public readonly override bool Equals(object obj) => obj is Vector2 other && Equals(other);

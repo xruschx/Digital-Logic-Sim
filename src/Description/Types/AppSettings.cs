@@ -29,7 +29,7 @@ namespace DLS.Description
 		{
 			// Borderless fullscreen used to be the default, and was saved on first launch. Switch to the new default once,
 			// after which the mode is only changed by the user.
-			if (settings.Version < 1 && settings.fullscreenMode == FullScreenMode.FullScreenWindow)
+			if (settings is { Version: < 1, fullscreenMode: FullScreenMode.FullScreenWindow })
 			{
 				settings.fullscreenMode = FullScreenMode.MaximizedWindow;
 			}

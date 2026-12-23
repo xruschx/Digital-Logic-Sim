@@ -1,7 +1,7 @@
 using DLS.Game;
+using Seb.Engine;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 using static DLS.Graphics.DrawSettings;
 
 namespace DLS.Graphics

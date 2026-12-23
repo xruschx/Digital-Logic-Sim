@@ -53,7 +53,7 @@ namespace DLS.Description
 			}
 		}
 
-		class Vector2Converter : JsonConverter<Vector2>
+		sealed class Vector2Converter : JsonConverter<Vector2>
 		{
 			public override void WriteJson(JsonWriter writer, Vector2 value, JsonSerializer serializer)
 			{
@@ -76,7 +76,7 @@ namespace DLS.Description
 			}
 		}
 
-		class ColorConverter : JsonConverter<Color>
+		sealed class ColorConverter : JsonConverter<Color>
 		{
 			public override void WriteJson(JsonWriter writer, Color value, JsonSerializer serializer)
 			{
@@ -111,7 +111,7 @@ namespace DLS.Description
 			public override DateTime ReadJson(JsonReader reader, Type objectType, DateTime existingValue, bool hasExistingValue, JsonSerializer serializer) => (DateTime)reader.Value;
 		}
 
-		class CustomJsonTextWriter : JsonTextWriter
+		sealed class CustomJsonTextWriter : JsonTextWriter
 		{
 			int arrayDepth;
 

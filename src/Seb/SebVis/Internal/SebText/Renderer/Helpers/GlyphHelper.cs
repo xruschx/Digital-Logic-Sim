@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using Seb.Vis.Text.FontLoading;
 using Seb.Engine;
+using Seb.Vis.Text.FontLoading;
 
 namespace Seb.Vis.Text.Rendering.Helpers
 {
@@ -12,12 +12,11 @@ namespace Seb.Vis.Text.Rendering.Helpers
 		// The contours are in 'em' units.
 		public static Vector2[][] ProcessContours(int[] contourEndIndices, FontParser.Point[] points, float scale)
 		{
-			const bool convertStraightLinesToBezier = true;
 
 			int startPointIndex = 0;
 			int contourCount = contourEndIndices.Length;
 
-			List<Vector2[]> contours = new();
+			List<Vector2[]> contours = [];
 
 			for (int contourIndex = 0; contourIndex < contourCount; contourIndex++)
 			{
@@ -25,8 +24,7 @@ namespace Seb.Vis.Text.Rendering.Helpers
 				int numPointsInContour = contourEndIndex - startPointIndex + 1;
 				Span<FontParser.Point> contourPoints = points.AsSpan(startPointIndex, numPointsInContour);
 
-				List<Vector2> reconstructedPoints = new();
-				List<Vector2> onCurvePoints = new();
+				List<Vector2> reconstructedPoints = [];
 
 				// Get index of first on-curve point (seems to not always be first point for whatever reason)
 				int firstOnCurvePointIndex = 0;
@@ -45,17 +43,15 @@ namespace Seb.Vis.Text.Rendering.Helpers
 					FontParser.Point next = contourPoints[(i + firstOnCurvePointIndex + 1) % contourPoints.Length];
 
 					reconstructedPoints.Add(new Vector2(curr.X * scale, curr.Y * scale));
-					if (curr.OnCurve) onCurvePoints.Add(new Vector2(curr.X * scale, curr.Y * scale));
 					bool isConsecutiveOffCurvePoints = !curr.OnCurve && !next.OnCurve;
 					bool isStraightLine = curr.OnCurve && next.OnCurve;
 
-					if (isConsecutiveOffCurvePoints || (isStraightLine && convertStraightLinesToBezier))
+					// Insert midpoint (this also converts straight lines to bezier curves)
+					if (isConsecutiveOffCurvePoints || isStraightLine)
 					{
-						bool onCurve = isConsecutiveOffCurvePoints;
 						float newX = (curr.X + next.X) / 2.0f * scale;
 						float newY = (curr.Y + next.Y) / 2.0f * scale;
 						reconstructedPoints.Add(new Vector2(newX, newY));
-						if (onCurve) onCurvePoints.Add(new Vector2(newX, newY));
 					}
 				}
 

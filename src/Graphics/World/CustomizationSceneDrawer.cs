@@ -1,10 +1,10 @@
 using System;
 using DLS.Description;
 using DLS.Game;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;
 using Seb.Vis;
-using Seb.Engine;
 
 namespace DLS.Graphics
 {
@@ -67,14 +67,16 @@ namespace DLS.Graphics
 
 		static void HandleKeyboardShortcuts()
 		{
-			
+
 		}
 
 		public static void StartPlacingDisplay(SubChipInstance subChipToDisplay)
 		{
-			SelectedDisplay = new DisplayInstance();
-			SelectedDisplay.Desc = new DisplayDescription(subChipToDisplay.ID, Vector2.zero, 1);
-			SelectedDisplay.ChildDisplays = subChipToDisplay.Displays;
+			SelectedDisplay = new DisplayInstance
+			{
+				Desc = new DisplayDescription(subChipToDisplay.ID, Vector2.zero, 1),
+				ChildDisplays = subChipToDisplay.Displays
+			};
 
 			displayInteractState = DisplayInteractState.Placing;
 			displayMoveMouseOffset = Vector2.zero;
@@ -203,7 +205,7 @@ namespace DLS.Graphics
 			if (!canSelect) return;
 
 			const float v = 0.85f;
-			Color mouseOverIndicatorCol = new(v, v, v, 1);
+			Color mouseOverIndicatorCol = new(v, v, v);
 			Color mouseOverIndicatorScaleCol = new(1, 0.8f, 0.2f);
 
 			foreach (DisplayInstance display in CustomizeChip.Displays)

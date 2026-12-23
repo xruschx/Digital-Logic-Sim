@@ -1,7 +1,7 @@
 using System.Linq;
+using Seb.Engine;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 using static Seb.Helpers.ColHelper;
 
 namespace DLS.Graphics
@@ -62,7 +62,7 @@ namespace DLS.Graphics
 			const float whiteLow = 0.35f;
 			const float whiteHigh = 0.9f;
 			Color[] stateLow =
-			{
+			[
 				new(0.2f, 0.1f, 0.1f),
 				new(0.28f, 0.15f, 0.01f),
 				new(0.26f, 0.2f, 0.07f),
@@ -71,10 +71,10 @@ namespace DLS.Graphics
 				new(0.19f, 0.12f, 0.28f),
 				new(0.25f, 0.1f, 0.25f),
 				new(whiteLow, whiteLow, whiteLow)
-			};
+			];
 
 			Color[] stateHigh =
-			{
+			[
 				new(0.95f, 0.3f, 0.31f),
 				new(0.92f, 0.44f, 0.12f),
 				new(0.98f, 0.76f, 0.26f),
@@ -83,7 +83,7 @@ namespace DLS.Graphics
 				new(0.6f, 0.4f, 0.98f),
 				new(0.84f, 0.33f, 0.9f),
 				new(whiteHigh, whiteHigh, whiteHigh)
-			};
+			];
 
 			Color[] stateHover = stateLow.Select(c => Brighten(c, 0.075f)).ToArray();
 
@@ -103,11 +103,11 @@ namespace DLS.Graphics
 				PinLabelCol = new Color(0, 0, 0, 0.7f),
 				PinHighlightCol = Color.white,
 				PinInvalidCol = MakeCol(0.15f),
-				SevenSegCols = new Color[]
-				{
+				SevenSegCols =
+				[
 					new(0.1f, 0.09f, 0.09f), new(1, 0.32f, 0.28f), new(0.19f, 0.15f, 0.15f), // Col A: OFF, ON, HIGHLIGHT
 					new(0.09f, 0.09f, 0.1f), new(0, 0.61f, 1f), new(0.15f, 0.15f, 0.19f) // Col B: OFF, ON, HIGHLIGHT
-				},
+				],
 				BackgroundCol = MakeCol255(66, 66, 69),
 				GridCol = MakeCol255(49, 49, 51),
 			};
@@ -121,8 +121,6 @@ namespace DLS.Graphics
 
 			Color inactiveButtonCol = MakeCol255(62);
 			Color inactiveTextol = MakeCol255(125);
-			Color chipLibaryButtonOff = MakeCol255(88, 97, 112);
-			Color chipLibaryButtonOn = MakeCol255(255, 64, 102);
 			Color menuPanelCol = MakeCol255(41);
 
 			Color chipLibraryCollectionHighlightCol = MakeCol(0.97, 0.47, 0.47);

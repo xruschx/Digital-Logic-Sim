@@ -1,12 +1,12 @@
 using DLS.Game;
-using Seb.Vis;
 using Seb.Engine;
+using Seb.Vis;
 
 namespace DLS.Graphics
 {
 	public static class WorldDrawer
 	{
-		public static void DrawWorld(Project project)
+		public static void DrawWorld()
 		{
 			Draw.StartLayer(Vector2.zero, 1, false);
 

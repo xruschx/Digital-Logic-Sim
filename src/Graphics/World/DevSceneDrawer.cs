@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using DLS.Description;
 using DLS.Game;
 using DLS.Simulation;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;
 using Seb.Vis;
 using Seb.Vis.Text.Rendering;
-using Seb.Engine;
 using static DLS.Graphics.DrawSettings;
 using ChipTypeHelper = DLS.Description.ChipTypeHelper;
 
@@ -19,7 +19,7 @@ namespace DLS.Graphics
 		public const int DisplayOnState = 1;
 		public const int DisplayHighlightState = 2;
 
-		static readonly List<WireInstance> orderedWires = new();
+		static readonly List<WireInstance> orderedWires = [];
 		static readonly Comparison<WireInstance> WireComparison = WireOrderCompare;
 
 		// State
@@ -149,10 +149,10 @@ namespace DLS.Graphics
 							DrawDevPin(pin);
 							break;
 						case SubChipInstance subchip:
-						{
-							DrawSubChip(subchip);
-							break;
-						}
+							{
+								DrawSubChip(subchip);
+								break;
+							}
 					}
 				}
 
@@ -497,7 +497,7 @@ namespace DLS.Graphics
 
 			return Bounds2D.CreateFromCentreAndSize(centre, Vector2.one * scale);
 
-			float Unpack4BitColChannel(uint raw)
+			static float Unpack4BitColChannel(uint raw)
 			{
 				return (raw & 0b1111) / 15f;
 			}
@@ -528,7 +528,6 @@ namespace DLS.Graphics
 					{
 						int address = y * 16 + x;
 						uint pixelState = simSource.InternalState[address];
-						float v = pixelState;
 						col = new Color(pixelState, pixelState, pixelState);
 					}
 
@@ -587,10 +586,10 @@ namespace DLS.Graphics
 		{
 			const float pixelSizeT = 0.975f;
 			Vector2 pixelDrawSize = Vector2.one * (scale * pixelSizeT);
-			
+
 			Draw.Quad(centre, Vector2.one * scale, Color.black);
 			Draw.Quad(centre, pixelDrawSize, col);
-			
+
 			return Bounds2D.CreateFromCentreAndSize(centre, Vector2.one * scale);
 		}
 
@@ -911,7 +910,7 @@ namespace DLS.Graphics
 
 			Camera cam = InputHelper.WorldCam;
 			float screenHalfHeight = cam.orthographicSize;
-			float screenHalfWidth = cam.orthographicSize * cam.aspect;
+			float screenHalfWidth = cam.orthographicSize * Camera.aspect;
 			Vector2 worldCentre = cam.position;
 
 			float left = ToGrid(-screenHalfWidth + worldCentre.x, GridSize) - GridSize;

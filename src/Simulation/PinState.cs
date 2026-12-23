@@ -12,7 +12,7 @@ namespace DLS.Simulation
 
 		// Mask for single bit value (bit state, and tristate flag)
 		public const uint SingleBitMask = 1 | (1 << 16);
-		
+
 		public static ushort GetBitStates(uint state) => (ushort)state;
 		public static ushort GetTristateFlags(uint state) => (ushort)(state >> 16);
 

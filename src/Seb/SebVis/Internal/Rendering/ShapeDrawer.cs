@@ -48,49 +48,49 @@ namespace Seb.Vis.Internal
 			switch (type)
 			{
 				case ShapeType.Line:
-				{
-					Vector2 a = centre;
-					Vector2 b = transform.ToWorld(shape.b);
-					centre = (a + b) * 0.5f;
+					{
+						Vector2 a = centre;
+						Vector2 b = transform.ToWorld(shape.b);
+						centre = (a + b) * 0.5f;
 
-					Vector2 delta = b - a;
-					float length = delta.magnitude;
-					if (length == 0) return;
+						Vector2 delta = b - a;
+						float length = delta.magnitude;
+						if (length == 0) return;
 
-					// Quad needs to be extended by thickness to allow for rounded endpoints
-					float thickness = MathF.Abs(shape.c * transform.Scale);
-					Vector2 dir = delta / length;
-					axisX = dir * (length + thickness * 2 + aaPadding);
-					axisY = new Vector2(-dir.y, dir.x) * (thickness * 2 + aaPadding);
+						// Quad needs to be extended by thickness to allow for rounded endpoints
+						float thickness = MathF.Abs(shape.c * transform.Scale);
+						Vector2 dir = delta / length;
+						axisX = dir * (length + thickness * 2 + aaPadding);
+						axisY = new Vector2(-dir.y, dir.x) * (thickness * 2 + aaPadding);
 
-					sizeData = new Vector2(length, thickness);
-					endPoints = new Vector4(a.x, a.y, b.x, b.y);
-					break;
-				}
+						sizeData = new Vector2(length, thickness);
+						endPoints = new Vector4(a.x, a.y, b.x, b.y);
+						break;
+					}
 				case ShapeType.Point:
 				case ShapeType.PointOutline:
-				{
-					Vector2 radius = shape.b * transform.Scale;
-					localSize = radius * 2 + Vector2.one * aaPadding;
-					// for outline: inner radius (as value between 0 and 1)
-					sizeData = type == ShapeType.PointOutline ? new Vector2(shape.c, 0) : radius;
-					break;
-				}
+					{
+						Vector2 radius = shape.b * transform.Scale;
+						localSize = radius * 2 + Vector2.one * aaPadding;
+						// for outline: inner radius (as value between 0 and 1)
+						sizeData = type == ShapeType.PointOutline ? new Vector2(shape.c, 0) : radius;
+						break;
+					}
 				case ShapeType.Quad:
 				case ShapeType.SatVal:
 				case ShapeType.HueQuad:
-				{
-					sizeData = shape.b * transform.Scale;
-					localSize = sizeData + Vector2.one * aaPadding;
-					if (type == ShapeType.SatVal) col.X = shape.c; // store hue
-					break;
-				}
+					{
+						sizeData = shape.b * transform.Scale;
+						localSize = sizeData + Vector2.one * aaPadding;
+						if (type == ShapeType.SatVal) col.X = shape.c; // store hue
+						break;
+					}
 				case ShapeType.Diamond:
-				{
-					sizeData = shape.b * transform.Scale;
-					localSize = sizeData;
-					break;
-				}
+					{
+						sizeData = shape.b * transform.Scale;
+						localSize = sizeData;
+						break;
+					}
 			}
 
 			if (type != ShapeType.Line)

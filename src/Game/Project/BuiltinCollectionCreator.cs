@@ -9,23 +9,23 @@ namespace DLS.Game
 		public const string IntegratedCircuitsCollectionName = "74LS";
 
 		static readonly ChipType[] integratedCircuits =
-		{
+		[
 			ChipType.IC_74LS173
-		};
+		];
 
 		public static StarredItem[] GetDefaultStarredList()
 		{
-			return new StarredItem[]
-			{
+			return
+			[
 				new("IN/OUT", true),
 				new(ChipTypeHelper.GetName(ChipType.Nand), false)
-			};
+			];
 		}
 
 		public static ChipCollection[] CreateDefaultChipCollections()
 		{
-			return new[]
-			{
+			return
+			[
 				CreateChipCollection("BASIC",
 					ChipType.Nand,
 					ChipType.Clock,
@@ -64,7 +64,7 @@ namespace DLS.Game
 					ChipType.Rom_256x16
 				),
 				CreateChipCollection(IntegratedCircuitsCollectionName, integratedCircuits)
-			};
+			];
 		}
 
 		// Projects created before an integrated circuit was added to the game don't have it in any of their collections, so add it here.
@@ -90,7 +90,7 @@ namespace DLS.Game
 
 		static ChipCollection CreateChipCollection(string name, params ChipType[] chipTypes)
 		{
-			return new ChipCollection(name, chipTypes.Select(t => ChipTypeHelper.GetName(t)).ToArray());
+			return new ChipCollection(name, chipTypes.Select(ChipTypeHelper.GetName).ToArray());
 		}
 	}
 }

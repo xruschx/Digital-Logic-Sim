@@ -1,5 +1,5 @@
-using Seb.Types;
 using Seb.Engine;
+using Seb.Types;
 
 namespace DLS.Game
 {
@@ -16,6 +16,6 @@ namespace DLS.Game
 		Bounds2D BoundingBox { get; }
 		int ID { get; }
 
-		public bool ShouldBeIncludedInSelectionBox(Vector2 selectionCentre, Vector2 selectionSize);
+		bool ShouldBeIncludedInSelectionBox(Vector2 selectionCentre, Vector2 selectionSize);
 	}
 }

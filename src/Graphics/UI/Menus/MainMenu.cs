@@ -4,17 +4,17 @@ using DLS.Description;
 using DLS.Game;
 using DLS.SaveSystem;
 using DLS.Simulation;
+using Seb.Engine;
 using Seb.Helpers;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 
 namespace DLS.Graphics
 {
 	public static class MainMenu
 	{
 		public const int MaxProjectNameLength = 20;
-		const bool capitalize = true;
+		static readonly bool capitalize = true;
 
 		static MenuScreen activeMenuScreen = MenuScreen.Main;
 		static PopupKind activePopup = PopupKind.None;
@@ -25,43 +25,43 @@ namespace DLS.Graphics
 		static readonly UIHandle ID_FullscreenWheel = new("MainMenu_FullscreenWheel");
 		static readonly UIHandle ID_ProjectsScrollView = new("MainMenu_ProjectsScrollView");
 
-		static readonly string[] SettingsWheelFullScreenOptions = { "OFF", "MAXIMIZED", "BORDERLESS", "EXCLUSIVE" };
-		static readonly FullScreenMode[] FullScreenModes = { FullScreenMode.Windowed, FullScreenMode.MaximizedWindow, FullScreenMode.FullScreenWindow, FullScreenMode.ExclusiveFullScreen };
-		static readonly string[] SettingsWheelVSyncOptions = { "DISABLED", "ENABLED" };
+		static readonly string[] SettingsWheelFullScreenOptions = ["OFF", "MAXIMIZED", "BORDERLESS", "EXCLUSIVE"];
+		static readonly FullScreenMode[] FullScreenModes = [FullScreenMode.Windowed, FullScreenMode.MaximizedWindow, FullScreenMode.FullScreenWindow, FullScreenMode.ExclusiveFullScreen];
+		static readonly string[] SettingsWheelVSyncOptions = ["DISABLED", "ENABLED"];
 
 		static readonly Func<string, bool> projectNameValidator = ProjectNameValidator;
 		static readonly UI.ScrollViewDrawContentFunc loadProjectScrollViewDrawer = DrawAllProjectsInScrollView;
 
 
 		static readonly string[] menuButtonNames =
-		{
+		[
 			FormatButtonString("New Project"),
 			FormatButtonString("Open Project"),
 			FormatButtonString("Settings"),
 			FormatButtonString("About"),
 			FormatButtonString("Quit")
-		};
+		];
 
 		static readonly string[] openProjectButtonNames =
-		{
+		[
 			FormatButtonString("Back"),
 			FormatButtonString("Delete"),
 			FormatButtonString("Duplicate"),
 			FormatButtonString("Rename"),
 			FormatButtonString("Open")
-		};
+		];
 
 		static readonly Vector2Int[] Resolutions =
-		{
+		[
 			new(960, 540),
 			new(1280, 720),
 			new(1920, 1080),
 			new(2560, 1440)
-		};
+		];
 
-		static readonly string[] ResolutionNames = Resolutions.Select(r => ResolutionToString(r)).ToArray();
-		static readonly string[] FullScreenResName = Resolutions.Select(r => ResolutionToString(Main.FullScreenResolution)).ToArray();
-		static readonly string[] settingsButtonGroupNames = { "EXIT", "APPLY" };
+		static readonly string[] ResolutionNames = Resolutions.Select(ResolutionToString).ToArray();
+		static readonly string[] FullScreenResName = Enumerable.Repeat(ResolutionToString(Main.FullScreenResolution), Resolutions.Length).ToArray();
+		static readonly string[] settingsButtonGroupNames = ["EXIT", "APPLY"];
 		static readonly bool[] settingsButtonGroupStates = new bool[settingsButtonGroupNames.Length];
 
 		static readonly bool[] openProjectButtonStates = new bool[openProjectButtonNames.Length];
@@ -76,12 +76,12 @@ namespace DLS.Graphics
 		static readonly string versionString = $"Version: {Main.DLSVersion} ({Main.LastUpdatedString})";
 		static string SelectedProjectName => allProjectDescriptions[selectedProjectIndex].ProjectName;
 
-		static string FormatButtonString(string s) => capitalize ? s.ToUpper() : s;
+		static string FormatButtonString(string s) => capitalize ? s.ToUpperInvariant() : s;
 
 		public static void Draw()
 		{
 			Simulator.UpdateInPausedState();
-			
+
 			if (KeyboardShortcuts.CancelShortcutTriggered && activePopup == PopupKind.None)
 			{
 				BackToMain();
@@ -243,7 +243,7 @@ namespace DLS.Graphics
 		{
 			allProjectDescriptions = Loader.LoadAllProjectDescriptions();
 			allProjectNames = allProjectDescriptions.Select(d => d.ProjectName).ToArray();
-			projectCompatibilities = allProjectDescriptions.Select(d => CanOpenProject(d)).ToArray();
+			projectCompatibilities = allProjectDescriptions.Select(CanOpenProject).ToArray();
 		}
 
 		static (bool canOpen, string failureReason) CanOpenProject(ProjectDescription projectDescription)
@@ -378,7 +378,7 @@ namespace DLS.Graphics
 				bool projectNameAlreadyExists = false;
 				foreach (string existingProjectName in allProjectNames)
 				{
-					projectNameAlreadyExists |= string.Equals(projectName, existingProjectName, StringComparison.CurrentCultureIgnoreCase);
+					projectNameAlreadyExists |= string.Equals(projectName, existingProjectName, StringComparison.OrdinalIgnoreCase);
 				}
 
 				bool canCreateProject = validProjectName && !projectNameAlreadyExists;
@@ -440,7 +440,7 @@ namespace DLS.Graphics
 
 				Vector2 buttonRegionTopLeft = UI.PrevBounds.BottomLeft + Vector2.down * DrawSettings.VerticalButtonSpacing;
 				float buttonRegionWidth = UI.PrevBounds.Width;
-				int buttonIndex = UI.HorizontalButtonGroup(new[] { "CANCEL", "DELETE" }, theme.MainMenuButtonTheme, buttonRegionTopLeft, buttonRegionWidth, DrawSettings.HorizontalButtonSpacing, 0, Anchor.TopLeft);
+				int buttonIndex = UI.HorizontalButtonGroup(["CANCEL", "DELETE"], theme.MainMenuButtonTheme, buttonRegionTopLeft, buttonRegionWidth, DrawSettings.HorizontalButtonSpacing, 0, Anchor.TopLeft);
 				UI.ModifyPanel(panelID, UI.GetCurrentBoundsScope().Centre, UI.GetCurrentBoundsScope().Size + Vector2.one * 2, ColHelper.MakeCol255(37, 37, 43));
 
 				if (buttonIndex == 0) // Cancel

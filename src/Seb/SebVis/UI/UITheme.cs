@@ -98,7 +98,7 @@ namespace Seb.Vis.UI
 				this.inactive = inactive;
 			}
 
-			public Color GetCol(bool isHover, bool isPressed, bool isActive)
+			public readonly Color GetCol(bool isHover, bool isPressed, bool isActive)
 			{
 				if (!isActive) return inactive;
 				if (isPressed && isHover) return pressed;

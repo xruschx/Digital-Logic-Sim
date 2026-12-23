@@ -23,7 +23,7 @@ namespace DLS.Description
 		public DisplayDescription[] Displays;
 
 		// ---- Convenience Functions ----
-		public bool HasDisplay() => Displays != null && Displays.Length > 0;
+		public bool HasDisplay() => Displays is { Length: > 0 };
 		public bool NameMatch(string otherName) => NameMatch(Name, otherName);
 		public static bool NameMatch(string a, string b) => string.Equals(a, b, NameComparison);
 	}

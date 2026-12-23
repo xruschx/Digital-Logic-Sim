@@ -19,7 +19,7 @@ namespace DLS.Game
 		public readonly int spawnOrder;
 
 		// Points defining shape of wire (first and last points are sourcePin and targetPin)
-		readonly List<Vector2> WirePoints = new();
+		readonly List<Vector2> WirePoints = [];
 
 		// If this wire connects to a wire, which connects to another wire, then its recursion depth is 2. (this is used for ordering when drawing)
 		public int ConnectedWireRecursionDepth;
@@ -96,7 +96,7 @@ namespace DLS.Game
 			InitBitWires();
 		}
 
-		int CalculateConnectedWireRecursionDepth(WireInstance wire, int depth = 0)
+		static int CalculateConnectedWireRecursionDepth(WireInstance wire, int depth = 0)
 		{
 			if (wire.ConnectedWire == null) return depth;
 			return CalculateConnectedWireRecursionDepth(wire.ConnectedWire, depth + 1);
@@ -208,7 +208,7 @@ namespace DLS.Game
 		{
 			if (Project.ActiveProject.ShouldSnapToGrid) p = GridHelper.SnapToGrid(p, true, true);
 			if (Project.ActiveProject.ForceStraightWires) p = GridHelper.ForceStraightLine(straightLineRefPoint, p);
-			
+
 			SetWirePoint(p, i);
 		}
 
@@ -287,7 +287,7 @@ namespace DLS.Game
 
 			if (connectToSource)
 			{
-				List<Vector2> pointsToCopy = new();
+				List<Vector2> pointsToCopy = [];
 				for (int i = 0; i <= SourceConnectionInfo.wireConnectionSegmentIndex; i++)
 				{
 					Vector2 copyPoint = dependency.GetWirePoint(i);
@@ -306,7 +306,7 @@ namespace DLS.Game
 			{
 				// Connecting to target pin via another wire, it is only allowed if that other wire is a bus wire.
 				// If the bus wire is being deleted, we don't need to bother removing the dependency because all connected wires will be deleted along with it.
-				if (!ConnectedWire.IsBusWire) throw new Exception("Connected to target pin via non-bus wire??");
+				if (!ConnectedWire.IsBusWire) throw new InvalidOperationException("Connected to target pin via non-bus wire??");
 			}
 		}
 
@@ -345,13 +345,13 @@ namespace DLS.Game
 			public int wireConnectionSegmentIndex; // Index of first point on segment where this connection is made
 			public Vector2 connectionPoint;
 
-			public bool IsConnectedAtWire => connectedWire != null;
+			public readonly bool IsConnectedAtWire => connectedWire != null;
 		}
 
 
 		public class BitWire
 		{
-			public Vector2[] Points = Array.Empty<Vector2>();
+			public Vector2[] Points = [];
 		}
 	}
 }

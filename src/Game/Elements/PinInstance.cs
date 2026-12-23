@@ -33,7 +33,7 @@ namespace DLS.Game
 			IsSourcePin = isSourcePin;
 			Colour = desc.Colour;
 
-			IsBusPin = parent is SubChipInstance subchip && subchip.IsBus;
+			IsBusPin = parent is SubChipInstance { IsBus: true };
 			faceRight = isSourcePin;
 			PinState.SetAllDisconnected(ref State);
 		}
@@ -48,15 +48,15 @@ namespace DLS.Game
 				case DevPinInstance devPin:
 					return devPin.PinPosition;
 				case SubChipInstance subchip:
-				{
-					Vector2 chipSize = subchip.Size;
-					Vector2 chipPos = subchip.Position;
+					{
+						Vector2 chipSize = subchip.Size;
+						Vector2 chipPos = subchip.Position;
 
-					float xLocal = (chipSize.x / 2 + DrawSettings.ChipOutlineWidth / 2 - DrawSettings.SubChipPinInset) * (faceRight ? 1 : -1);
-					return chipPos + new Vector2(xLocal, LocalPosY);
-				}
+						float xLocal = (chipSize.x / 2 + DrawSettings.ChipOutlineWidth / 2 - DrawSettings.SubChipPinInset) * (faceRight ? 1 : -1);
+						return chipPos + new Vector2(xLocal, LocalPosY);
+					}
 				default:
-					throw new Exception("Parent type not supported");
+					throw new NotSupportedException("Parent type not supported");
 			}
 		}
 
@@ -75,7 +75,7 @@ namespace DLS.Game
 
 			if (state == PinState.LogicDisconnected) return DrawSettings.ActiveTheme.StateDisconnectedCol;
 			return DrawSettings.GetStateColour(state == PinState.LogicHigh, (uint)Colour, hover);
-			
+
 		}
 	}
 }

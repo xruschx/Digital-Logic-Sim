@@ -1,0 +1,60 @@
+root = true
+
+[*]
+charset = utf-8
+trim_trailing_whitespace = true
+
+[*.cs]
+indent_style = tab
+tab_width = 4
+indent_size = 4
+
+# ---- Conventions used throughout the project ----
+dotnet_sort_system_directives_first = true
+dotnet_style_require_accessibility_modifiers = omit_if_default
+dotnet_style_prefer_collection_expression = when_types_exactly_match
+csharp_preferred_modifier_order = public,private,protected,internal,file,static,extern,new,virtual,abstract,sealed,readonly,override,unsafe,required,volatile,async
+csharp_new_line_before_open_brace = all
+csharp_preserve_single_line_statements = true
+csharp_preserve_single_line_blocks = true
+
+# ---- Code style rules checked on build ----
+dotnet_diagnostic.IDE0017.severity = warning # Use object initializers
+dotnet_diagnostic.IDE0028.severity = suggestion # Use collection expressions (not enforced, as it also proposes the less readable [with(...)] syntax)
+dotnet_diagnostic.IDE0036.severity = warning # Order modifiers
+dotnet_diagnostic.IDE0040.severity = warning # Accessibility modifiers
+dotnet_diagnostic.IDE0044.severity = warning # Make field readonly
+dotnet_diagnostic.IDE0051.severity = warning # Remove unused private member
+dotnet_diagnostic.IDE0052.severity = warning # Remove unread private member
+dotnet_diagnostic.IDE0055.severity = warning # Formatting
+dotnet_diagnostic.IDE0059.severity = warning # Unnecessary assignment
+dotnet_diagnostic.IDE0060.severity = warning # Remove unused parameter
+dotnet_diagnostic.IDE0062.severity = warning # Make local function static
+dotnet_diagnostic.IDE0075.severity = warning # Simplify conditional expression
+dotnet_diagnostic.IDE0078.severity = warning # Use pattern matching
+dotnet_diagnostic.IDE0100.severity = warning # Remove unnecessary equality operator
+dotnet_diagnostic.IDE0200.severity = warning # Remove unnecessary lambda expression
+dotnet_diagnostic.IDE0251.severity = warning # Make member readonly
+dotnet_diagnostic.IDE0300.severity = warning # Use collection expression for array
+dotnet_diagnostic.IDE0301.severity = warning # Use collection expression for empty
+
+# ---- Rules that are deliberately switched off ----
+# Public fields and names (including underscores) are part of the JSON save format. Many structs also rely on having mutable fields.
+dotnet_diagnostic.CA1051.severity = none # Do not declare visible instance fields
+dotnet_diagnostic.CA1707.severity = none # Identifiers should not contain underscores
+dotnet_diagnostic.CA1711.severity = none # Identifiers should not have incorrect suffix
+resharper_inconsistent_naming_highlighting = none
+# Global state is held in static fields by design
+dotnet_diagnostic.CA2211.severity = none # Non-constant fields should not be visible
+# Namespaces intentionally don't follow the folder structure
+resharper_check_namespace_highlighting = none
+# Exact float comparison is intended (equality operators, change detection)
+resharper_compare_of_floats_by_equality_operator_highlighting = none
+# Index loops are used on hot paths and where collections are modified during iteration
+resharper_for_can_be_converted_to_foreach_highlighting = none
+# Matter of taste
+resharper_convert_to_primary_constructor_highlighting = none
+resharper_convert_if_statement_to_conditional_ternary_expression_highlighting = none
+resharper_parameter_hides_member_highlighting = none
+resharper_local_variable_hides_member_highlighting = none
+resharper_member_hides_static_from_outer_class_highlighting = none

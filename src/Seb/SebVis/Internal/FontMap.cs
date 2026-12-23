@@ -30,7 +30,7 @@ namespace Seb.Vis.Internal
 		public const string FontFolderPath = "Fonts";
 
 		public static readonly (FontType font, string path)[] map =
-		{
+		[
 			(FontType.FiraCodeRegular, "FiraCode/FiraCode-Regular"),
 			(FontType.FiraCodeSemiBold, "FiraCode/FiraCode-SemiBold"),
 			(FontType.FiraCodeBold, "FiraCode/FiraCode-Bold"),
@@ -44,6 +44,6 @@ namespace Seb.Vis.Internal
 			(FontType.JetbrainsMonoRegular, "JetbrainsMono/JetBrainsMonoNL-Regular"),
 			(FontType.DepartureMono, "DepartureMono/DepartureMono-Regular"),
 			(FontType.Born2bSporty, "Born2bSporty/Born2bSportyV2") //
-		};
+		];
 	}
 }

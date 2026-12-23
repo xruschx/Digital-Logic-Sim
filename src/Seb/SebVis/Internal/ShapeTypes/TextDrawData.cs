@@ -1,5 +1,5 @@
-using Seb.Vis.Text.FontLoading;
 using Seb.Engine;
+using Seb.Vis.Text.FontLoading;
 
 namespace Seb.Vis.Internal
 {

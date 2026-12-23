@@ -1,9 +1,9 @@
 using System;
+using System.Globalization;
 using DLS.Game;
-using Seb.Helpers;
+using Seb.Engine;
 using Seb.Vis;
 using Seb.Vis.UI;
-using Seb.Engine;
 
 namespace DLS.Graphics
 {
@@ -33,7 +33,7 @@ namespace DLS.Graphics
 				Vector2 size = new(5.6f, DrawSettings.SelectorWheelHeight);
 				Vector2 inputPos = UI.PrevBounds.CentreBottom + Vector2.down * DrawSettings.VerticalButtonSpacing;
 				InputFieldState state = UI.InputField(ID_PulseWidthInput, inputFieldTheme, inputPos, size, string.Empty, Anchor.CentreTop, 1, integerInputValidator, forceFocus: true);
-				uint.TryParse(state.text, out pulseWidth);
+				if (!uint.TryParse(state.text, out pulseWidth)) pulseWidth = 0;
 
 				MenuHelper.CancelConfirmResult result = MenuHelper.DrawCancelConfirmButtons(UI.GetCurrentBoundsScope().BottomLeft, UI.GetCurrentBoundsScope().Width, true);
 				MenuHelper.DrawReservedMenuPanel(panelID, UI.GetCurrentBoundsScope());
@@ -54,14 +54,14 @@ namespace DLS.Graphics
 		{
 			pulseChip = (SubChipInstance)ContextMenu.interactionContext;
 			pulseWidth = pulseChip.InternalData[0];
-			UI.GetInputFieldState(ID_PulseWidthInput).SetText(pulseWidth.ToString());
+			UI.GetInputFieldState(ID_PulseWidthInput).SetText(pulseWidth.ToString(CultureInfo.InvariantCulture));
 		}
 
 		public static bool ValidatePulseWidthInput(string s)
 		{
 			if (s.Length > 4) return false;
 			if (string.IsNullOrEmpty(s)) return true;
-			if (s.Contains(" ")) return false;
+			if (s.Contains(' ')) return false;
 			return int.TryParse(s, out _);
 		}
 	}

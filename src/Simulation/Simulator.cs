@@ -229,336 +229,336 @@ namespace DLS.Simulation
 			{
 				// ---- Process Built-in chips ----
 				case ChipType.Nand:
-				{
-					uint nandOp = 1 ^ (chip.InputPins[0].State & chip.InputPins[1].State);
-					chip.OutputPins[0].State = (ushort)(nandOp & 1);
-					break;
-				}
-				case ChipType.Clock:
-				{
-					bool high = stepsPerClockTransition != 0 && ((simulationFrame / stepsPerClockTransition) & 1) == 0;
-					PinState.Set(ref chip.OutputPins[0].State, high ? PinState.LogicHigh : PinState.LogicLow);
-					break;
-				}
-				case ChipType.Pulse:
-				{
-					const int pulseDurationIndex = 0;
-					const int pulseTicksRemainingIndex = 1;
-					const int pulseInputOldIndex = 2;
-
-					uint inputState = chip.InputPins[0].State;
-					bool pulseInputHigh = PinState.FirstBitHigh(inputState);
-					uint pulseTicksRemaining = chip.InternalState[pulseTicksRemainingIndex];
-
-					if (pulseTicksRemaining == 0)
 					{
-						bool isRisingEdge = pulseInputHigh && chip.InternalState[pulseInputOldIndex] == 0;
+						uint nandOp = 1 ^ (chip.InputPins[0].State & chip.InputPins[1].State);
+						chip.OutputPins[0].State = (ushort)(nandOp & 1);
+						break;
+					}
+				case ChipType.Clock:
+					{
+						bool high = stepsPerClockTransition != 0 && ((simulationFrame / stepsPerClockTransition) & 1) == 0;
+						PinState.Set(ref chip.OutputPins[0].State, high ? PinState.LogicHigh : PinState.LogicLow);
+						break;
+					}
+				case ChipType.Pulse:
+					{
+						const int pulseDurationIndex = 0;
+						const int pulseTicksRemainingIndex = 1;
+						const int pulseInputOldIndex = 2;
+
+						uint inputState = chip.InputPins[0].State;
+						bool pulseInputHigh = PinState.FirstBitHigh(inputState);
+						uint pulseTicksRemaining = chip.InternalState[pulseTicksRemainingIndex];
+
+						if (pulseTicksRemaining == 0)
+						{
+							bool isRisingEdge = pulseInputHigh && chip.InternalState[pulseInputOldIndex] == 0;
+							if (isRisingEdge)
+							{
+								pulseTicksRemaining = chip.InternalState[pulseDurationIndex];
+								chip.InternalState[pulseTicksRemainingIndex] = pulseTicksRemaining;
+							}
+						}
+
+						uint outputState = PinState.LogicLow;
+						if (pulseTicksRemaining > 0)
+						{
+							chip.InternalState[1]--;
+							outputState = PinState.LogicHigh;
+						}
+						else if (PinState.GetTristateFlags(inputState) != 0)
+						{
+							PinState.SetAllDisconnected(ref outputState);
+						}
+
+						chip.OutputPins[0].State = outputState;
+						chip.InternalState[pulseInputOldIndex] = pulseInputHigh ? 1u : 0;
+
+						break;
+					}
+				case ChipType.Split_4To1Bit:
+					{
+						uint inState4Bit = chip.InputPins[0].State;
+						chip.OutputPins[0].State = (inState4Bit >> 3) & PinState.SingleBitMask;
+						chip.OutputPins[1].State = (inState4Bit >> 2) & PinState.SingleBitMask;
+						chip.OutputPins[2].State = (inState4Bit >> 1) & PinState.SingleBitMask;
+						chip.OutputPins[3].State = (inState4Bit >> 0) & PinState.SingleBitMask;
+						break;
+					}
+				case ChipType.Merge_1To4Bit:
+					{
+						uint stateA = chip.InputPins[3].State & PinState.SingleBitMask; // lsb
+						uint stateB = chip.InputPins[2].State & PinState.SingleBitMask;
+						uint stateC = chip.InputPins[1].State & PinState.SingleBitMask;
+						uint stateD = chip.InputPins[0].State & PinState.SingleBitMask;
+						chip.OutputPins[0].State = stateA | stateB << 1 | stateC << 2 | stateD << 3;
+						break;
+					}
+				case ChipType.Merge_1To8Bit:
+					{
+						uint stateA = chip.InputPins[7].State & PinState.SingleBitMask; // lsb
+						uint stateB = chip.InputPins[6].State & PinState.SingleBitMask;
+						uint stateC = chip.InputPins[5].State & PinState.SingleBitMask;
+						uint stateD = chip.InputPins[4].State & PinState.SingleBitMask;
+						uint stateE = chip.InputPins[3].State & PinState.SingleBitMask;
+						uint stateF = chip.InputPins[2].State & PinState.SingleBitMask;
+						uint stateG = chip.InputPins[1].State & PinState.SingleBitMask;
+						uint stateH = chip.InputPins[0].State & PinState.SingleBitMask;
+						chip.OutputPins[0].State = stateA | stateB << 1 | stateC << 2 | stateD << 3 | stateE << 4 | stateF << 5 | stateG << 6 | stateH << 7;
+						break;
+					}
+				case ChipType.Merge_4To8Bit:
+					{
+						SimPin in4A = chip.InputPins[0];
+						SimPin in4B = chip.InputPins[1];
+						SimPin out8 = chip.OutputPins[0];
+						PinState.Set8BitFrom4BitSources(ref out8.State, in4B.State, in4A.State);
+						break;
+					}
+				case ChipType.Split_8To4Bit:
+					{
+						SimPin in8 = chip.InputPins[0];
+						SimPin out4A = chip.OutputPins[0];
+						SimPin out4B = chip.OutputPins[1];
+						PinState.Set4BitFrom8BitSource(ref out4A.State, in8.State, false);
+						PinState.Set4BitFrom8BitSource(ref out4B.State, in8.State, true);
+						break;
+					}
+				case ChipType.Split_8To1Bit:
+					{
+						uint in8 = chip.InputPins[0].State;
+						chip.OutputPins[0].State = (in8 >> 7) & PinState.SingleBitMask;
+						chip.OutputPins[1].State = (in8 >> 6) & PinState.SingleBitMask;
+						chip.OutputPins[2].State = (in8 >> 5) & PinState.SingleBitMask;
+						chip.OutputPins[3].State = (in8 >> 4) & PinState.SingleBitMask;
+						chip.OutputPins[4].State = (in8 >> 3) & PinState.SingleBitMask;
+						chip.OutputPins[5].State = (in8 >> 2) & PinState.SingleBitMask;
+						chip.OutputPins[6].State = (in8 >> 1) & PinState.SingleBitMask;
+						chip.OutputPins[7].State = (in8 >> 0) & PinState.SingleBitMask;
+						break;
+					}
+				case ChipType.TriStateBuffer:
+					{
+						SimPin dataPin = chip.InputPins[0];
+						SimPin enablePin = chip.InputPins[1];
+						SimPin outputPin = chip.OutputPins[0];
+
+						if (PinState.FirstBitHigh(enablePin.State)) outputPin.State = dataPin.State;
+						else PinState.SetAllDisconnected(ref outputPin.State);
+
+						break;
+					}
+				case ChipType.Key:
+					{
+						bool isHeld = SimKeyboardHelper.KeyIsHeld((char)chip.InternalState[0]);
+						chip.OutputPins[0].State = isHeld ? PinState.LogicHigh : PinState.LogicLow;
+						break;
+					}
+				case ChipType.DisplayRGB:
+					{
+						const uint addressSpace = 256;
+						uint addressPin = chip.InputPins[0].State;
+						uint redPin = chip.InputPins[1].State;
+						uint greenPin = chip.InputPins[2].State;
+						uint bluePin = chip.InputPins[3].State;
+						uint resetPin = chip.InputPins[4].State;
+						uint writePin = chip.InputPins[5].State;
+						uint refreshPin = chip.InputPins[6].State;
+						uint clockPin = chip.InputPins[7].State;
+
+						// Detect clock rising edge
+						bool clockHigh = PinState.FirstBitHigh(clockPin);
+						bool isRisingEdge = clockHigh && chip.InternalState[^1] == 0;
+						chip.InternalState[^1] = clockHigh ? 1u : 0;
+
 						if (isRisingEdge)
 						{
-							pulseTicksRemaining = chip.InternalState[pulseDurationIndex];
-							chip.InternalState[pulseTicksRemainingIndex] = pulseTicksRemaining;
-						}
-					}
-
-					uint outputState = PinState.LogicLow;
-					if (pulseTicksRemaining > 0)
-					{
-						chip.InternalState[1]--;
-						outputState = PinState.LogicHigh;
-					}
-					else if (PinState.GetTristateFlags(inputState) != 0)
-					{
-						PinState.SetAllDisconnected(ref outputState);
-					}
-
-					chip.OutputPins[0].State = outputState;
-					chip.InternalState[pulseInputOldIndex] = pulseInputHigh ? 1u : 0;
-
-					break;
-				}
-				case ChipType.Split_4To1Bit:
-				{
-					uint inState4Bit = chip.InputPins[0].State;
-					chip.OutputPins[0].State = (inState4Bit >> 3) & PinState.SingleBitMask;
-					chip.OutputPins[1].State = (inState4Bit >> 2) & PinState.SingleBitMask;
-					chip.OutputPins[2].State = (inState4Bit >> 1) & PinState.SingleBitMask;
-					chip.OutputPins[3].State = (inState4Bit >> 0) & PinState.SingleBitMask;
-					break;
-				}
-				case ChipType.Merge_1To4Bit:
-				{
-					uint stateA = chip.InputPins[3].State & PinState.SingleBitMask; // lsb
-					uint stateB = chip.InputPins[2].State & PinState.SingleBitMask;
-					uint stateC = chip.InputPins[1].State & PinState.SingleBitMask;
-					uint stateD = chip.InputPins[0].State & PinState.SingleBitMask;
-					chip.OutputPins[0].State = stateA | stateB << 1 | stateC << 2 | stateD << 3;
-					break;
-				}
-				case ChipType.Merge_1To8Bit:
-				{
-					uint stateA = chip.InputPins[7].State & PinState.SingleBitMask; // lsb
-					uint stateB = chip.InputPins[6].State & PinState.SingleBitMask;
-					uint stateC = chip.InputPins[5].State & PinState.SingleBitMask;
-					uint stateD = chip.InputPins[4].State & PinState.SingleBitMask;
-					uint stateE = chip.InputPins[3].State & PinState.SingleBitMask;
-					uint stateF = chip.InputPins[2].State & PinState.SingleBitMask;
-					uint stateG = chip.InputPins[1].State & PinState.SingleBitMask;
-					uint stateH = chip.InputPins[0].State & PinState.SingleBitMask;
-					chip.OutputPins[0].State = stateA | stateB << 1 | stateC << 2 | stateD << 3 | stateE << 4 | stateF << 5 | stateG << 6 | stateH << 7;
-					break;
-				}
-				case ChipType.Merge_4To8Bit:
-				{
-					SimPin in4A = chip.InputPins[0];
-					SimPin in4B = chip.InputPins[1];
-					SimPin out8 = chip.OutputPins[0];
-					PinState.Set8BitFrom4BitSources(ref out8.State, in4B.State, in4A.State);
-					break;
-				}
-				case ChipType.Split_8To4Bit:
-				{
-					SimPin in8 = chip.InputPins[0];
-					SimPin out4A = chip.OutputPins[0];
-					SimPin out4B = chip.OutputPins[1];
-					PinState.Set4BitFrom8BitSource(ref out4A.State, in8.State, false);
-					PinState.Set4BitFrom8BitSource(ref out4B.State, in8.State, true);
-					break;
-				}
-				case ChipType.Split_8To1Bit:
-				{
-					uint in8 = chip.InputPins[0].State;
-					chip.OutputPins[0].State = (in8 >> 7) & PinState.SingleBitMask;
-					chip.OutputPins[1].State = (in8 >> 6) & PinState.SingleBitMask;
-					chip.OutputPins[2].State = (in8 >> 5) & PinState.SingleBitMask;
-					chip.OutputPins[3].State = (in8 >> 4) & PinState.SingleBitMask;
-					chip.OutputPins[4].State = (in8 >> 3) & PinState.SingleBitMask;
-					chip.OutputPins[5].State = (in8 >> 2) & PinState.SingleBitMask;
-					chip.OutputPins[6].State = (in8 >> 1) & PinState.SingleBitMask;
-					chip.OutputPins[7].State = (in8 >> 0) & PinState.SingleBitMask;
-					break;
-				}
-				case ChipType.TriStateBuffer:
-				{
-					SimPin dataPin = chip.InputPins[0];
-					SimPin enablePin = chip.InputPins[1];
-					SimPin outputPin = chip.OutputPins[0];
-
-					if (PinState.FirstBitHigh(enablePin.State)) outputPin.State = dataPin.State;
-					else PinState.SetAllDisconnected(ref outputPin.State);
-
-					break;
-				}
-				case ChipType.Key:
-				{
-					bool isHeld = SimKeyboardHelper.KeyIsHeld((char)chip.InternalState[0]);
-					chip.OutputPins[0].State = isHeld ? PinState.LogicHigh : PinState.LogicLow;
-					break;
-				}
-				case ChipType.DisplayRGB:
-				{
-					const uint addressSpace = 256;
-					uint addressPin = chip.InputPins[0].State;
-					uint redPin = chip.InputPins[1].State;
-					uint greenPin = chip.InputPins[2].State;
-					uint bluePin = chip.InputPins[3].State;
-					uint resetPin = chip.InputPins[4].State;
-					uint writePin = chip.InputPins[5].State;
-					uint refreshPin = chip.InputPins[6].State;
-					uint clockPin = chip.InputPins[7].State;
-
-					// Detect clock rising edge
-					bool clockHigh = PinState.FirstBitHigh(clockPin);
-					bool isRisingEdge = clockHigh && chip.InternalState[^1] == 0;
-					chip.InternalState[^1] = clockHigh ? 1u : 0;
-
-					if (isRisingEdge)
-					{
-						// Clear back buffer
-						if (PinState.FirstBitHigh(resetPin))
-						{
-							for (int i = 0; i < addressSpace; i++)
+							// Clear back buffer
+							if (PinState.FirstBitHigh(resetPin))
 							{
-								chip.InternalState[i + addressSpace] = 0;
+								for (int i = 0; i < addressSpace; i++)
+								{
+									chip.InternalState[i + addressSpace] = 0;
+								}
+							}
+							// Write to back-buffer
+							else if (PinState.FirstBitHigh(writePin))
+							{
+								uint addressIndex = PinState.GetBitStates(addressPin) + addressSpace;
+								uint data = (uint)(PinState.GetBitStates(redPin) | (PinState.GetBitStates(greenPin) << 4) | (PinState.GetBitStates(bluePin) << 8));
+								chip.InternalState[addressIndex] = data;
+							}
+
+							// Copy back-buffer to display buffer
+							if (PinState.FirstBitHigh(refreshPin))
+							{
+								for (int i = 0; i < addressSpace; i++)
+								{
+									chip.InternalState[i] = chip.InternalState[i + addressSpace];
+								}
 							}
 						}
-						// Write to back-buffer
-						else if (PinState.FirstBitHigh(writePin))
-						{
-							uint addressIndex = PinState.GetBitStates(addressPin) + addressSpace;
-							uint data = (uint)(PinState.GetBitStates(redPin) | (PinState.GetBitStates(greenPin) << 4) | (PinState.GetBitStates(bluePin) << 8));
-							chip.InternalState[addressIndex] = data;
-						}
 
-						// Copy back-buffer to display buffer
-						if (PinState.FirstBitHigh(refreshPin))
-						{
-							for (int i = 0; i < addressSpace; i++)
-							{
-								chip.InternalState[i] = chip.InternalState[i + addressSpace];
-							}
-						}
+						// Output current pixel colour
+						uint colData = chip.InternalState[PinState.GetBitStates(addressPin)];
+						chip.OutputPins[0].State = (ushort)((colData >> 0) & 0b1111); // red
+						chip.OutputPins[1].State = (ushort)((colData >> 4) & 0b1111); // green
+						chip.OutputPins[2].State = (ushort)((colData >> 8) & 0b1111); // blue
+
+						break;
 					}
-
-					// Output current pixel colour
-					uint colData = chip.InternalState[PinState.GetBitStates(addressPin)];
-					chip.OutputPins[0].State = (ushort)((colData >> 0) & 0b1111); // red
-					chip.OutputPins[1].State = (ushort)((colData >> 4) & 0b1111); // green
-					chip.OutputPins[2].State = (ushort)((colData >> 8) & 0b1111); // blue
-
-					break;
-				}
 				case ChipType.DisplayDot:
-				{
-					const uint addressSpace = 256;
-					uint addressPin = chip.InputPins[0].State;
-					uint pixelInputPin = chip.InputPins[1].State;
-					uint resetPin = chip.InputPins[2].State;
-					uint writePin = chip.InputPins[3].State;
-					uint refreshPin = chip.InputPins[4].State;
-					uint clockPin = chip.InputPins[5].State;
-
-					// Detect clock rising edge
-					bool clockHigh = PinState.FirstBitHigh(clockPin);
-					bool isRisingEdge = clockHigh && chip.InternalState[^1] == 0;
-					chip.InternalState[^1] = clockHigh ? 1u : 0;
-
-					if (isRisingEdge)
 					{
-						// Clear back buffer
-						if (PinState.FirstBitHigh(resetPin))
+						const uint addressSpace = 256;
+						uint addressPin = chip.InputPins[0].State;
+						uint pixelInputPin = chip.InputPins[1].State;
+						uint resetPin = chip.InputPins[2].State;
+						uint writePin = chip.InputPins[3].State;
+						uint refreshPin = chip.InputPins[4].State;
+						uint clockPin = chip.InputPins[5].State;
+
+						// Detect clock rising edge
+						bool clockHigh = PinState.FirstBitHigh(clockPin);
+						bool isRisingEdge = clockHigh && chip.InternalState[^1] == 0;
+						chip.InternalState[^1] = clockHigh ? 1u : 0;
+
+						if (isRisingEdge)
 						{
-							for (int i = 0; i < addressSpace; i++)
+							// Clear back buffer
+							if (PinState.FirstBitHigh(resetPin))
 							{
-								chip.InternalState[i + addressSpace] = 0;
+								for (int i = 0; i < addressSpace; i++)
+								{
+									chip.InternalState[i + addressSpace] = 0;
+								}
 							}
-						}
-						// Write to back-buffer
-						else if (PinState.FirstBitHigh(writePin))
-						{
-							uint addressIndex = PinState.GetBitStates(addressPin) + addressSpace;
-							uint data = PinState.GetBitStates(pixelInputPin);
-							chip.InternalState[addressIndex] = data;
+							// Write to back-buffer
+							else if (PinState.FirstBitHigh(writePin))
+							{
+								uint addressIndex = PinState.GetBitStates(addressPin) + addressSpace;
+								uint data = PinState.GetBitStates(pixelInputPin);
+								chip.InternalState[addressIndex] = data;
+							}
+
+							// Copy back-buffer to display buffer
+							if (PinState.FirstBitHigh(refreshPin))
+							{
+								for (int i = 0; i < addressSpace; i++)
+								{
+									chip.InternalState[i] = chip.InternalState[i + addressSpace];
+								}
+							}
 						}
 
-						// Copy back-buffer to display buffer
-						if (PinState.FirstBitHigh(refreshPin))
-						{
-							for (int i = 0; i < addressSpace; i++)
-							{
-								chip.InternalState[i] = chip.InternalState[i + addressSpace];
-							}
-						}
+						// Output current pixel colour
+						ushort pixelState = (ushort)chip.InternalState[PinState.GetBitStates(addressPin)];
+						chip.OutputPins[0].State = pixelState;
+
+						break;
 					}
-
-					// Output current pixel colour
-					ushort pixelState = (ushort)chip.InternalState[PinState.GetBitStates(addressPin)];
-					chip.OutputPins[0].State = pixelState;
-
-					break;
-				}
 				case ChipType.dev_Ram_8Bit:
-				{
-					uint addressPin = chip.InputPins[0].State;
-					uint dataPin = chip.InputPins[1].State;
-					uint writeEnablePin = chip.InputPins[2].State;
-					uint resetPin = chip.InputPins[3].State;
-					uint clockPin = chip.InputPins[4].State;
-
-					// Detect clock rising edge
-					bool clockHigh = PinState.FirstBitHigh(clockPin);
-					bool isRisingEdge = clockHigh && chip.InternalState[^1] == 0;
-					chip.InternalState[^1] = clockHigh ? 1u : 0;
-
-					// Write/Reset on rising edge
-					if (isRisingEdge)
 					{
-						if (PinState.FirstBitHigh(resetPin))
+						uint addressPin = chip.InputPins[0].State;
+						uint dataPin = chip.InputPins[1].State;
+						uint writeEnablePin = chip.InputPins[2].State;
+						uint resetPin = chip.InputPins[3].State;
+						uint clockPin = chip.InputPins[4].State;
+
+						// Detect clock rising edge
+						bool clockHigh = PinState.FirstBitHigh(clockPin);
+						bool isRisingEdge = clockHigh && chip.InternalState[^1] == 0;
+						chip.InternalState[^1] = clockHigh ? 1u : 0;
+
+						// Write/Reset on rising edge
+						if (isRisingEdge)
 						{
-							for (int i = 0; i < 256; i++)
+							if (PinState.FirstBitHigh(resetPin))
 							{
-								chip.InternalState[i] = 0;
+								for (int i = 0; i < 256; i++)
+								{
+									chip.InternalState[i] = 0;
+								}
+							}
+							else if (PinState.FirstBitHigh(writeEnablePin))
+							{
+								chip.InternalState[PinState.GetBitStates(addressPin)] = PinState.GetBitStates(dataPin);
 							}
 						}
-						else if (PinState.FirstBitHigh(writeEnablePin))
-						{
-							chip.InternalState[PinState.GetBitStates(addressPin)] = PinState.GetBitStates(dataPin);
-						}
+
+						// Output data at current address
+						chip.OutputPins[0].State = (ushort)chip.InternalState[PinState.GetBitStates(addressPin)];
+
+						break;
 					}
-
-					// Output data at current address
-					chip.OutputPins[0].State = (ushort)chip.InternalState[PinState.GetBitStates(addressPin)];
-
-					break;
-				}
 				case ChipType.Rom_256x16:
-				{
-					const int ByteMask = 0b11111111;
-					uint address = PinState.GetBitStates(chip.InputPins[0].State);
-					uint data = chip.InternalState[address];
-					chip.OutputPins[0].State = (ushort)((data >> 8) & ByteMask);
-					chip.OutputPins[1].State = (ushort)(data & ByteMask);
-					break;
-				}
+					{
+						const int ByteMask = 0b11111111;
+						uint address = PinState.GetBitStates(chip.InputPins[0].State);
+						uint data = chip.InternalState[address];
+						chip.OutputPins[0].State = (ushort)((data >> 8) & ByteMask);
+						chip.OutputPins[1].State = (ushort)(data & ByteMask);
+						break;
+					}
 				case ChipType.Buzzer:
-				{
-					int freqIndex = PinState.GetBitStates(chip.InputPins[0].State);
-					int volumeIndex = PinState.GetBitStates(chip.InputPins[1].State);
-					audioState.RegisterNote(freqIndex, (uint)volumeIndex);
-					break;
-				}
+					{
+						int freqIndex = PinState.GetBitStates(chip.InputPins[0].State);
+						int volumeIndex = PinState.GetBitStates(chip.InputPins[1].State);
+						audioState.RegisterNote(freqIndex, (uint)volumeIndex);
+						break;
+					}
 				// 4-bit D-type register with 3-state outputs
 				case ChipType.IC_74LS173:
-				{
-					const int storedBitsIndex = 0;
-					const int clockOldIndex = 1;
-
-					// Input pin order is defined in BuiltinChipCreator
-					bool clear = chip.InputPins[0].FirstBitHigh;
-					bool outputDisabled = chip.InputPins[1].FirstBitHigh || chip.InputPins[2].FirstBitHigh; // M, N
-					bool loadDisabled = chip.InputPins[3].FirstBitHigh || chip.InputPins[4].FirstBitHigh; // /G1, /G2
-					bool clockHigh = chip.InputPins[5].FirstBitHigh;
-					const int firstDataPin = 6;
-
-					bool isRisingEdge = clockHigh && chip.InternalState[clockOldIndex] == 0;
-					chip.InternalState[clockOldIndex] = clockHigh ? 1u : 0;
-
-					// Clear is asynchronous, and overrides the clock
-					if (clear) chip.InternalState[storedBitsIndex] = 0;
-
-					// Newly loaded data only reaches the outputs on the next simulation step. This represents the propagation delay of the chip, and
-					// is needed for registers sharing a clock to be chained together (otherwise data could pass through several of them on a single edge)
-					uint outputBits = chip.InternalState[storedBitsIndex];
-
-					if (isRisingEdge && !clear && !loadDisabled)
 					{
-						uint loadedBits = 0;
-						for (int i = 0; i < 4; i++)
+						const int storedBitsIndex = 0;
+						const int clockOldIndex = 1;
+
+						// Input pin order is defined in BuiltinChipCreator
+						bool clear = chip.InputPins[0].FirstBitHigh;
+						bool outputDisabled = chip.InputPins[1].FirstBitHigh || chip.InputPins[2].FirstBitHigh; // M, N
+						bool loadDisabled = chip.InputPins[3].FirstBitHigh || chip.InputPins[4].FirstBitHigh; // /G1, /G2
+						bool clockHigh = chip.InputPins[5].FirstBitHigh;
+						const int firstDataPin = 6;
+
+						bool isRisingEdge = clockHigh && chip.InternalState[clockOldIndex] == 0;
+						chip.InternalState[clockOldIndex] = clockHigh ? 1u : 0;
+
+						// Clear is asynchronous, and overrides the clock
+						if (clear) chip.InternalState[storedBitsIndex] = 0;
+
+						// Newly loaded data only reaches the outputs on the next simulation step. This represents the propagation delay of the chip, and
+						// is needed for registers sharing a clock to be chained together (otherwise data could pass through several of them on a single edge)
+						uint outputBits = chip.InternalState[storedBitsIndex];
+
+						if (isRisingEdge && !clear && !loadDisabled)
 						{
-							if (chip.InputPins[firstDataPin + i].FirstBitHigh) loadedBits |= 1u << i;
+							uint loadedBits = 0;
+							for (int i = 0; i < 4; i++)
+							{
+								if (chip.InputPins[firstDataPin + i].FirstBitHigh) loadedBits |= 1u << i;
+							}
+
+							chip.InternalState[storedBitsIndex] = loadedBits;
 						}
 
-						chip.InternalState[storedBitsIndex] = loadedBits;
-					}
+						for (int i = 0; i < 4; i++)
+						{
+							if (outputDisabled) PinState.SetAllDisconnected(ref chip.OutputPins[i].State);
+							else chip.OutputPins[i].State = (outputBits >> i) & 1;
+						}
 
-					for (int i = 0; i < 4; i++)
-					{
-						if (outputDisabled) PinState.SetAllDisconnected(ref chip.OutputPins[i].State);
-						else chip.OutputPins[i].State = (outputBits >> i) & 1;
+						break;
 					}
-
-					break;
-				}
 				// ---- Bus types ----
 				default:
-				{
-					if (ChipTypeHelper.IsBusOriginType(chip.ChipType))
 					{
-						SimPin inputPin = chip.InputPins[0];
-						PinState.Set(ref chip.OutputPins[0].State, inputPin.State);
-					}
+						if (ChipTypeHelper.IsBusOriginType(chip.ChipType))
+						{
+							SimPin inputPin = chip.InputPins[0];
+							PinState.Set(ref chip.OutputPins[0].State, inputPin.State);
+						}
 
-					break;
-				}
+						break;
+					}
 			}
 		}
 
@@ -577,7 +577,7 @@ namespace DLS.Simulation
 		static SimChip BuildSimChipRecursive(ChipDescription chipDesc, ChipLibrary library, int subChipID, uint[] internalState)
 		{
 			// Recursively create subchips
-			SimChip[] subchips = chipDesc.SubChips.Length == 0 ? Array.Empty<SimChip>() : new SimChip[chipDesc.SubChips.Length];
+			SimChip[] subchips = chipDesc.SubChips.Length == 0 ? [] : new SimChip[chipDesc.SubChips.Length];
 
 			for (int i = 0; i < chipDesc.SubChips.Length; i++)
 			{
@@ -674,7 +674,7 @@ namespace DLS.Simulation
 		// Note: this should only be called from the sim thread
 		public static void ApplyModifications()
 		{
-			while (modificationQueue.Count > 0)
+			while (!modificationQueue.IsEmpty)
 			{
 				needsOrderPass = true;
 
