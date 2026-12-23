@@ -10,18 +10,22 @@ using Debug = Seb.Engine.Debug;
 
 namespace DLS.DigitalLogicSim
 {
-	// Saving and restoring the current state of work (independently of saving the chip itself). There is one saved state per project.
+	// Saving and restoring the current state of work (independently of saving the chip itself).
+	// A project can have any number of saved states, and the player chooses which one to load from the main menu.
 	public partial class Project
 	{
 		const int SimThreadTimeoutMs = 5000;
 
-		// The chip that the saved state belongs to, and what it looked like at that time (null if state hasn't been saved or restored since opening the project)
+		// The state that was last saved or loaded: the chip it belongs to, what the chip looked like at that time, and the file it's stored in.
+		// (null if no state has been saved or loaded since opening the project)
 		DevChipInstance workStateChip;
 		ChipDescription workStateDescription;
+		string workStatePath;
 
 		// Action to be run by the simulation thread in between two steps
 		volatile Action simThreadAction;
 
+		// While working on the same chip, the same file is updated. Otherwise a new one is created, so that other saved states are never overwritten.
 		public void SaveWorkState()
 		{
 			// Elements which are still being placed or moved are not part of the chip yet
@@ -30,7 +34,9 @@ namespace DLS.DigitalLogicSim
 			try
 			{
 				WorkState state = CreateWorkState();
-				Saver.SaveWorkState(state, description.ProjectName);
+				string path = editModeChip == workStateChip ? workStatePath : Saver.CreateWorkStatePath(description.ProjectName);
+				Saver.SaveWorkState(state, path);
+				workStatePath = path;
 				workStateChip = editModeChip;
 				workStateDescription = state.Chip;
 				StatusMessageUI.Show("State saved");
@@ -42,16 +48,14 @@ namespace DLS.DigitalLogicSim
 			}
 		}
 
-		// Restore the saved state of this project. Returns false if there is none, or if it can't be restored.
+		// Restore the given saved state of this project. Returns false if it can't be restored.
 		// Must be called before the simulation is started.
-		public bool TryRestoreWorkState()
+		public bool TryRestoreWorkState(string path)
 		{
 			try
 			{
-				WorkState state = Loader.LoadWorkState(description.ProjectName);
-				if (state == null) return false;
-
-				RestoreWorkState(state);
+				RestoreWorkState(Loader.LoadWorkState(path));
+				workStatePath = path;
 				return true;
 			}
 			catch (Exception e)
@@ -62,14 +66,11 @@ namespace DLS.DigitalLogicSim
 			}
 		}
 
-		// If the player saves the chip which the saved state belongs to, then the state has to be updated as well.
+		// If the player saves the chip which the current state belongs to, then the state has to be updated as well.
 		// (otherwise it would bring back an outdated version of the chip)
 		public void UpdateWorkStateAfterChipSaved()
 		{
-			bool isWorkStateChip = editModeChip == workStateChip;
-			isWorkStateChip |= ChipDescription.NameMatch(Loader.TryLoadWorkState(description.ProjectName)?.Chip.Name, editModeChip.ChipName);
-
-			if (isWorkStateChip) SaveWorkState();
+			if (editModeChip == workStateChip) SaveWorkState();
 		}
 
 		// Test if the current contents of the edited chip are the same as in the saved state
@@ -82,11 +83,25 @@ namespace DLS.DigitalLogicSim
 			return !EditedChipDiffersFrom(workStateDescription, current);
 		}
 
-		void RenameChipInWorkState(string nameOld, string nameNew)
+		void RenameChipInWorkStates(string nameOld, string nameNew)
 		{
-			WorkState state = Loader.TryLoadWorkState(description.ProjectName);
-			if (state == null) return;
+			foreach (string path in Loader.GetWorkStatePaths(description.ProjectName))
+			{
+				try
+				{
+					WorkState state = Loader.LoadWorkState(path);
+					RenameChipInWorkState(state, nameOld, nameNew);
+					Saver.SaveWorkState(state, path);
+				}
+				catch (Exception e)
+				{
+					Debug.LogError("Failed to rename chip in saved state: " + e.Message);
+				}
+			}
+		}
 
+		static void RenameChipInWorkState(WorkState state, string nameOld, string nameNew)
+		{
 			if (state.Chip.NameMatch(nameOld)) state.Chip.Name = nameNew;
 
 			for (int i = 0; i < state.Chip.SubChips.Length; i++)
@@ -98,20 +113,13 @@ namespace DLS.DigitalLogicSim
 			{
 				if (ChipDescription.NameMatch(state.Views[i].ChipName, nameOld)) state.Views[i].ChipName = nameNew;
 			}
-
-			Saver.SaveWorkState(state, description.ProjectName);
-		}
-
-		void DeleteWorkStateOfChip(string chipName)
-		{
-			WorkState state = Loader.TryLoadWorkState(description.ProjectName);
-			if (state != null && state.Chip.NameMatch(chipName)) Saver.DeleteWorkState(description.ProjectName);
 		}
 
 		WorkState CreateWorkState()
 		{
 			WorkState state = new()
 			{
+				SaveTime = DateTime.Now,
 				Chip = DescriptionCreator.CreateChipDescription(editModeChip),
 				ViewedSubChipIDs = chipViewStack.SkipLast(1).Reverse().Select(c => c.SimChip.ID).ToArray(),
 				Views = CameraController.GetChipViews(),

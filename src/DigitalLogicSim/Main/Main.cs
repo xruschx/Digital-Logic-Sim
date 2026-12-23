@@ -111,15 +111,17 @@ namespace DLS.DigitalLogicSim
 			UIDrawer.SetActiveMenu(UIDrawer.MenuType.MainMenu);
 		}
 
-		public static void CreateOrLoadProject(string projectName, string startupChipName = "")
+		public static void LoadWorkState(WorkStateInfo workState) => CreateOrLoadProject(workState.ProjectName, string.Empty, workState.Path);
+
+		// Optionally open a specific chip, or continue from a saved state of work
+		public static void CreateOrLoadProject(string projectName, string startupChipName = "", string workStatePath = null)
 		{
 			if (Loader.ProjectExists(projectName)) ActiveProject = LoadProject(projectName);
 			else ActiveProject = CreateProject(projectName);
 
 			StatusMessageUI.Reset();
 
-			// Continue where the player left off, unless a specific chip should be opened
-			bool restoredWorkState = string.IsNullOrEmpty(startupChipName) && ActiveProject.TryRestoreWorkState();
+			bool restoredWorkState = workStatePath != null && ActiveProject.TryRestoreWorkState(workStatePath);
 			if (!restoredWorkState) ActiveProject.LoadDevChipOrCreateNewIfDoesntExist(startupChipName);
 
 			ActiveProject.StartSimulation();
@@ -127,26 +129,6 @@ namespace DLS.DigitalLogicSim
 			UIDrawer.SetActiveMenu(UIDrawer.MenuType.None);
 		}
 
-		// Open the project in which the state of work was saved most recently. Returns false if there is none (or if it can't be opened).
-		public static bool TryOpenLatestWork()
-		{
-			// The main menu informs the player about the missing save folder
-			if (UnavailableSaveFolder != null) return false;
-
-			try
-			{
-				string projectName = Loader.FindProjectWithLatestWorkState();
-				if (projectName == null || !MainMenu.CanOpenProject(Loader.LoadProjectDescription(projectName)).canOpen) return false;
-
-				CreateOrLoadProject(projectName);
-				return true;
-			}
-			catch (Exception e)
-			{
-				Debug.LogError("Failed to open project with the latest saved state: " + e);
-				return false;
-			}
-		}
 
 		static Project CreateProject(string projectName)
 		{

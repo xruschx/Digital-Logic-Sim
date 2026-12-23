@@ -38,6 +38,7 @@ namespace DLS.Graphics
 		[
 			FormatButtonString("New Project"),
 			FormatButtonString("Open Project"),
+			FormatButtonString("Load State"),
 			FormatButtonString("Settings"),
 			FormatButtonString("About"),
 			FormatButtonString("Quit")
@@ -114,6 +115,9 @@ namespace DLS.Graphics
 				case MenuScreen.LoadProject:
 					DrawLoadProjectScreen();
 					break;
+				case MenuScreen.LoadState:
+					DrawLoadStateScreen();
+					break;
 				case MenuScreen.Settings:
 					DrawSettingsScreen();
 					break;
@@ -126,6 +130,9 @@ namespace DLS.Graphics
 			{
 				case PopupKind.DeleteConfirmation:
 					DrawDeleteProjectConfirmationPopup();
+					break;
+				case PopupKind.DeleteStateConfirmation:
+					DrawDeleteStateConfirmationPopup();
 					break;
 				case PopupKind.NamePopup_RenameProject:
 					DrawNamePopup();
@@ -182,17 +189,22 @@ namespace DLS.Graphics
 				selectedProjectIndex = -1;
 				activeMenuScreen = MenuScreen.LoadProject;
 			}
-			else if (buttonIndex == 2 || KeyboardShortcuts.MainMenu_SettingsShortcutTriggered) // Settings
+			else if (buttonIndex == 2 || KeyboardShortcuts.MainMenu_LoadStateShortcutTriggered) // Load state
+			{
+				LoadStateScreen.Open();
+				activeMenuScreen = MenuScreen.LoadState;
+			}
+			else if (buttonIndex == 3 || KeyboardShortcuts.MainMenu_SettingsShortcutTriggered) // Settings
 			{
 				EditedAppSettings = Main.ActiveAppSettings;
 				activeMenuScreen = MenuScreen.Settings;
 				OnSettingsMenuOpened();
 			}
-			else if (buttonIndex == 3) // About
+			else if (buttonIndex == 4) // About
 			{
 				activeMenuScreen = MenuScreen.About;
 			}
-			else if (buttonIndex == 4 || KeyboardShortcuts.MainMenu_QuitShortcutTriggered) // Quit
+			else if (buttonIndex == 5 || KeyboardShortcuts.MainMenu_QuitShortcutTriggered) // Quit
 			{
 				Quit();
 			}
@@ -237,6 +249,14 @@ namespace DLS.Graphics
 			else if (buttonIndex == duplicateButtonIndex) activePopup = PopupKind.NamePopup_DuplicateProject;
 			else if (buttonIndex == renameButtonIndex) activePopup = PopupKind.NamePopup_RenameProject;
 			else if (buttonIndex == openButtonIndex) Main.CreateOrLoadProject(SelectedProjectName, string.Empty);
+		}
+
+		static void DrawLoadStateScreen()
+		{
+			LoadStateScreen.Result result = LoadStateScreen.Draw(activePopup == PopupKind.None);
+
+			if (result == LoadStateScreen.Result.Back) BackToMain();
+			else if (result == LoadStateScreen.Result.Delete) activePopup = PopupKind.DeleteStateConfirmation;
 		}
 
 		static bool ProjectNameValidator(string inputString) => inputString.Length <= 20 && !SaveUtils.NameContainsForbiddenChar(inputString);
@@ -475,6 +495,21 @@ namespace DLS.Graphics
 
 		static void DrawDeleteProjectConfirmationPopup()
 		{
+			if (!DrawDeleteConfirmationPopup("Are you sure you want to delete this project?")) return;
+
+			Saver.DeleteProject(SelectedProjectName);
+			selectedProjectIndex = -1;
+			RefreshLoadedProjects();
+		}
+
+		static void DrawDeleteStateConfirmationPopup()
+		{
+			if (DrawDeleteConfirmationPopup("Are you sure you want to permanently delete this saved state?")) LoadStateScreen.DeleteSelected();
+		}
+
+		// Returns true if deletion has been confirmed
+		static bool DrawDeleteConfirmationPopup(string question)
+		{
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 
 			UI.StartNewLayer();
@@ -483,24 +518,15 @@ namespace DLS.Graphics
 			using (UI.BeginBoundsScope(true))
 			{
 				Draw.ID panelID = UI.ReservePanel();
-				UI.DrawText("Are you sure you want to delete this project?", theme.FontRegular, theme.FontSizeRegular, UI.Centre, Anchor.Centre, Color.yellow);
+				UI.DrawText(question, theme.FontRegular, theme.FontSizeRegular, UI.Centre, Anchor.Centre, Color.yellow);
 
 				Vector2 buttonRegionTopLeft = UI.PrevBounds.BottomLeft + Vector2.down * DrawSettings.VerticalButtonSpacing;
 				float buttonRegionWidth = UI.PrevBounds.Width;
 				int buttonIndex = UI.HorizontalButtonGroup(["CANCEL", "DELETE"], theme.MainMenuButtonTheme, buttonRegionTopLeft, buttonRegionWidth, DrawSettings.HorizontalButtonSpacing, 0, Anchor.TopLeft);
 				UI.ModifyPanel(panelID, UI.GetCurrentBoundsScope().Centre, UI.GetCurrentBoundsScope().Size + Vector2.one * 2, ColHelper.MakeCol255(37, 37, 43));
 
-				if (buttonIndex == 0) // Cancel
-				{
-					activePopup = PopupKind.None;
-				}
-				else if (buttonIndex == 1) // Delete
-				{
-					Saver.DeleteProject(SelectedProjectName);
-					selectedProjectIndex = -1;
-					RefreshLoadedProjects();
-					activePopup = PopupKind.None;
-				}
+				if (buttonIndex >= 0) activePopup = PopupKind.None;
+				return buttonIndex == 1;
 			}
 		}
 
@@ -544,6 +570,7 @@ namespace DLS.Graphics
 		{
 			Main,
 			LoadProject,
+			LoadState,
 			Settings,
 			About
 		}
@@ -552,6 +579,7 @@ namespace DLS.Graphics
 		{
 			None,
 			DeleteConfirmation,
+			DeleteStateConfirmation,
 			NamePopup_RenameProject,
 			NamePopup_DuplicateProject,
 			NamePopup_NewProject,

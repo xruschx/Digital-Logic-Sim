@@ -197,7 +197,7 @@ namespace DLS.DigitalLogicSim
 				chipLibrary.NotifyChipRenamed(saveChipDescription, nameOld);
 				RenameStarred(saveChipDescription.Name, nameOld, false, false);
 				EnsureChipRenamedInCollections(nameOld, saveChipDescription.Name);
-				RenameChipInWorkState(nameOld, saveChipDescription.Name);
+				RenameChipInWorkStates(nameOld, saveChipDescription.Name);
 				UpdateAndSaveProjectDescription();
 			}
 			else
@@ -344,7 +344,6 @@ namespace DLS.DigitalLogicSim
 			SetStarred(chipToDeleteName, false, false, false); // ensure removed from starred list
 			EnsureChipRemovedFromCollections(chipToDeleteName);
 			UpdateAndSaveProjectDescription();
-			DeleteWorkStateOfChip(chipToDeleteName);
 
 
 			// If has deleted the chip that's currently being edited, then open a blank chip

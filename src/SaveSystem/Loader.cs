@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using DLS.Description;
 using DLS.DigitalLogicSim;
+using DLS.Graphics;
 using Seb.Engine;
 
 namespace DLS.SaveSystem
@@ -58,36 +59,66 @@ namespace DLS.SaveSystem
 			return desc;
 		}
 
-		// Load the saved state of work (null if none has been saved)
-		public static WorkState LoadWorkState(string projectName)
+		public static WorkState LoadWorkState(string path)
 		{
-			string path = SavePaths.GetWorkStatePath(projectName);
-			if (!File.Exists(path)) return null;
-
-			return Serializer.DeserializeWorkState(File.ReadAllText(path)) ?? throw new InvalidDataException("Saved state is empty");
+			WorkState state = Serializer.DeserializeWorkState(File.ReadAllText(path)) ?? throw new InvalidDataException("Saved state is empty");
+			if (state.SaveTime == default) state.SaveTime = File.GetLastWriteTime(path);
+			return state;
 		}
 
-		// Load the saved state of work (null if none has been saved, or if it's invalid)
-		public static WorkState TryLoadWorkState(string projectName)
+		// Get paths of all the states of work that have been saved in the given project
+		public static string[] GetWorkStatePaths(string projectName)
 		{
+			string directoryPath = SavePaths.GetWorkStatesPath(projectName);
+			string oldPath = SavePaths.GetOldWorkStatePath(projectName);
+
+			string[] paths = Directory.Exists(directoryPath) ? Directory.GetFiles(directoryPath, "*.json") : [];
+			return File.Exists(oldPath) ? [.. paths, oldPath] : paths;
+		}
+
+		// Get list of the saved states of work from all projects (most recent first)
+		public static WorkStateInfo[] LoadAllWorkStateInfos()
+		{
+			List<WorkStateInfo> infos = [];
+
+			foreach (ProjectDescription project in LoadAllProjectDescriptions())
+			{
+				(bool canOpenProject, string failureReason) = MainMenu.CanOpenProject(project);
+
+				foreach (string path in GetWorkStatePaths(project.ProjectName))
+				{
+					WorkStateInfo info = LoadWorkStateInfo(path, project.ProjectName);
+					if (!canOpenProject) info.Problem = failureReason;
+					infos.Add(info);
+				}
+			}
+
+			return infos.OrderByDescending(i => i.SaveTime).ToArray();
+		}
+
+		static WorkStateInfo LoadWorkStateInfo(string path, string projectName)
+		{
+			WorkStateInfo info = new() { Path = path, ProjectName = projectName };
+
 			try
 			{
-				return LoadWorkState(projectName);
+				if (!Serializer.TryReadWorkStateInfo(path, out info.SaveTime, out info.ChipName))
+				{
+					// Saved by a version that didn't store this info at the start of the file
+					WorkState state = LoadWorkState(path);
+					info.SaveTime = state.SaveTime;
+					info.ChipName = state.ChipName;
+				}
 			}
 			catch (Exception e)
 			{
-				Debug.LogError("Failed to load saved state: " + e.Message);
-				return null;
+				Debug.LogError("Failed to read saved state: " + e.Message);
+				info.SaveTime = File.GetLastWriteTime(path);
+				info.ChipName = "(unreadable)";
+				info.Problem = "This saved state is damaged and can't be loaded.";
 			}
-		}
 
-		// Get name of the project in which the state of work was saved most recently (null if there is none)
-		public static string FindProjectWithLatestWorkState()
-		{
-			return Directory.EnumerateDirectories(SavePaths.ProjectsPath)
-				.Select(Path.GetFileName)
-				.Where(name => ProjectExists(name) && File.Exists(SavePaths.GetWorkStatePath(name)))
-				.MaxBy(name => File.GetLastWriteTimeUtc(SavePaths.GetWorkStatePath(name)));
+			return info;
 		}
 
 		// Get list of saved project descriptions (ordered by last save time)

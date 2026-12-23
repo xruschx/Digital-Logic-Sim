@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using DLS.Description;
 using DLS.DigitalLogicSim;
@@ -46,16 +47,21 @@ namespace DLS.SaveSystem
 		}
 
 
-		public static void SaveWorkState(WorkState state, string projectName)
+		public static string CreateWorkStatePath(string projectName)
+		{
+			string fileName = DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss", CultureInfo.InvariantCulture) + ".json";
+			return SaveUtils.EnsureUniqueFileName(Path.Combine(SavePaths.GetWorkStatesPath(projectName), fileName));
+		}
+
+		public static void SaveWorkState(WorkState state, string path)
 		{
 			// Write to a temporary file first, so that the previous state isn't lost if something goes wrong
-			string path = SavePaths.GetWorkStatePath(projectName);
 			string tempPath = path + ".tmp";
 			WriteToFile(Serializer.SerializeWorkState(state), tempPath);
 			File.Move(tempPath, path, true);
 		}
 
-		public static void DeleteWorkState(string projectName) => File.Delete(SavePaths.GetWorkStatePath(projectName));
+		public static void DeleteWorkState(string path) => File.Delete(path);
 
 		public static ChipDescription CloneChipDescription(ChipDescription desc)
 		{

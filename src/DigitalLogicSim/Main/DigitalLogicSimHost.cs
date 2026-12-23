@@ -71,8 +71,8 @@ namespace DLS.DigitalLogicSim
 
 			Main.Init(audioState);
 
-			if (!string.IsNullOrEmpty(startupProject)) Main.CreateOrLoadProject(startupProject, startupChip);
-			else if (!Main.TryOpenLatestWork()) Main.LoadMainMenu();
+			if (string.IsNullOrEmpty(startupProject)) Main.LoadMainMenu();
+			else Main.CreateOrLoadProject(startupProject, startupChip);
 		}
 
 		protected override void Update(GameTime gameTime)

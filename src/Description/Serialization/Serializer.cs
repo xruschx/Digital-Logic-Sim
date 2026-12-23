@@ -26,6 +26,23 @@ namespace DLS.Description
 			return JsonConvert.DeserializeObject<WorkState>(serializedState, settings);
 		}
 
+		// Read only the info at the start of the file. Returns false if the file doesn't start with it.
+		public static bool TryReadWorkStateInfo(string path, out DateTime saveTime, out string chipName)
+		{
+			using StreamReader fileReader = new(path);
+			using JsonTextReader reader = new(fileReader);
+			saveTime = default;
+			chipName = null;
+
+			if (!reader.Read() || !IsProperty(nameof(WorkState.SaveTime))) return false;
+			saveTime = reader.ReadAsDateTime() ?? default;
+			if (!IsProperty(nameof(WorkState.ChipName))) return false;
+			chipName = reader.ReadAsString();
+			return true;
+
+			bool IsProperty(string name) => reader.Read() && reader.TokenType == JsonToken.PropertyName && (string)reader.Value == name;
+		}
+
 		static JsonSerializerSettings CreateSerializationSettings()
 		{
 			JsonSerializerSettings settings = new();

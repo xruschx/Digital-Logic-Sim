@@ -381,7 +381,7 @@ namespace DLS.Graphics
 
 		static void ExitToMainMenu()
 		{
-			// (no need to warn about changes included in the saved state, since that's restored when the project is opened again)
+			// (no need to warn about changes included in the saved state, since that can be loaded from the main menu)
 			Project project = Project.ActiveProject;
 			if (project.ActiveChipHasUnsavedChanges() && !project.WorkStateIsUpToDate()) UnsavedChangesPopup.OpenPopup(ExitIfTrue);
 			else ExitIfTrue(true);

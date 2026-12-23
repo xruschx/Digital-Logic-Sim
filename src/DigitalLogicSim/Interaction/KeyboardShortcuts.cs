@@ -9,6 +9,7 @@ namespace DLS.DigitalLogicSim
 		// ---- Main Menu shortcuts
 		public static bool MainMenu_NewProjectShortcutTriggered => CtrlShortcutTriggered(KeyCode.N);
 		public static bool MainMenu_OpenProjectShortcutTriggered => CtrlShortcutTriggered(KeyCode.O);
+		public static bool MainMenu_LoadStateShortcutTriggered => CtrlShortcutTriggered(KeyCode.L);
 		public static bool MainMenu_SettingsShortcutTriggered => CtrlShortcutTriggered(KeyCode.S);
 		public static bool MainMenu_QuitShortcutTriggered => CtrlShortcutTriggered(KeyCode.Q);
 

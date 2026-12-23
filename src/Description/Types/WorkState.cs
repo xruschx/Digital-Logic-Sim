@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using DLS.Simulation;
+using Newtonsoft.Json;
 using Seb.Engine;
 
 namespace DLS.Description
@@ -8,6 +10,11 @@ namespace DLS.Description
 	// haven't been saved to the chip itself), what's being viewed, and the state of the simulation.
 	public class WorkState
 	{
+		// ---- Info ----
+		// Stored at the start of the file, so that all saved states can be listed without having to read them completely
+		[JsonProperty(Order = -2)] public DateTime SaveTime;
+		[JsonProperty(Order = -1)] public string ChipName => Chip?.Name;
+
 		// The chip being edited. Name is empty if the chip has never been saved.
 		public ChipDescription Chip;
 
