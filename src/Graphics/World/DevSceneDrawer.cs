@@ -195,14 +195,26 @@ namespace DLS.Graphics
 			string text = pin.Name;
 			if (string.IsNullOrWhiteSpace(text)) return;
 
+			// Names of active-low pins on builtin chips start with '/'. Like in datasheets, these are displayed with a line above instead.
+			bool drawOverline = text.Length > 1 && text[0] == '/' && pin.parent is SubChipInstance { ChipType: not ChipType.Custom };
+			if (drawOverline) text = text.Substring(1);
+
 			const float offsetX = PinRadius + 0.05f;
 			FontType font = FontBold;
 
-			Vector2 size = Draw.CalculateTextBoundsSize(text, FontSizePinLabel, font) + LabelBackgroundPadding;
+			Vector2 textSize = Draw.CalculateTextBoundsSize(text, FontSizePinLabel, font);
+			Vector2 size = textSize + LabelBackgroundPadding;
 			Vector2 centre = pin.GetWorldPos() + pin.ForwardDir * (size.x / 2 + offsetX);
 
 			Draw.Quad(centre, size, ActiveTheme.PinLabelCol);
 			Draw.Text(font, text, FontSizePinLabel, centre, Anchor.TextFirstLineCentre, Color.white);
+
+			if (drawOverline)
+			{
+				const float thickness = 0.018f;
+				const float distanceFromTop = 0.03f;
+				Draw.Quad(centre + Vector2.up * (size.y / 2 - distanceFromTop), new Vector2(textSize.x, thickness), Color.white);
+			}
 		}
 
 		public static void DrawSubChipLabel(SubChipInstance chip)

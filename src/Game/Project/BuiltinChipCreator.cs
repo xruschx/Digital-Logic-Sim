@@ -85,8 +85,8 @@ namespace DLS.Game
 			return CreateBuiltinChipDescription(ChipType.Buzzer, size, col, inputPins, null, null);
 		}
 
-		// 4-bit D-type register with 3-state outputs. Pin names are from the datasheet (with '/' for active-low), and pin IDs
-		// are the pin numbers of the 16-pin package. The power pins are left out: 8 (GND) and 16 (VCC).
+		// 4-bit D-type register with 3-state outputs. Pin names are from the datasheet (with '/' for active-low, which is displayed as a
+		// line above the name), and pin IDs are the pin numbers of the 16-pin package. The power pins are left out: 8 (GND) and 16 (VCC).
 		// Note: order of the pins must match the order used in the simulator.
 		static ChipDescription Create74LS173()
 		{
