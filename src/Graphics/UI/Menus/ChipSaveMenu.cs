@@ -163,6 +163,7 @@ namespace DLS.Graphics
 		static void Save(Project.SaveMode mode)
 		{
 			Project.ActiveProject.SaveFromDescription(ActiveCustomizeDescription, mode);
+			Project.ActiveProject.UpdateWorkStateAfterChipSaved();
 			CloseMenu();
 		}
 

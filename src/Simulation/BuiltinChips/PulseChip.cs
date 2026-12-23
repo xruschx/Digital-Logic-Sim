@@ -10,6 +10,7 @@ namespace DLS.Simulation
 	{
 		public ChipType ChipType => ChipType.Pulse;
 		public string Name => "PULSE";
+		public int NumPlayerSetValues => 1; // pulse width
 
 		public ChipDescription CreateDescription()
 		{

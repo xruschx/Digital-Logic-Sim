@@ -9,6 +9,7 @@ namespace DLS.Simulation
 	{
 		public ChipType ChipType => ChipType.Key;
 		public string Name => "KEY";
+		public int NumPlayerSetValues => 1; // key binding
 
 		public ChipDescription CreateDescription()
 		{

@@ -20,5 +20,9 @@ namespace DLS.Simulation
 		// Create the initial internal state of a new sim chip. Saved state (rom data, etc.) may be null.
 		// By default this is a copy of the saved state. Chips which need some memory of their own should provide it here instead.
 		uint[] CreateInternalState(uint[] savedState) => savedState is { Length: > 0 } ? [.. savedState] : [];
+
+		// The number of values at the start of the internal state which are set by the player (such as rom data, or a key binding).
+		// These are part of the chip's description, as opposed to the values following them, which are controlled by the simulation.
+		int NumPlayerSetValues => 0;
 	}
 }

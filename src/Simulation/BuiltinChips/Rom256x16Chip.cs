@@ -10,6 +10,7 @@ namespace DLS.Simulation
 	{
 		public ChipType ChipType => ChipType.Rom_256x16;
 		public string Name => "ROM 256\u00d716";
+		public int NumPlayerSetValues => 256; // rom contents
 
 		public ChipDescription CreateDescription()
 		{

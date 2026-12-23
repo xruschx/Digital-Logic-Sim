@@ -17,6 +17,15 @@ namespace DLS.Description
 		public static ChipDescription DeserializeChipDescription(string serializedDescription) => Deserialize<ChipDescription>(serializedDescription);
 		public static ProjectDescription DeserializeProjectDescription(string serializedDescription) => Deserialize<ProjectDescription>(serializedDescription);
 
+		public static string SerializeWorkState(WorkState state) => Serialize(state, Formatting.None);
+
+		public static WorkState DeserializeWorkState(string serializedState)
+		{
+			JsonSerializerSettings settings = CreateSerializationSettings();
+			settings.MaxDepth = null; // simulation state is nested as deeply as the chips are
+			return JsonConvert.DeserializeObject<WorkState>(serializedState, settings);
+		}
+
 		static JsonSerializerSettings CreateSerializationSettings()
 		{
 			JsonSerializerSettings settings = new();
@@ -26,11 +35,11 @@ namespace DLS.Description
 			return settings;
 		}
 
-		static string Serialize(object obj)
+		static string Serialize(object obj, Formatting formatting = Formatting.Indented)
 		{
 			using StringWriter stringWriter = new();
 			using CustomJsonTextWriter writer = new(stringWriter);
-			writer.Formatting = Formatting.Indented;
+			writer.Formatting = formatting;
 			writer.Indentation = 2;
 			writer.IndentChar = ' ';
 

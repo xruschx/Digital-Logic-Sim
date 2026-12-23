@@ -10,6 +10,7 @@ namespace DLS.Simulation
 	{
 		public ChipType ChipType => ChipType.DisplayLED;
 		public string Name => "LED";
+		public int NumPlayerSetValues => 1; // colour
 
 		public ChipDescription CreateDescription()
 		{

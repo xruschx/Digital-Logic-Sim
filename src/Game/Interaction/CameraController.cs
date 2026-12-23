@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using DLS.Description;
 using DLS.Graphics;
 using Seb.Engine;
 using Seb.Helpers;
@@ -273,6 +275,16 @@ namespace DLS.Game
 			float bottomBarWorldHeight = BottomBarUI.barHeight / uiScreenHeight * view.OrthoSize * 2;
 			view.Pos = bounds.Centre + Vector2.down * bottomBarWorldHeight / 2;
 			return view;
+		}
+
+		public static WorkState.ChipView[] GetChipViews()
+		{
+			return chipViewStateLookup.Select(v => new WorkState.ChipView { ChipName = v.Key, Position = v.Value.Pos, OrthoSize = v.Value.OrthoSize }).ToArray();
+		}
+
+		public static void SetChipViews(WorkState.ChipView[] views)
+		{
+			chipViewStateLookup = views.ToDictionary(v => v.ChipName, v => new ViewState { Pos = v.Position, OrthoSize = Mathf.Clamp(v.OrthoSize, zoomRange.x, zoomRange.y) });
 		}
 
 		public static void NotifyChipNameChanged(string nameNew)

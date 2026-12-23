@@ -21,7 +21,8 @@ namespace DLS.Graphics
 		static readonly string[] menuButtonNames =
 		[
 			$"NEW CHIP     {shortcutTextCol}{InputHelper.ShortcutModifierName}+N",
-			$"SAVE CHIP    {shortcutTextCol}{InputHelper.ShortcutModifierName}+S",
+			$"SAVE CHIP    {shortcutTextCol}{InputHelper.ShortcutModifierName}+Shift+S",
+			$"SAVE STATE   {shortcutTextCol}{InputHelper.ShortcutModifierName}+S",
 			$"FIND CHIP    {shortcutTextCol}{InputHelper.ShortcutModifierName}+F",
 			$"LIBRARY      {shortcutTextCol}{InputHelper.ShortcutModifierName}+L",
 			$"PREFS        {shortcutTextCol}{InputHelper.ShortcutModifierName}+P",
@@ -30,10 +31,11 @@ namespace DLS.Graphics
 
 		const int NewChipButtonIndex = 0;
 		const int SaveChipButtonIndex = 1;
-		const int FindChipButtonIndex = 2;
-		const int LibraryButtonIndex = 3;
-		const int OptionsButtonIndex = 4;
-		const int QuitButtonIndex = 5;
+		const int SaveStateButtonIndex = 2;
+		const int FindChipButtonIndex = 3;
+		const int LibraryButtonIndex = 4;
+		const int OptionsButtonIndex = 5;
+		const int QuitButtonIndex = 6;
 
 		// ---- State ----
 		static float scrollX;
@@ -68,7 +70,13 @@ namespace DLS.Graphics
 		static void DrawPopupMenu()
 		{
 			ButtonTheme theme = DrawSettings.ActiveUITheme.MenuPopupButtonTheme;
-			float menuWidth = Draw.CalculateTextBoundsSize(menuButtonNames[0].AsSpan(), theme.fontSize, theme.font).x + 1;
+			const float textPad = 0.5f;
+			float menuWidth = 0;
+			foreach (string text in menuButtonNames)
+			{
+				menuWidth = Mathf.Max(menuWidth, Draw.CalculateTextBoundsSize(text.AsSpan(), theme.fontSize, theme.font).x + textPad * 2);
+			}
+
 			Vector2 pos = new(buttonSpacing, barHeight + buttonSpacing);
 			Vector2 size = new(menuWidth, buttonHeight);
 			Draw.ID panelID = UI.ReservePanel();
@@ -77,9 +85,9 @@ namespace DLS.Graphics
 			{
 				for (int i = menuButtonNames.Length - 1; i >= 0; i--)
 				{
-					bool buttonEnabled = MenuButtonsAndShortcutsEnabled || i is QuitButtonIndex or OptionsButtonIndex;
+					bool buttonEnabled = MenuButtonsAndShortcutsEnabled || i is QuitButtonIndex or OptionsButtonIndex or SaveStateButtonIndex;
 					string text = menuButtonNames[i];
-					if (UI.Button(text, theme, pos, size, buttonEnabled, false, false, Anchor.BottomLeft))
+					if (UI.Button(text, theme, pos, size, buttonEnabled, false, false, Anchor.BottomLeft, true, textPad))
 					{
 						ButtonPressed(i);
 					}
@@ -109,6 +117,7 @@ namespace DLS.Graphics
 			{
 				if (i == NewChipButtonIndex) CreateNewChip();
 				else if (i == SaveChipButtonIndex) OpenSaveMenu();
+				else if (i == SaveStateButtonIndex) SaveState();
 				else if (i == FindChipButtonIndex) OpenSearchMenu();
 				else if (i == LibraryButtonIndex) OpenLibraryMenu();
 				else if (i == OptionsButtonIndex) OpenPreferencesMenu();
@@ -372,7 +381,9 @@ namespace DLS.Graphics
 
 		static void ExitToMainMenu()
 		{
-			if (Project.ActiveProject.ActiveChipHasUnsavedChanges()) UnsavedChangesPopup.OpenPopup(ExitIfTrue);
+			// (no need to warn about changes included in the saved state, since that's restored when the project is opened again)
+			Project project = Project.ActiveProject;
+			if (project.ActiveChipHasUnsavedChanges() && !project.WorkStateIsUpToDate()) UnsavedChangesPopup.OpenPopup(ExitIfTrue);
 			else ExitIfTrue(true);
 
 			static void ExitIfTrue(bool exit)
@@ -383,6 +394,12 @@ namespace DLS.Graphics
 					UIDrawer.SetActiveMenu(UIDrawer.MenuType.MainMenu);
 				}
 			}
+		}
+
+		static void SaveState()
+		{
+			Project.ActiveProject.SaveWorkState();
+			UIDrawer.SetActiveMenu(UIDrawer.MenuType.None);
 		}
 
 		static void OpenSaveMenu() => UIDrawer.SetActiveMenu(UIDrawer.MenuType.ChipSave);
@@ -409,10 +426,11 @@ namespace DLS.Graphics
 			if (MenuButtonsAndShortcutsEnabled)
 			{
 				if (KeyboardShortcuts.CreateNewChipShortcutTriggered) CreateNewChip();
-				if (KeyboardShortcuts.SaveShortcutTriggered) OpenSaveMenu();
+				if (KeyboardShortcuts.SaveChipShortcutTriggered) OpenSaveMenu();
 				if (KeyboardShortcuts.LibraryShortcutTriggered) OpenLibraryMenu();
 			}
 
+			if (KeyboardShortcuts.SaveStateShortcutTriggered) SaveState();
 			if (KeyboardShortcuts.PreferencesShortcutTriggered) OpenPreferencesMenu();
 			if (KeyboardShortcuts.QuitToMainMenuShortcutTriggered) ExitToMainMenu();
 		}

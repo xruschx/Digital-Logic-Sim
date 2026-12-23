@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using DLS.Description;
 using DLS.Game;
+using Seb.Engine;
 
 namespace DLS.SaveSystem
 {
@@ -55,6 +56,38 @@ namespace DLS.SaveSystem
 			}
 
 			return desc;
+		}
+
+		// Load the saved state of work (null if none has been saved)
+		public static WorkState LoadWorkState(string projectName)
+		{
+			string path = SavePaths.GetWorkStatePath(projectName);
+			if (!File.Exists(path)) return null;
+
+			return Serializer.DeserializeWorkState(File.ReadAllText(path)) ?? throw new InvalidDataException("Saved state is empty");
+		}
+
+		// Load the saved state of work (null if none has been saved, or if it's invalid)
+		public static WorkState TryLoadWorkState(string projectName)
+		{
+			try
+			{
+				return LoadWorkState(projectName);
+			}
+			catch (Exception e)
+			{
+				Debug.LogError("Failed to load saved state: " + e.Message);
+				return null;
+			}
+		}
+
+		// Get name of the project in which the state of work was saved most recently (null if there is none)
+		public static string FindProjectWithLatestWorkState()
+		{
+			return Directory.EnumerateDirectories(SavePaths.ProjectsPath)
+				.Select(Path.GetFileName)
+				.Where(name => ProjectExists(name) && File.Exists(SavePaths.GetWorkStatePath(name)))
+				.MaxBy(name => File.GetLastWriteTimeUtc(SavePaths.GetWorkStatePath(name)));
 		}
 
 		// Get list of saved project descriptions (ordered by last save time)

@@ -12,7 +12,7 @@ using Debug = Seb.Engine.Debug;
 
 namespace DLS.Game
 {
-	public class Project
+	public partial class Project
 	{
 		public enum SaveMode
 		{
@@ -197,6 +197,7 @@ namespace DLS.Game
 				chipLibrary.NotifyChipRenamed(saveChipDescription, nameOld);
 				RenameStarred(saveChipDescription.Name, nameOld, false, false);
 				EnsureChipRenamedInCollections(nameOld, saveChipDescription.Name);
+				RenameChipInWorkState(nameOld, saveChipDescription.Name);
 				UpdateAndSaveProjectDescription();
 			}
 			else
@@ -220,15 +221,26 @@ namespace DLS.Game
 			CameraController.NotifyChipNameChanged(saveChipDescription.Name);
 		}
 
+		// Test if the chip being edited has unsaved changes (even if one of its subchips is currently being viewed instead)
 		public bool ActiveChipHasUnsavedChanges()
 		{
 			// If chip has no last saved description, then has unsaved changes if any elements have been placed inside it
-			if (ViewedChip.LastSavedDescription == null)
+			if (editModeChip.LastSavedDescription == null)
 			{
-				return ViewedChip.Elements.Count > 0;
+				return editModeChip.Elements.Count > 0;
 			}
 
-			return Saver.HasUnsavedChanges(ViewedChip.LastSavedDescription, DescriptionCreator.CreateChipDescription(ViewedChip));
+			return EditedChipDiffersFrom(editModeChip.LastSavedDescription, DescriptionCreator.CreateChipDescription(editModeChip));
+		}
+
+		bool EditedChipDiffersFrom(ChipDescription savedDesc, ChipDescription currentDesc)
+		{
+			if (!Saver.HasUnsavedChanges(savedDesc, currentDesc)) return false;
+
+			// If the chip was saved by an older version, then its description can be different even though the player hasn't changed anything.
+			// So, before comparing, convert it to what this version would have saved (by loading it, and creating a new description from that).
+			DevChipInstance savedChip = DevChipInstance.LoadFromDescriptionTest(Saver.CloneChipDescription(savedDesc), chipLibrary).devChip;
+			return Saver.HasUnsavedChanges(DescriptionCreator.CreateChipDescription(savedChip), currentDesc);
 		}
 
 		public void CreateBlankDevChip()
@@ -332,6 +344,7 @@ namespace DLS.Game
 			SetStarred(chipToDeleteName, false, false, false); // ensure removed from starred list
 			EnsureChipRemovedFromCollections(chipToDeleteName);
 			UpdateAndSaveProjectDescription();
+			DeleteWorkStateOfChip(chipToDeleteName);
 
 
 			// If has deleted the chip that's currently being edited, then open a blank chip
@@ -503,6 +516,8 @@ namespace DLS.Game
 			while (simThreadActive)
 			{
 				Simulator.ApplyModifications();
+				RunPendingSimThreadAction();
+
 				// ---- A new frame has been reached on main thread  ----
 				if (mainThreadFrameCount > simLastMainThreadSyncFrame)
 				{
@@ -553,7 +568,7 @@ namespace DLS.Game
 					double elapsedMs = stopwatch.ElapsedTicks * (1000.0 / Stopwatch.Frequency);
 					double waitMs = targetTickDurationMs - elapsedMs;
 
-					if (waitMs <= 0) break;
+					if (waitMs <= 0 || simThreadAction != null) break;
 
 					// Wait some cycles before checking timer again (todo: better approach?)
 					Thread.SpinWait(10);

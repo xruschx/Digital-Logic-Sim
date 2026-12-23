@@ -71,8 +71,8 @@ namespace DLS.Game
 
 			Main.Init(audioState);
 
-			if (string.IsNullOrEmpty(startupProject)) Main.LoadMainMenu();
-			else Main.CreateOrLoadProject(startupProject, startupChip);
+			if (!string.IsNullOrEmpty(startupProject)) Main.CreateOrLoadProject(startupProject, startupChip);
+			else if (!Main.TryOpenLatestWork()) Main.LoadMainMenu();
 		}
 
 		protected override void Update(GameTime gameTime)

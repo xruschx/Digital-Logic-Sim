@@ -270,7 +270,7 @@ namespace DLS.Graphics
 			projectCompatibilities = allProjectDescriptions.Select(CanOpenProject).ToArray();
 		}
 
-		static (bool canOpen, string failureReason) CanOpenProject(ProjectDescription projectDescription)
+		public static (bool canOpen, string failureReason) CanOpenProject(ProjectDescription projectDescription)
 		{
 			try
 			{

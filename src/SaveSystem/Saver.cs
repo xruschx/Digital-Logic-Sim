@@ -46,6 +46,17 @@ namespace DLS.SaveSystem
 		}
 
 
+		public static void SaveWorkState(WorkState state, string projectName)
+		{
+			// Write to a temporary file first, so that the previous state isn't lost if something goes wrong
+			string path = SavePaths.GetWorkStatePath(projectName);
+			string tempPath = path + ".tmp";
+			WriteToFile(Serializer.SerializeWorkState(state), tempPath);
+			File.Move(tempPath, path, true);
+		}
+
+		public static void DeleteWorkState(string projectName) => File.Delete(SavePaths.GetWorkStatePath(projectName));
+
 		public static ChipDescription CloneChipDescription(ChipDescription desc)
 		{
 			if (desc == null) return null;
