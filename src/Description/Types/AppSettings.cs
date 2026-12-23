@@ -1,9 +1,14 @@
+using System;
 using Seb.Engine;
 
 namespace DLS.Description
 {
 	public struct AppSettings
 	{
+		// Increase when saved settings from older versions need to be updated (see UpgradeFromOlderVersion)
+		const int CurrentVersion = 1;
+
+		public int Version; // 0 if saved before versioning was introduced
 		public int ResolutionX;
 		public int ResolutionY;
 		public FullScreenMode fullscreenMode;
@@ -12,10 +17,24 @@ namespace DLS.Description
 		public static AppSettings Default() =>
 			new()
 			{
+				Version = CurrentVersion,
 				ResolutionX = 1920,
 				ResolutionY = 1080,
-				fullscreenMode = FullScreenMode.FullScreenWindow,
+				fullscreenMode = FullScreenMode.MaximizedWindow,
 				VSyncEnabled = true
 			};
+
+		public static AppSettings UpgradeFromOlderVersion(AppSettings settings)
+		{
+			// Borderless fullscreen used to be the default, and was saved on first launch. Switch to the new default once,
+			// after which the mode is only changed by the user.
+			if (settings.Version < 1 && settings.fullscreenMode == FullScreenMode.FullScreenWindow)
+			{
+				settings.fullscreenMode = FullScreenMode.MaximizedWindow;
+			}
+
+			settings.Version = Math.Max(settings.Version, CurrentVersion);
+			return settings;
+		}
 	}
 }
