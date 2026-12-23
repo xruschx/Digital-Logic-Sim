@@ -1,8 +1,5 @@
 using DLS.Description;
-using DLS.DigitalLogicSim;
-using Seb.Engine;
 using static DLS.DigitalLogicSim.BuiltinChipCreator;
-using static DLS.Graphics.DrawSettings;
 
 namespace DLS.Simulation
 {
@@ -46,9 +43,7 @@ namespace DLS.Simulation
 				CreatePinDescription("/P", 15)
 			];
 
-			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 12), SubChipInstance.MinChipHeightForPins(inputPins, outputPins));
-
-			return CreateBuiltinChipDescription(this, size, ChipCol_IntegratedCircuit, inputPins, outputPins);
+			return CreateIntegratedCircuitDescription(this, inputPins, outputPins);
 		}
 
 		public void Process(SimChip chip)
@@ -56,8 +51,8 @@ namespace DLS.Simulation
 			const uint mask = 0b1111;
 
 			// Input pin order is defined in CreateDescription
-			uint notA = SimPin.Read4Bits(chip.InputPins, 0);
-			uint notB = SimPin.Read4Bits(chip.InputPins, 4);
+			uint notA = SimPin.ReadBits(chip.InputPins, 0, 4);
+			uint notB = SimPin.ReadBits(chip.InputPins, 4, 4);
 			bool s0 = chip.InputPins[8].FirstBitHigh;
 			bool s1 = chip.InputPins[9].FirstBitHigh;
 			bool s2 = chip.InputPins[10].FirstBitHigh;

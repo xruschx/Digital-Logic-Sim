@@ -47,9 +47,22 @@ namespace DLS.Simulation
 			new BusTerminusChip(ChipType.BusTerminus_8Bit, PinBitCount.Bit8),
 			// ---- Audio ----
 			new BuzzerChip(),
-			// ---- Integrated Circuits (74LS series) ----
+			// ---- Integrated Circuits (74 series) ----
+			new IC74LS00Chip(),
+			new IC74LS04Chip(),
+			new IC74LS08Chip(),
+			new IC74LS32Chip(),
+			new IC74LS86Chip(),
+			new IC74LS107Chip(),
+			new IC74LS138Chip(),
+			new IC74LS139Chip(),
+			new IC74LS157Chip(),
+			new IC74LS161Chip(),
 			new IC74LS173Chip(),
-			new IC74LS181Chip()
+			new IC74LS181Chip(),
+			new IC74189Chip(),
+			new IC74LS245Chip(),
+			new IC74LS273Chip()
 		];
 
 		static readonly Dictionary<ChipType, IBuiltinChip> chipsByType = All.ToDictionary(chip => chip.ChipType);

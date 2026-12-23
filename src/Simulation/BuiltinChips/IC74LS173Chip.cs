@@ -1,8 +1,5 @@
 using DLS.Description;
-using DLS.DigitalLogicSim;
-using Seb.Engine;
 using static DLS.DigitalLogicSim.BuiltinChipCreator;
-using static DLS.Graphics.DrawSettings;
 
 namespace DLS.Simulation
 {
@@ -38,9 +35,7 @@ namespace DLS.Simulation
 				CreatePinDescription("4Q", 6)
 			];
 
-			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 12), SubChipInstance.MinChipHeightForPins(inputPins, outputPins));
-
-			return CreateBuiltinChipDescription(this, size, ChipCol_IntegratedCircuit, inputPins, outputPins);
+			return CreateIntegratedCircuitDescription(this, inputPins, outputPins);
 		}
 
 		// Stored bits, clock state. Clock starts out as high so that a clock input which is already high on startup isn't seen as a rising edge
@@ -70,7 +65,7 @@ namespace DLS.Simulation
 
 			if (isRisingEdge && !clear && !loadDisabled)
 			{
-				chip.InternalState[storedBitsIndex] = SimPin.Read4Bits(chip.InputPins, firstDataPin);
+				chip.InternalState[storedBitsIndex] = SimPin.ReadBits(chip.InputPins, firstDataPin, 4);
 			}
 
 			for (int i = 0; i < 4; i++)

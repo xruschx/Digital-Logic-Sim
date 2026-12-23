@@ -12,7 +12,7 @@ namespace DLS.DigitalLogicSim
 	public static class BuiltinChipCreator
 	{
 		static readonly Color ChipCol_SplitMerge = new(0.1f, 0.1f, 0.1f); //new(0.8f, 0.8f, 0.8f);
-		public static readonly Color ChipCol_IntegratedCircuit = new(0.16f, 0.2f, 0.26f);
+		static readonly Color ChipCol_IntegratedCircuit = new(0.16f, 0.2f, 0.26f);
 
 		public static ChipDescription[] CreateAllBuiltinChipDescriptions() => BuiltinChipRegistry.All.Select(chip => chip.CreateDescription()).ToArray();
 
@@ -64,6 +64,13 @@ namespace DLS.DigitalLogicSim
 				Displays = displays,
 				ChipType = chip.ChipType
 			};
+		}
+
+		// Create description with the size and colour shared by all of the integrated circuits
+		public static ChipDescription CreateIntegratedCircuitDescription(IBuiltinChip chip, PinDescription[] inputs, PinDescription[] outputs)
+		{
+			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 12), SubChipInstance.MinChipHeightForPins(inputs, outputs));
+			return CreateBuiltinChipDescription(chip, size, ChipCol_IntegratedCircuit, inputs, outputs);
 		}
 
 		public static PinDescription CreatePinDescription(string name, int id, PinBitCount bitCount = PinBitCount.Bit1) =>

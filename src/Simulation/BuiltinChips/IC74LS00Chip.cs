@@ -1,0 +1,13 @@
+using DLS.Description;
+
+namespace DLS.Simulation
+{
+	// Four 2-input NAND gates
+	public sealed class IC74LS00Chip : QuadGateChip
+	{
+		public override ChipType ChipType => ChipType.IC_74LS00;
+		public override string Name => "74LS00";
+
+		protected override uint CalculateGate(uint a, uint b) => (a & b) ^ 1;
+	}
+}

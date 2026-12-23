@@ -10,8 +10,21 @@ namespace DLS.DigitalLogicSim
 
 		static readonly ChipType[] integratedCircuits =
 		[
+			ChipType.IC_74LS00,
+			ChipType.IC_74LS04,
+			ChipType.IC_74LS08,
+			ChipType.IC_74LS32,
+			ChipType.IC_74LS86,
+			ChipType.IC_74LS107,
+			ChipType.IC_74LS138,
+			ChipType.IC_74LS139,
+			ChipType.IC_74LS157,
+			ChipType.IC_74LS161,
 			ChipType.IC_74LS173,
-			ChipType.IC_74LS181
+			ChipType.IC_74LS181,
+			ChipType.IC_74189,
+			ChipType.IC_74LS245,
+			ChipType.IC_74LS273
 		];
 
 		public static StarredItem[] GetDefaultStarredList()

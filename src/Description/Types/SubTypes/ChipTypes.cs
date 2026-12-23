@@ -49,8 +49,21 @@ namespace DLS.Description
 		// ---- Audio ----
 		Buzzer,
 
-		// ---- Integrated Circuits (74LS series) ----
+		// ---- Integrated Circuits (74 series) ----
 		IC_74LS173,
-		IC_74LS181
+		IC_74LS181,
+		IC_74LS00,
+		IC_74LS04,
+		IC_74LS08,
+		IC_74LS32,
+		IC_74LS86,
+		IC_74LS107,
+		IC_74LS138,
+		IC_74LS139,
+		IC_74LS157,
+		IC_74LS161,
+		IC_74189,
+		IC_74LS245,
+		IC_74LS273
 	}
 }
