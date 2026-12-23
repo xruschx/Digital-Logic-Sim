@@ -13,7 +13,7 @@ namespace DLS.DigitalLogicSim
 {
 	public static class Main
 	{
-		public static readonly Version DLSVersion = new(2, 1, 6);
+		public static readonly Version DLSVersion = GetAppVersion(); // set in DigitalLogicSim.csproj
 		public static readonly Version DLSVersion_EarliestCompatible = new(2, 0, 0);
 		public static readonly string LastUpdatedString = GetBuildDateString();
 		public static AppSettings ActiveAppSettings;
@@ -168,6 +168,12 @@ namespace DLS.DigitalLogicSim
 			{
 				Debug.LogError("Error opening folder: " + e.Message);
 			}
+		}
+
+		static Version GetAppVersion()
+		{
+			var assemblyVersion = typeof(Main).Assembly.GetName().Version ?? throw new InvalidOperationException("App version is missing");
+			return new Version(assemblyVersion.Major, assemblyVersion.Minor, assemblyVersion.Build);
 		}
 
 		static string GetBuildDateString()

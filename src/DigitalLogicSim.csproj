@@ -5,6 +5,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>DLS</RootNamespace>
     <AssemblyName>Digital-Logic-Sim</AssemblyName>
+    <!-- Displayed in the main menu, and stored in save files (see Main.DLSVersion). Must be above 2.1.4, since saves up to that version get upgraded on load -->
     <Version>11.0.0</Version>
     <Company>SebastianLague</Company>
     <Product>Digital-Logic-Sim</Product>
