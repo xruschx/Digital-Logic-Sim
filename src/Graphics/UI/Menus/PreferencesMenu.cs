@@ -13,11 +13,14 @@ namespace DLS.Graphics
 	{
 		const float entrySpacing = 0.5f;
 		const float menuWidth = 55;
-		const float verticalOffset = 25;
+		const float verticalOffset = 26;
 
 		public const int DisplayMode_Always = 0;
 		public const int DisplayMode_OnHover = 1;
 		public const int DisplayMode_TabToggle = 2;
+
+		public const int StarredChipsLocation_BottomBar = 0;
+		public const int StarredChipsLocation_Sidebar = 1;
 
 		static readonly string[] PinDisplayOptions =
 		[
@@ -30,6 +33,12 @@ namespace DLS.Graphics
 		[
 			"Off",
 			"On"
+		];
+
+		static readonly string[] StarredChipsLocationOptions =
+		[
+			"Bottom Bar",
+			"Sidebar"
 		];
 
 		static readonly string[] SnappingOptions =
@@ -59,6 +68,7 @@ namespace DLS.Graphics
 		static readonly UIHandle ID_MainPinNames = new("PREFS_MainPinNames");
 		static readonly UIHandle ID_ChipPinNames = new("PREFS_ChipPinNames");
 		static readonly UIHandle ID_GridDisplay = new("PREFS_GridDisplay");
+		static readonly UIHandle ID_StarredChipsLocation = new("PREFS_StarredChipsLocation");
 		static readonly UIHandle ID_Snapping = new("PREFS_Snapping");
 		static readonly UIHandle ID_StraightWires = new("PREFS_StraightWires");
 		static readonly UIHandle ID_SimStatus = new("PREFS_SimStatus");
@@ -106,6 +116,7 @@ namespace DLS.Graphics
 				int mainPinNamesMode = DrawNextWheel("Show I/O pin names", PinDisplayOptions, ID_MainPinNames);
 				int chipPinNamesMode = DrawNextWheel("Show chip pin names", PinDisplayOptions, ID_ChipPinNames);
 				int gridDisplayMode = DrawNextWheel(showGridLabel, GridDisplayOptions, ID_GridDisplay);
+				int starredChipsLocation = DrawNextWheel("Show starred chips in", StarredChipsLocationOptions, ID_StarredChipsLocation);
 				DrawPanKeysEntry("Move view left / right", PanDirection.Left, PanDirection.Right);
 				DrawPanKeysEntry("Move view up / down", PanDirection.Up, PanDirection.Down);
 				DrawHeader("EDITING:");
@@ -144,6 +155,7 @@ namespace DLS.Graphics
 				project.description.Prefs_MainPinNamesDisplayMode = mainPinNamesMode;
 				project.description.Prefs_ChipPinNamesDisplayMode = chipPinNamesMode;
 				project.description.Prefs_GridDisplayMode = gridDisplayMode;
+				project.description.Prefs_StarredChipsLocation = starredChipsLocation;
 				project.description.Prefs_Snapping = snappingMode;
 				project.description.Prefs_StraightWires = straightWireMode;
 				project.description.Prefs_SimTargetStepsPerSecond = targetSimTicksPerSecond;
@@ -267,6 +279,7 @@ namespace DLS.Graphics
 			UI.GetWheelSelectorState(ID_MainPinNames).index = projDesc.Prefs_MainPinNamesDisplayMode;
 			UI.GetWheelSelectorState(ID_ChipPinNames).index = projDesc.Prefs_ChipPinNamesDisplayMode;
 			UI.GetWheelSelectorState(ID_GridDisplay).index = projDesc.Prefs_GridDisplayMode;
+			UI.GetWheelSelectorState(ID_StarredChipsLocation).index = projDesc.Prefs_StarredChipsLocation;
 			UI.GetWheelSelectorState(ID_Snapping).index = projDesc.Prefs_Snapping;
 			UI.GetWheelSelectorState(ID_StraightWires).index = projDesc.Prefs_StraightWires;
 			UI.GetWheelSelectorState(ID_SimStatus).index = projDesc.Prefs_SimPaused ? 1 : 0;

@@ -140,6 +140,7 @@ namespace DLS.DigitalLogicSim
 				CreationTime = DateTime.Now,
 				Prefs_ChipPinNamesDisplayMode = PreferencesMenu.DisplayMode_OnHover,
 				Prefs_MainPinNamesDisplayMode = PreferencesMenu.DisplayMode_OnHover,
+				Prefs_StarredChipsLocation = PreferencesMenu.StarredChipsLocation_BottomBar,
 				Prefs_SimTargetStepsPerSecond = 1000,
 				Prefs_SimStepsPerClockTick = 250,
 				Prefs_SimPaused = false,

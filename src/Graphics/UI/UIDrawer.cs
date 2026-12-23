@@ -55,6 +55,22 @@ namespace DLS.Graphics
 		{
 			MenuType menuToDraw = ActiveMenu; // cache state in case it changes while drawing/updating the menus
 
+			bool showSimPausedBanner = false;
+			bool showViewedChipsBanner = false;
+
+			if (menuToDraw is MenuType.None or MenuType.BottomBarMenuPopup)
+			{
+				showSimPausedBanner = project.simPaused;
+				showViewedChipsBanner = project.chipViewStack.Count > 1;
+			}
+
+			// Note: not drawn behind the library, since the starred chips are already displayed there
+			if (SidebarUI.IsEnabled && menuToDraw is not (MenuType.ChipCustomization or MenuType.ChipLibrary))
+			{
+				int numBanners = (showSimPausedBanner ? 1 : 0) + (showViewedChipsBanner ? 1 : 0);
+				SidebarUI.Draw(BottomBarUI.Height, UI.Height - numBanners * DrawSettings.InfoBarHeight);
+			}
+
 			if (menuToDraw != MenuType.ChipCustomization) BottomBarUI.DrawUI(project);
 
 			if (menuToDraw == MenuType.ChipSave) ChipSaveMenu.DrawMenu();
@@ -70,9 +86,8 @@ namespace DLS.Graphics
 			else if (menuToDraw == MenuType.PulseEdit) PulseEditMenu.DrawMenu();
 			else
 			{
-				bool showSimPausedBanner = project.simPaused;
 				if (showSimPausedBanner) SimPausedUI.DrawPausedBanner();
-				if (project.chipViewStack.Count > 1) ViewedChipsBar.DrawViewedChipsBanner(project, showSimPausedBanner);
+				if (showViewedChipsBanner) ViewedChipsBar.DrawViewedChipsBanner(project, showSimPausedBanner);
 				StatusMessageUI.Draw();
 			}
 
@@ -126,6 +141,7 @@ namespace DLS.Graphics
 			ContextMenu.Reset();
 			UI.ResetAllStates();
 			BottomBarUI.Reset();
+			SidebarUI.Reset();
 			ChipSaveMenu.Reset();
 			RomEditMenu.Reset();
 			ChipLibraryMenu.Reset();

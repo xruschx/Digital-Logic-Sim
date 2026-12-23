@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -620,6 +621,19 @@ namespace DLS.DigitalLogicSim
 		public void SaveCurrentProjectDescription()
 		{
 			Saver.SaveProjectDescription(description);
+		}
+
+		public ChipCollection GetChipCollection(string name)
+		{
+			foreach (ChipCollection c in description.ChipCollections)
+			{
+				if (ChipDescription.NameMatch(c.Name, name))
+				{
+					return c;
+				}
+			}
+
+			throw new InvalidOperationException("Failed to find collection with name: " + name);
 		}
 
 		public void RenameCollection(int collectionIndex, string nameNew, bool autoSave = true)

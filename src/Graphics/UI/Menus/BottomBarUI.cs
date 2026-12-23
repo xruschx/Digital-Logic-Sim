@@ -165,6 +165,12 @@ namespace DLS.Graphics
 				toggleMenuFrame = Time.frameCount;
 			}
 
+			// Starred chips are displayed in the sidebar instead
+			if (SidebarUI.IsEnabled)
+			{
+				Reset();
+				return;
+			}
 
 			// Chips
 			ButtonTheme buttonTheme = theme.ChipButton;
@@ -229,7 +235,7 @@ namespace DLS.Graphics
 					{
 						if (starred.IsCollection)
 						{
-							ChipCollection newActiveCollection = GetChipCollectionByName(starred.Name);
+							ChipCollection newActiveCollection = project.GetChipCollection(starred.Name);
 							// Take first item from collection without opening
 							if (newActiveCollection.Chips.Count > 0 && KeyboardShortcuts.TakeFirstFromCollectionModifierHeld)
 							{
@@ -417,18 +423,6 @@ namespace DLS.Graphics
 			return pressedIndex;
 		}
 
-		static ChipCollection GetChipCollectionByName(string name)
-		{
-			foreach (ChipCollection c in Project.ActiveProject.description.ChipCollections)
-			{
-				if (ChipDescription.NameMatch(c.Name, name))
-				{
-					return c;
-				}
-			}
-
-			throw new InvalidOperationException("Failed to find collection with name: " + name);
-		}
 
 		static bool MouseIsOverBar() => InputHelper.MouseInBounds_ScreenSpace(barBounds_ScreenSpace);
 

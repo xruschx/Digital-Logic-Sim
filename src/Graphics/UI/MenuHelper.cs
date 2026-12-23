@@ -78,6 +78,13 @@ namespace DLS.Graphics
 			UI.OverridePreviousBounds(bgBounds);
 		}
 
+		public static void DrawPanelHeader(string text, Vector2 topLeft, float width)
+		{
+			Color textCol = ColHelper.MakeCol("#3CD168");
+			Color bgCol = ColHelper.MakeCol("#1D1D1D");
+			DrawLeftAlignTextWithBackground(text, topLeft, new Vector2(width, 2.3f), Anchor.TopLeft, textCol, bgCol, true);
+		}
+
 		// Draw box with the full text above the given position. Text which is too wide for the screen is split over multiple lines (at any character).
 		public static void DrawTooltip(string text, Vector2 bottomCentre)
 		{

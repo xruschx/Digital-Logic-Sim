@@ -265,15 +265,17 @@ namespace DLS.DigitalLogicSim
 			ViewState view = new();
 			if (Mathf.Max(bounds.Size.x, bounds.Size.y) < DrawSettings.GridSize) return view;
 
-			// Set cam orthoSize to fit contents of chip on screen
-			view.OrthoSize = Mathf.Max(bounds.Height, bounds.Width * 9 / 16f) * 0.5f;
+			// Set cam orthoSize to fit contents of chip on screen (excluding the region blocked by the sidebar, if there is one)
+			float sidebarWidthT = SidebarUI.Width / UI.Width;
+			view.OrthoSize = Mathf.Max(bounds.Height, bounds.Width / (1 - sidebarWidthT) * 9 / 16f) * 0.5f;
 			view.OrthoSize += view.OrthoSize * 0.1f; // Padding
 			view.OrthoSize = Mathf.Clamp(view.OrthoSize, zoomRange.x, zoomRange.y);
 
 			// Move cam down slightly from bounds centre to account for bottom region of screen blocked by chip bar
 			const float uiScreenHeight = UI.Width * 9 / 16f;
 			float bottomBarWorldHeight = BottomBarUI.Height / uiScreenHeight * view.OrthoSize * 2;
-			view.Pos = bounds.Centre + Vector2.down * bottomBarWorldHeight / 2;
+			float sidebarWorldWidth = sidebarWidthT * view.OrthoSize * 2 * 16 / 9f;
+			view.Pos = bounds.Centre + Vector2.down * bottomBarWorldHeight / 2 + Vector2.right * sidebarWorldWidth / 2;
 			return view;
 		}
 

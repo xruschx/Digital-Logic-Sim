@@ -1,0 +1,160 @@
+using System;
+using System.Collections.Generic;
+using DLS.Description;
+using DLS.DigitalLogicSim;
+using Seb.Engine;
+using Seb.Helpers;
+using Seb.Types;
+using Seb.Vis;
+using Seb.Vis.UI;
+
+namespace DLS.Graphics
+{
+	// List of starred chips on the right side of the screen. Can be chosen in the preferences as an alternative to displaying these in the bottom bar.
+	public static class SidebarUI
+	{
+		const float minWidth = 16;
+		const float panelPad = 0.5f;
+		const float entryHeight = 2;
+		const float entryTextPad = 1;
+		const float nestedInset = 1.75f;
+		const float arrowRegionWidth = 2;
+
+		static readonly UIHandle ID_ScrollView = new("Sidebar_ScrollView");
+		static readonly UI.ScrollViewDrawElementFunc drawEntry = DrawEntry;
+
+		// ---- State ----
+		static readonly HashSet<ChipCollection> openCollections = [];
+		static bool chipsEnabled;
+		static bool ignoreInputs;
+
+		static Project project => Project.ActiveProject;
+
+		public static bool IsEnabled => project.description.Prefs_StarredChipsLocation == PreferencesMenu.StarredChipsLocation_Sidebar;
+
+		// Width of the region at the right of the screen which is covered by the sidebar
+		public static float Width => IsEnabled ? CalculateWidth() : 0;
+
+		// Draw between the given heights (it only takes up as much of the width as needed)
+		public static void Draw(float bottom, float top)
+		{
+			ScrollViewTheme scrollTheme = DrawSettings.ActiveUITheme.ScrollTheme;
+			bool inOtherMenu = UIDrawer.ActiveMenu is not (UIDrawer.MenuType.BottomBarMenuPopup or UIDrawer.MenuType.None);
+			chipsEnabled = !inOtherMenu && project.CanEditViewedChip;
+			ignoreInputs = inOtherMenu || ContextMenu.HasFocus() || InputHelper.IsMouseHeld(MouseButton.Middle) || UI.GetScrollbarState(ID_ScrollView).isDragging;
+
+			Bounds2D bounds = new(new Vector2(UI.Width - Width, bottom), new Vector2(UI.Width, top));
+			UI.DrawPanel(bounds, DrawSettings.ActiveUITheme.StarredBarCol);
+			MenuHelper.DrawPanelHeader("STARRED", bounds.TopLeft, bounds.Width);
+
+			Vector2 listTopLeft = UI.PrevBounds.BottomLeft + new Vector2(panelPad, 0);
+			Vector2 listSize = new(bounds.Width - panelPad * 2, listTopLeft.y - bounds.Bottom - panelPad);
+			UI.DrawScrollView(ID_ScrollView, listTopLeft, listSize, UILayoutHelper.DefaultSpacing, Anchor.TopLeft, scrollTheme, drawEntry, project.description.StarredList.Count);
+		}
+
+		static void DrawEntry(Vector2 topLeft, float width, int index, bool isLayoutPass)
+		{
+			StarredItem starred = project.description.StarredList[index];
+
+			if (!starred.IsCollection)
+			{
+				DrawChipEntry(starred.Name, topLeft, width, false, isLayoutPass);
+				return;
+			}
+
+			ChipCollection collection = project.GetChipCollection(starred.Name);
+			DrawCollectionEntry(collection, topLeft, width, isLayoutPass);
+
+			if (openCollections.Contains(collection))
+			{
+				foreach (string chipName in collection.Chips)
+				{
+					Vector2 chipTopLeft = new(topLeft.x + nestedInset, UI.PrevBounds.Bottom - UILayoutHelper.DefaultSpacing);
+					DrawChipEntry(chipName, chipTopLeft, width - nestedInset, true, isLayoutPass);
+				}
+			}
+		}
+
+		static void DrawCollectionEntry(ChipCollection collection, Vector2 topLeft, float width, bool isLayoutPass)
+		{
+			ButtonTheme theme = DrawSettings.ActiveUITheme.ChipLibraryCollectionToggleOff;
+
+			if (DrawEntryButton(collection.Name, theme, topLeft, width, chipsEnabled))
+			{
+				// Take first item from collection without opening
+				if (collection.Chips.Count > 0 && KeyboardShortcuts.TakeFirstFromCollectionModifierHeld)
+				{
+					project.controller.StartPlacing(collection.Chips[0]);
+				}
+				else if (!openCollections.Remove(collection))
+				{
+					openCollections.Add(collection);
+				}
+			}
+
+			Bounds2D bounds = UI.PrevBounds;
+			string arrow = openCollections.Contains(collection) ? "\u25bc" : "\u25b6";
+			Color arrowCol = theme.textCols.GetCol(MouseIsOverEntry(bounds) && !ignoreInputs, InputHelper.IsMouseHeld(MouseButton.Left), chipsEnabled);
+			UI.DrawTextOverlay(arrow, theme.font, theme.fontSize, bounds.CentreRight + Vector2.left * entryTextPad, Anchor.TextCentreRight, arrowCol);
+
+			if (!isLayoutPass) HandleContextMenuInput(collection.Name, bounds, true, false);
+		}
+
+		static void DrawChipEntry(string chipName, Vector2 topLeft, float width, bool isInsideCollection, bool isLayoutPass)
+		{
+			bool enabled = chipsEnabled && project.ViewedChip.CanAddSubchip(chipName);
+
+			if (DrawEntryButton(chipName, DrawSettings.ActiveUITheme.ChipLibraryChipToggleOff, topLeft, width, enabled))
+			{
+				project.controller.StartPlacing(chipName);
+			}
+
+			if (!isLayoutPass) HandleContextMenuInput(chipName, UI.PrevBounds, false, isInsideCollection);
+		}
+
+		static bool DrawEntryButton(string text, ButtonTheme theme, Vector2 topLeft, float width, bool enabled)
+		{
+			return UI.Button(text, theme, topLeft, new Vector2(width, entryHeight), enabled, false, false, Anchor.TopLeft, true, entryTextPad, ignoreInputs);
+		}
+
+		static void HandleContextMenuInput(string name, Bounds2D bounds, bool isCollection, bool isInsideCollection)
+		{
+			if (!ignoreInputs && InputHelper.IsMouseDownThisFrame(MouseButton.Right) && MouseIsOverEntry(bounds))
+			{
+				ContextMenu.OpenBottomBarContextMenu(name, isCollection, isInsideCollection);
+			}
+		}
+
+		// Entries may be partially (or entirely) scrolled out of view, so must also test if inside the mask of the scroll view
+		static bool MouseIsOverEntry(Bounds2D bounds) => UI.MouseInsideBounds(bounds) && Seb.Vis.Draw.IsPointInsideActiveMask(InputHelper.MousePos);
+
+		// Make sidebar wide enough for the longest name (including chips inside of closed collections, so that the width doesn't change when opening them)
+		static float CalculateWidth()
+		{
+			ButtonTheme theme = DrawSettings.ActiveUITheme.ChipLibraryChipToggleOff;
+			float maxEntryWidth = 0;
+
+			foreach (StarredItem starred in project.description.StarredList)
+			{
+				AddEntry(starred.Name, starred.IsCollection ? arrowRegionWidth : 0);
+				if (!starred.IsCollection) continue;
+
+				foreach (string chipName in project.GetChipCollection(starred.Name).Chips)
+				{
+					AddEntry(chipName, nestedInset);
+				}
+			}
+
+			ScrollViewTheme scrollTheme = DrawSettings.ActiveUITheme.ScrollTheme;
+			return Mathf.Max(minWidth, maxEntryWidth + scrollTheme.padding * 2 + scrollTheme.scrollBarWidth + panelPad * 2);
+
+			void AddEntry(string text, float extraWidth)
+			{
+				float textWidth = Seb.Vis.Draw.CalculateTextBoundsSize(text.AsSpan(), theme.fontSize, theme.font).x;
+				maxEntryWidth = Mathf.Max(maxEntryWidth, textWidth + entryTextPad * 2 + extraWidth);
+			}
+		}
+
+		public static void Reset() => openCollections.Clear();
+	}
+}

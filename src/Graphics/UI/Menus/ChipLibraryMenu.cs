@@ -115,18 +115,12 @@ namespace DLS.Graphics
 			deleteConfirmMessage = string.Empty;
 		}
 
-		static void DrawPanelHeader(string text, Vector2 topLeft, float width)
-		{
-			Color textCol = ColHelper.MakeCol("#3CD168");
-			Color bgCol = ColHelper.MakeCol("#1D1D1D");
-			MenuHelper.DrawLeftAlignTextWithBackground(text, topLeft, new Vector2(width, 2.3f), Anchor.TopLeft, textCol, bgCol, true);
-		}
 
 		static void DrawStarredPanel(Vector2 topLeft, Vector2 size)
 		{
 			Draw.ID panelID = UI.ReservePanel();
 			Bounds2D panelBounds = Bounds2D.CreateFromTopLeftAndSize(topLeft, size);
-			DrawPanelHeader("STARRED", topLeft, size.x);
+			MenuHelper.DrawPanelHeader("STARRED", topLeft, size.x);
 
 			Bounds2D panelBoundsMinusHeader = Bounds2D.CreateFromTopLeftAndSize(UI.PrevBounds.BottomLeft, new Vector2(size.x, size.y - UI.PrevBounds.Height));
 			Bounds2D panelContentBounds = Bounds2D.Shrink(panelBoundsMinusHeader, PanelUIPadding);
@@ -154,7 +148,7 @@ namespace DLS.Graphics
 		{
 			Draw.ID panelID = UI.ReservePanel();
 			Bounds2D panelBounds = Bounds2D.CreateFromTopLeftAndSize(topLeft, size);
-			DrawPanelHeader("COLLECTIONS", topLeft, size.x);
+			MenuHelper.DrawPanelHeader("COLLECTIONS", topLeft, size.x);
 			Bounds2D panelBoundsMinusHeader = Bounds2D.CreateFromTopLeftAndSize(UI.PrevBounds.BottomLeft, new Vector2(size.x, size.y - UI.PrevBounds.Height));
 			Bounds2D panelContentBounds = Bounds2D.Shrink(panelBoundsMinusHeader, PanelUIPadding);
 
