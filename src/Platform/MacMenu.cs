@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace DLS.Platform
 {
 	// SDL automatically creates a menu bar for the app on macOS, with a 'Quit' item that is triggered by cmd+Q and closes the app immediately.
-	// The shortcut is removed from that item so that the game can handle it instead (and warn the player about unsaved changes).
+	// The shortcut is removed from that item so that Digital Logic Sim can handle it instead (and warn the player about unsaved changes).
 	static partial class MacMenu
 	{
 		const string ObjC = "/usr/lib/libobjc.A.dylib";

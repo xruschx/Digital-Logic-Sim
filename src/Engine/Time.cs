@@ -1,6 +1,6 @@
 namespace Seb.Engine
 {
-	// Timing info for the current frame. Updated by the game host at the start of each frame.
+	// Timing info for the current frame. Updated by DigitalLogicSimHost at the start of each frame.
 	public static class Time
 	{
 		public static int frameCount { get; private set; }

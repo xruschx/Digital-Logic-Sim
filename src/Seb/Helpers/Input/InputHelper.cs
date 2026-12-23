@@ -15,7 +15,7 @@ namespace Seb.Helpers
 
 	public static class InputHelper
 	{
-		public static IInputSource InputSource = new GameInputSource();
+		public static IInputSource InputSource = new DigitalLogicSimInputSource();
 		static Vector2 prevWorldMousePos;
 		static int prevWorldMouseFrame = -1;
 		static int leftMouseDownConsumeFrame = -1;
@@ -56,7 +56,7 @@ namespace Seb.Helpers
 		public static bool IsKeyUpThisFrame(KeyCode key) => InputSource.IsKeyUpThisFrame(key);
 		public static bool IsKeyHeld(KeyCode key) => InputSource.IsKeyHeld(key);
 
-		public static bool IsMouseInGameWindow()
+		public static bool IsMouseInDigitalLogicSimWindow()
 		{
 			Vector2 mousePos = MousePos;
 			return mousePos is { x: >= 0, y: >= 0 } && mousePos.x < Screen.width && mousePos.y < Screen.height;

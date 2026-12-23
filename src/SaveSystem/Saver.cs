@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using DLS.Description;
-using DLS.Game;
+using DLS.DigitalLogicSim;
 
 namespace DLS.SaveSystem
 {

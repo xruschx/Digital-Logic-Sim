@@ -1,7 +1,7 @@
 using System;
 using DLS.Description;
 using Seb.Engine;
-using static DLS.Game.BuiltinChipCreator;
+using static DLS.DigitalLogicSim.BuiltinChipCreator;
 using static DLS.Graphics.DrawSettings;
 
 namespace DLS.Simulation

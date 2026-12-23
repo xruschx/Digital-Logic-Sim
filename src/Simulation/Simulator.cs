@@ -2,7 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using DLS.Description;
-using DLS.Game;
+using DLS.DigitalLogicSim;
 using Random = System.Random;
 
 namespace DLS.Simulation

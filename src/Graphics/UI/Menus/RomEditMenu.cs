@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 using System.Text;
-using DLS.Game;
+using DLS.DigitalLogicSim;
 using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;

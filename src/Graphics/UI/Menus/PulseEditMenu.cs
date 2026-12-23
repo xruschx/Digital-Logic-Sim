@@ -1,6 +1,6 @@
 using System;
 using System.Globalization;
-using DLS.Game;
+using DLS.DigitalLogicSim;
 using Seb.Engine;
 using Seb.Vis;
 using Seb.Vis.UI;

@@ -1,5 +1,5 @@
 using DLS.Description;
-using DLS.Game;
+using DLS.DigitalLogicSim;
 
 namespace DLS.SaveSystem
 {

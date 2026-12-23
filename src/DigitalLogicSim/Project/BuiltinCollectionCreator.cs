@@ -1,0 +1,97 @@
+using System.Collections.Generic;
+using System.Linq;
+using DLS.Description;
+
+namespace DLS.DigitalLogicSim
+{
+	public static class BuiltinCollectionCreator
+	{
+		public const string IntegratedCircuitsCollectionName = "74LS";
+
+		static readonly ChipType[] integratedCircuits =
+		[
+			ChipType.IC_74LS173,
+			ChipType.IC_74LS181
+		];
+
+		public static StarredItem[] GetDefaultStarredList()
+		{
+			return
+			[
+				new("IN/OUT", true),
+				new(ChipTypeHelper.GetName(ChipType.Nand), false)
+			];
+		}
+
+		public static ChipCollection[] CreateDefaultChipCollections()
+		{
+			return
+			[
+				CreateChipCollection("BASIC",
+					ChipType.Nand,
+					ChipType.Clock,
+					ChipType.Pulse,
+					ChipType.Key,
+					ChipType.TriStateBuffer
+				),
+				CreateChipCollection("IN/OUT",
+					ChipType.In_1Bit,
+					ChipType.In_4Bit,
+					ChipType.In_8Bit,
+					ChipType.Out_1Bit,
+					ChipType.Out_4Bit,
+					ChipType.Out_8Bit
+				),
+				CreateChipCollection("MERGE/SPLIT",
+					ChipType.Merge_1To4Bit,
+					ChipType.Merge_1To8Bit,
+					ChipType.Merge_4To8Bit,
+					ChipType.Split_4To1Bit,
+					ChipType.Split_8To4Bit,
+					ChipType.Split_8To1Bit
+				),
+				CreateChipCollection("BUS",
+					ChipType.Bus_1Bit,
+					ChipType.Bus_4Bit,
+					ChipType.Bus_8Bit
+				),
+				CreateChipCollection("DISPLAY",
+					ChipType.SevenSegmentDisplay,
+					ChipType.DisplayDot,
+					ChipType.DisplayRGB,
+					ChipType.DisplayLED
+				),
+				CreateChipCollection("MEMORY",
+					ChipType.Rom_256x16
+				),
+				CreateChipCollection(IntegratedCircuitsCollectionName, integratedCircuits)
+			];
+		}
+
+		// Projects created before an integrated circuit was added to Digital Logic Sim don't have it in any of their collections, so add it here.
+		// (If the player has moved it to some other collection, then it is left there)
+		public static void AddMissingIntegratedCircuits(List<ChipCollection> collections, ChipLibrary library)
+		{
+			foreach (ChipType type in integratedCircuits)
+			{
+				string chipName = ChipTypeHelper.GetName(type);
+				if (!library.IsBuiltinChip(chipName)) continue; // replaced by a custom chip with the same name
+				if (collections.Any(c => c.Chips.Any(chip => ChipDescription.NameMatch(chip, chipName)))) continue;
+
+				ChipCollection collection = collections.FirstOrDefault(c => ChipDescription.NameMatch(c.Name, IntegratedCircuitsCollectionName));
+				if (collection == null)
+				{
+					collection = new ChipCollection(IntegratedCircuitsCollectionName);
+					collections.Add(collection);
+				}
+
+				collection.Chips.Add(chipName);
+			}
+		}
+
+		static ChipCollection CreateChipCollection(string name, params ChipType[] chipTypes)
+		{
+			return new ChipCollection(name, chipTypes.Select(ChipTypeHelper.GetName).ToArray());
+		}
+	}
+}

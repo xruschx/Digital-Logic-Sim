@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using DLS.Description;
-using DLS.Game;
+using DLS.DigitalLogicSim;
 using Seb.Engine;
 
 namespace DLS.SaveSystem

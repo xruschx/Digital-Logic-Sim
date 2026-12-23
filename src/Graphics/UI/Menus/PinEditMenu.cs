@@ -1,5 +1,5 @@
 using DLS.Description;
-using DLS.Game;
+using DLS.DigitalLogicSim;
 using Seb.Engine;
 using Seb.Types;
 using Seb.Vis;

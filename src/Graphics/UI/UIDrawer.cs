@@ -1,4 +1,4 @@
-using DLS.Game;
+using DLS.DigitalLogicSim;
 using Seb.Vis.UI;
 
 namespace DLS.Graphics

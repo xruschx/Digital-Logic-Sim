@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DLS.Description;
-using DLS.Game;
+using DLS.DigitalLogicSim;
 using DLS.Simulation;
 using Seb.Engine;
 using Seb.Helpers;

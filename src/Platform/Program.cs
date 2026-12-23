@@ -1,5 +1,5 @@
 using System;
-using DLS.Game;
+using DLS.DigitalLogicSim;
 using Seb.Engine;
 
 namespace DLS.Platform
@@ -48,8 +48,8 @@ namespace DLS.Platform
 			}
 
 			Sdl.Init();
-			using GameHost game = new(project, chip);
-			game.Run();
+			using DigitalLogicSimHost digitalLogicSim = new(project, chip);
+			digitalLogicSim.Run();
 			return 0;
 		}
 	}

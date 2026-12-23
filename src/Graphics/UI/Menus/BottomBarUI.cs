@@ -1,6 +1,6 @@
 using System;
 using DLS.Description;
-using DLS.Game;
+using DLS.DigitalLogicSim;
 using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;

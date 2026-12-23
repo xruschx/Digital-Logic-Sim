@@ -1,5 +1,5 @@
 using DLS.Description;
-using static DLS.Game.BuiltinChipCreator;
+using static DLS.DigitalLogicSim.BuiltinChipCreator;
 
 namespace DLS.Simulation
 {
