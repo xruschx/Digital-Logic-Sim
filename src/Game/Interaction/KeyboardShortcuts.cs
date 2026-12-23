@@ -1,3 +1,4 @@
+using DLS.Description;
 using Seb.Helpers;
 using Seb.Engine;
 
@@ -36,6 +37,25 @@ namespace DLS.Game
 		public static bool SimNextStepShortcutTriggered => InputHelper.IsKeyDownThisFrame(KeyCode.Space) && !InputHelper.ShortcutModifierIsHeld;
 		public static bool SimPauseToggleShortcutTriggered => CtrlShortcutTriggered(KeyCode.Space);
 
+		// ---- Camera shortcuts (active for as long as the keys are held) ----
+		// Note: shift is allowed when zooming, since it's needed for typing '+' on many keyboard layouts
+		public static bool ZoomInShortcutHeld => ZoomModifierHeld && (InputHelper.IsKeyHeld(KeyCode.Plus) || InputHelper.IsKeyHeld(KeyCode.KeypadPlus));
+		public static bool ZoomOutShortcutHeld => ZoomModifierHeld && (InputHelper.IsKeyHeld(KeyCode.Minus) || InputHelper.IsKeyHeld(KeyCode.KeypadMinus));
+
+		public static Vector2 PanDirectionHeld
+		{
+			get
+			{
+				Vector2 dir = Vector2.zero;
+				PanKeyBindings keys = Main.ActiveAppSettings.PanKeys; // arrow keys by default
+				if (PanKeyHeld(keys.Left)) dir += Vector2.left;
+				if (PanKeyHeld(keys.Right)) dir += Vector2.right;
+				if (PanKeyHeld(keys.Up)) dir += Vector2.up;
+				if (PanKeyHeld(keys.Down)) dir += Vector2.down;
+				return dir;
+			}
+		}
+
 		// ---- Dev shortcuts ----
 		public static bool OpenSaveDataFolderShortcutTriggered => InputHelper.IsKeyDownThisFrame(KeyCode.O) && InputHelper.ShortcutModifierIsHeld && InputHelper.ShiftIsHeld && InputHelper.AltIsHeld;
 
@@ -48,6 +68,12 @@ namespace DLS.Game
 		public static bool StraightLineModeTriggered => InputHelper.IsKeyDownThisFrame(KeyCode.LeftShift);
 		public static bool CameraActionKeyHeld => InputHelper.AltIsHeld;
 		public static bool TakeFirstFromCollectionModifierHeld => InputHelper.ShortcutModifierIsHeld || InputHelper.AltIsHeld || InputHelper.ShiftIsHeld;
+
+		// Letters and numbers don't pan while a modifier is held, so that the view doesn't move when using shortcuts such as ctrl+S or shift+D
+		static bool PanKeyHeld(KeyCode key) => InputHelper.IsKeyHeld(key) && !(PanKeyBindings.IsCharacterKey(key) && AnyModifierHeld);
+		static bool AnyModifierHeld => InputHelper.CtrlIsHeld || InputHelper.ShiftIsHeld || InputHelper.AltIsHeld || InputHelper.CommandIsHeld;
+
+		static bool ZoomModifierHeld => InputHelper.ShortcutModifierIsHeld && !InputHelper.AltIsHeld;
 
 		// ---- Helpers ----
 		// Note: on macOS, the command key can be used in place of ctrl

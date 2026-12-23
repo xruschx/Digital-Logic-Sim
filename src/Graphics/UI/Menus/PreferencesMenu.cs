@@ -13,7 +13,7 @@ namespace DLS.Graphics
 	{
 		const float entrySpacing = 0.5f;
 		const float menuWidth = 55;
-		const float verticalOffset = 22;
+		const float verticalOffset = 25;
 
 		public const int DisplayMode_Always = 0;
 		public const int DisplayMode_OnHover = 1;
@@ -75,6 +75,8 @@ namespace DLS.Graphics
 		static ProjectDescription originalProjectDesc;
 		static string currentSimSpeedString = string.Empty;
 		static Color currentSimSpeedStringColour;
+		static PanKeyBindings panKeys;
+		static PanDirection? panDirectionToRebind; // currently waiting for a key to be pressed for this direction
 
 
 		public static void DrawMenu(Project project)
@@ -85,6 +87,10 @@ namespace DLS.Graphics
 			MenuHelper.DrawBackgroundOverlay();
 			Draw.ID panelID = UI.ReservePanel();
 			UpdateSimSpeedString(project);
+
+			// While choosing a key, don't let escape/enter close the menu
+			bool wasChoosingPanKey = panDirectionToRebind.HasValue;
+			if (wasChoosingPanKey) HandlePanKeyInput();
 
 			const int inputTextPad = 1;
 			const float headerSpacing = 1.5f;
@@ -100,6 +106,8 @@ namespace DLS.Graphics
 				int mainPinNamesMode = DrawNextWheel("Show I/O pin names", PinDisplayOptions, ID_MainPinNames);
 				int chipPinNamesMode = DrawNextWheel("Show chip pin names", PinDisplayOptions, ID_ChipPinNames);
 				int gridDisplayMode = DrawNextWheel(showGridLabel, GridDisplayOptions, ID_GridDisplay);
+				DrawPanKeysEntry("Move view left / right", PanDirection.Left, PanDirection.Right);
+				DrawPanKeysEntry("Move view up / down", PanDirection.Up, PanDirection.Down);
 				DrawHeader("EDITING:");
 				int snappingMode = DrawNextWheel("Snap to grid", SnappingOptions, ID_Snapping);
 				int straightWireMode = DrawNextWheel("Straight wires", StraightWireOptions, ID_StraightWires);
@@ -118,7 +126,7 @@ namespace DLS.Graphics
 
 				// Draw cancel/confirm buttons
 				Vector2 buttonTopLeft = new(labelPosCurr.x, UI.PrevBounds.Bottom);
-				MenuHelper.CancelConfirmResult result = MenuHelper.DrawCancelConfirmButtons(buttonTopLeft, menuWidth, true);
+				MenuHelper.CancelConfirmResult result = MenuHelper.DrawCancelConfirmButtons(buttonTopLeft, menuWidth, true, !wasChoosingPanKey);
 
 				// Draw menu background
 				Bounds2D menuBounds = UI.GetCurrentBoundsScope();
@@ -153,6 +161,7 @@ namespace DLS.Graphics
 				{
 					// Save changes
 					project.UpdateAndSaveProjectDescription(project.description);
+					Main.SavePanKeyBindings(panKeys); // (shared between all projects)
 					UIDrawer.SetActiveMenu(UIDrawer.MenuType.None);
 				}
 			}
@@ -164,6 +173,27 @@ namespace DLS.Graphics
 				int index = MenuHelper.LabeledOptionsWheel(label, labelCol, labelPosCurr, entrySize, id, options, settingFieldSize.x, true);
 				AddSpacing();
 				return index;
+			}
+
+			void DrawPanKeysEntry(string label, PanDirection directionA, PanDirection directionB)
+			{
+				bool isChoosing = panDirectionToRebind == directionA || panDirectionToRebind == directionB;
+				if (isChoosing) label = "Press a key" + CreateShortcutString("Backspace = default");
+
+				const float buttonSpacing = 0.5f;
+				Vector2 buttonSize = new((settingFieldSize.x - buttonSpacing) / 2, settingFieldSize.y);
+				Vector2 centreRight = MenuHelper.DrawLabelSectionOfLabelInputPair(labelPosCurr, entrySize, label, labelCol, true);
+
+				DrawPanKeyButton(directionA, centreRight + Vector2.left * (buttonSize.x + buttonSpacing), buttonSize);
+				DrawPanKeyButton(directionB, centreRight, buttonSize);
+				UI.OverridePreviousBounds(Bounds2D.CreateFromTopLeftAndSize(labelPosCurr, entrySize));
+				AddSpacing();
+			}
+
+			void DrawPanKeyButton(PanDirection direction, Vector2 centreRight, Vector2 size)
+			{
+				string text = panDirectionToRebind == direction ? "..." : PanKeyBindings.GetKeyName(panKeys.Get(direction));
+				if (UI.Button(text, theme.ButtonTheme, centreRight, size, true, false, Anchor.CentreRight)) panDirectionToRebind = direction;
 			}
 
 			void DrawHeader(string text)
@@ -187,11 +217,45 @@ namespace DLS.Graphics
 		public static void OnMenuOpened()
 		{
 			originalProjectDesc = Project.ActiveProject.description;
+			panKeys = Main.ActiveAppSettings.PanKeys;
+			panDirectionToRebind = null;
 
 			UpdateUIFromDescription();
 
 			simAvgTicksPerSec_delayedRefreshForUI = Project.ActiveProject.simAvgTicksPerSec;
 			lastSimAvgTicksPerSecRefreshTime = float.MinValue;
+		}
+
+		// Assign the pressed key to the direction that is currently being rebound
+		static void HandlePanKeyInput()
+		{
+			PanDirection direction = panDirectionToRebind.Value;
+
+			// Cancel (note: if one of the key buttons was clicked, it will be selected again when drawn)
+			if (KeyboardShortcuts.CancelShortcutTriggered || InputHelper.IsAnyMouseButtonDownThisFrame_IgnoreConsumed())
+			{
+				panDirectionToRebind = null;
+				return;
+			}
+
+			if (InputHelper.IsKeyDownThisFrame(KeyCode.Backspace))
+			{
+				panKeys.Bind(direction, PanKeyBindings.Default().Get(direction));
+				panDirectionToRebind = null;
+				return;
+			}
+
+			if (InputHelper.CtrlIsHeld || InputHelper.AltIsHeld || InputHelper.CommandIsHeld) return;
+
+			foreach (KeyCode key in Enum.GetValues<KeyCode>())
+			{
+				if (PanKeyBindings.IsBindable(key) && InputHelper.IsKeyDownThisFrame(key))
+				{
+					panKeys.Bind(direction, key);
+					panDirectionToRebind = null;
+					return;
+				}
+			}
 		}
 
 		static void UpdateUIFromDescription()

@@ -9,12 +9,16 @@ namespace Seb.Engine
 		Return = 13,
 		Escape = 27,
 		Space = 32,
+		Plus = 43, // key with '+' on it (this is the '=' key on many layouts)
+		Minus = 45,
 
 		Alpha0 = 48, Alpha1, Alpha2, Alpha3, Alpha4, Alpha5, Alpha6, Alpha7, Alpha8, Alpha9,
 
 		A = 97, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z,
 
 		Delete = 127,
+		KeypadMinus = 269,
+		KeypadPlus = 270,
 		KeypadEnter = 271,
 
 		UpArrow = 273,
