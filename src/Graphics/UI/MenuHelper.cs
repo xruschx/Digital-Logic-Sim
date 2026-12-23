@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using DLS.Game;
 using Seb.Engine;
 using Seb.Helpers;
@@ -75,6 +76,29 @@ namespace DLS.Graphics
 			Bounds2D bgBounds = UI.PrevBounds;
 			DrawText(text, bgBounds.CentreLeft + Vector2.right * textPadX, Anchor.TextCentreLeft, col, bold);
 			UI.OverridePreviousBounds(bgBounds);
+		}
+
+		// Draw box with the full text above the given position. Text which is too wide for the screen is split over multiple lines (at any character).
+		public static void DrawTooltip(string text, Vector2 bottomCentre)
+		{
+			const float maxTextWidth = 90;
+			const float lineHeight = 2;
+			const float pad = 1;
+
+			float charWidth = UI.CalculateTextSize("M", Theme.FontSizeRegular, Theme.FontRegular).x; // (font is monospaced)
+			string[] lines = text.Chunk(Math.Max(1, (int)(maxTextWidth / charWidth))).Select(chars => new string(chars)).ToArray();
+			float textWidth = UI.CalculateTextSize(lines[0], Theme.FontSizeRegular, Theme.FontRegular).x;
+
+			UI.StartNewLayer();
+			Vector2 size = new(textWidth + pad * 2, lines.Length * lineHeight + pad);
+			Bounds2D bounds = Bounds2D.CreateFromCentreAndSize(bottomCentre + Vector2.up * (size.y / 2), size);
+			DrawReservedMenuPanel(UI.ReservePanel(), bounds, false);
+
+			for (int i = 0; i < lines.Length; i++)
+			{
+				Vector2 linePos = bounds.TopLeft + new Vector2(pad, -(pad + lineHeight) / 2 - i * lineHeight);
+				DrawText(lines[i], linePos, Anchor.TextCentreLeft, Color.white);
+			}
 		}
 
 		public static void DrawBackgroundOverlay()

@@ -6,6 +6,7 @@ using DLS.SaveSystem;
 using DLS.Simulation;
 using Seb.Engine;
 using Seb.Helpers;
+using Seb.Types;
 using Seb.Vis;
 using Seb.Vis.UI;
 
@@ -332,6 +333,8 @@ namespace DLS.Graphics
 			float elementOriginRight = UI.Centre.x + regionWidth / 2;
 			Vector2 wheelSize = new(16, 2.5f);
 			Vector2 pos = new(labelOriginLeft, UI.Centre.y + 4);
+			Bounds2D saveFolderPathBounds;
+
 			using (UI.BeginDisabledScope(activePopup != PopupKind.None))
 			using (UI.BeginBoundsScope(true))
 			{
@@ -367,8 +370,10 @@ namespace DLS.Graphics
 				}
 
 				pos += Vector2.down * 2.75f;
-				string saveFolderPath = SaveFolderPopup.ShortenPath(SavePaths.ProjectDataPath, regionWidth);
-				UI.DrawText(saveFolderPath, theme.FontRegular, theme.FontSizeRegular, pos, Anchor.CentreLeft, new Color(1, 1, 1, 0.5f));
+				const float pathFontSize = UIThemeLibrary.FontSizeMedium * 0.8f;
+				string saveFolderPath = SaveFolderPopup.ShortenPath(SavePaths.ProjectDataPath, regionWidth, pathFontSize);
+				UI.DrawText(saveFolderPath, theme.FontRegular, pathFontSize, pos, Anchor.TextCentreLeft, new Color(1, 1, 1, 0.5f));
+				saveFolderPathBounds = Bounds2D.CreateFromCentreAndSize(new Vector2(UI.Centre.x, pos.y), new Vector2(regionWidth, 2));
 
 				// Background panel
 				UI.ModifyPanel(backgroundPanelID, UI.GetCurrentBoundsScope().Centre, UI.GetCurrentBoundsScope().Size + Vector2.one * 3, ColHelper.MakeCol255(37, 37, 43));
@@ -379,6 +384,11 @@ namespace DLS.Graphics
 			settingsButtonGroupStates[1] = activePopup == PopupKind.None;
 
 			int buttonIndex = UI.HorizontalButtonGroup(settingsButtonGroupNames, settingsButtonGroupStates, theme.MainMenuButtonTheme, buttonPos, UI.PrevBounds.Width, UILayoutHelper.DefaultSpacing, 0, Anchor.TopLeft);
+
+			if (activePopup == PopupKind.None && UI.MouseInsideBounds(saveFolderPathBounds))
+			{
+				MenuHelper.DrawTooltip(SavePaths.ProjectDataPath, saveFolderPathBounds.CentreTop);
+			}
 
 			if (buttonIndex == 0)
 			{

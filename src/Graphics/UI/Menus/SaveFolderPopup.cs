@@ -237,17 +237,17 @@ namespace DLS.Graphics
 
 		static void ResetScroll() => UI.GetScrollbarState(ID_FoldersScrollView).scrollY = 0;
 
-		static float CalculateTextWidth(string text)
-		{
-			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
-			return UI.CalculateTextSize(text, theme.FontSizeRegular, theme.FontRegular).x;
-		}
+		static float CalculateTextWidth(string text) => CalculateTextWidth(text, DrawSettings.ActiveUITheme.FontSizeRegular);
+
+		static float CalculateTextWidth(string text, float fontSize) => UI.CalculateTextSize(text, fontSize, DrawSettings.ActiveUITheme.FontRegular).x;
 
 		// Remove characters from the start of the path until it fits in the given width (since the end is the most relevant part)
-		public static string ShortenPath(string path, float maxWidth)
+		public static string ShortenPath(string path, float maxWidth) => ShortenPath(path, maxWidth, DrawSettings.ActiveUITheme.FontSizeRegular);
+
+		public static string ShortenPath(string path, float maxWidth, float fontSize)
 		{
 			string shortened = path;
-			for (int i = 1; i < path.Length && CalculateTextWidth(shortened) > maxWidth; i++)
+			for (int i = 1; i < path.Length && CalculateTextWidth(shortened, fontSize) > maxWidth; i++)
 			{
 				shortened = "..." + path[i..];
 			}
