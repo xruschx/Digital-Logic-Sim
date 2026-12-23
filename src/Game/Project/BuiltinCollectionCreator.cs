@@ -10,7 +10,8 @@ namespace DLS.Game
 
 		static readonly ChipType[] integratedCircuits =
 		[
-			ChipType.IC_74LS173
+			ChipType.IC_74LS173,
+			ChipType.IC_74LS181
 		];
 
 		public static StarredItem[] GetDefaultStarredList()

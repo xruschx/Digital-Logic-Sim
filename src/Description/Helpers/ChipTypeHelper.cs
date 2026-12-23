@@ -34,6 +34,7 @@ namespace DLS.Description
 			{ ChipType.Buzzer, "BUZZER" },
 			// ---- Integrated Circuits ----
 			{ ChipType.IC_74LS173, "74LS173" },
+			{ ChipType.IC_74LS181, "74LS181" },
 
 			// ---- Not really chips (but convenient to treat them as such anyway) ----
 

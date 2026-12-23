@@ -50,6 +50,7 @@ namespace DLS.Description
 		Buzzer,
 
 		// ---- Integrated Circuits (74LS series) ----
-		IC_74LS173
+		IC_74LS173,
+		IC_74LS181
 	}
 }

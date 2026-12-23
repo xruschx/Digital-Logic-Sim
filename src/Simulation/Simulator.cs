@@ -531,13 +531,7 @@ namespace DLS.Simulation
 
 						if (isRisingEdge && !clear && !loadDisabled)
 						{
-							uint loadedBits = 0;
-							for (int i = 0; i < 4; i++)
-							{
-								if (chip.InputPins[firstDataPin + i].FirstBitHigh) loadedBits |= 1u << i;
-							}
-
-							chip.InternalState[storedBitsIndex] = loadedBits;
+							chip.InternalState[storedBitsIndex] = Read4BitsFromPins(chip.InputPins, firstDataPin);
 						}
 
 						for (int i = 0; i < 4; i++)
@@ -545,6 +539,45 @@ namespace DLS.Simulation
 							if (outputDisabled) PinState.SetAllDisconnected(ref chip.OutputPins[i].State);
 							else chip.OutputPins[i].State = (outputBits >> i) & 1;
 						}
+
+						break;
+					}
+				case ChipType.IC_74LS181:
+					{
+						const uint mask = 0b1111;
+
+						// Input pin order is defined in BuiltinChipCreator
+						uint notA = Read4BitsFromPins(chip.InputPins, 0);
+						uint notB = Read4BitsFromPins(chip.InputPins, 4);
+						bool s0 = chip.InputPins[8].FirstBitHigh;
+						bool s1 = chip.InputPins[9].FirstBitHigh;
+						bool s2 = chip.InputPins[10].FirstBitHigh;
+						bool s3 = chip.InputPins[11].FirstBitHigh;
+						bool logicMode = chip.InputPins[12].FirstBitHigh; // M
+						uint carryIn = chip.InputPins[13].FirstBitHigh ? 1u : 0;
+
+						// The function select inputs determine the propagate and generate signals of each bit (see logic diagram in datasheet).
+						// A bit that generates a carry always propagates as well, which means that the carry lookahead logic is equivalent to
+						// simply adding these two values together.
+						uint propagate = ~((s3 ? notA & notB : 0) | (s2 ? notA & ~notB : 0)) & mask;
+						uint generate = ~(notA | (s1 ? ~notB : 0) | (s0 ? notB : 0)) & mask;
+						uint sumWithoutCarry = propagate + generate;
+						uint sum = sumWithoutCarry + carryIn;
+
+						// Internal carries are inhibited in logic mode (this doesn't affect the carry outputs though)
+						uint result = logicMode ? propagate ^ generate : sum;
+						uint notF = ~result & mask;
+
+						for (int i = 0; i < 4; i++)
+						{
+							chip.OutputPins[i].State = (notF >> i) & 1;
+						}
+
+						// Note: A=B is an open-collector output on the real chip, but here it is driven high since there are no pull-up resistors
+						chip.OutputPins[4].State = notF == mask ? 1u : 0;
+						chip.OutputPins[5].State = sum > mask ? 1u : 0; // Cn+4
+						chip.OutputPins[6].State = sumWithoutCarry > mask ? 0 : 1u; // /G
+						chip.OutputPins[7].State = propagate == mask ? 0 : 1u; // /P
 
 						break;
 					}
@@ -560,6 +593,18 @@ namespace DLS.Simulation
 						break;
 					}
 			}
+		}
+
+		// Combine the states of four consecutive 1-bit pins into a single value (first pin is the least significant bit)
+		static uint Read4BitsFromPins(SimPin[] pins, int firstPinIndex)
+		{
+			uint value = 0;
+			for (int i = 0; i < 4; i++)
+			{
+				if (pins[firstPinIndex + i].FirstBitHigh) value |= 1u << i;
+			}
+
+			return value;
 		}
 
 		public static SimChip BuildSimChip(ChipDescription chipDesc, ChipLibrary library)

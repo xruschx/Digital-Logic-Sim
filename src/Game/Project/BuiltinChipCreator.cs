@@ -54,7 +54,8 @@ namespace DLS.Game
 				// ---- Audio ----
 				CreateBuzzer(),
 				// ---- Integrated Circuits ----
-				Create74LS173()
+				Create74LS173(),
+				Create74LS181()
 			];
 		}
 
@@ -114,6 +115,45 @@ namespace DLS.Game
 			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 12), SubChipInstance.MinChipHeightForPins(inputPins, outputPins));
 
 			return CreateBuiltinChipDescription(ChipType.IC_74LS173, size, ChipCol_IntegratedCircuit, inputPins, outputPins);
+		}
+
+		// 4-bit arithmetic logic unit. Pin names are from the datasheet (with '/' for active-low, which is displayed as a line above the name),
+		// and pin IDs are the pin numbers of the 24-pin package. The power pins are left out: 12 (GND) and 24 (VCC).
+		// Note: order of the pins must match the order used in the simulator.
+		static ChipDescription Create74LS181()
+		{
+			PinDescription[] inputPins =
+			[
+				CreatePinDescription("/A0", 2),
+				CreatePinDescription("/A1", 23),
+				CreatePinDescription("/A2", 21),
+				CreatePinDescription("/A3", 19),
+				CreatePinDescription("/B0", 1),
+				CreatePinDescription("/B1", 22),
+				CreatePinDescription("/B2", 20),
+				CreatePinDescription("/B3", 18),
+				CreatePinDescription("S0", 6),
+				CreatePinDescription("S1", 5),
+				CreatePinDescription("S2", 4),
+				CreatePinDescription("S3", 3),
+				CreatePinDescription("M", 8),
+				CreatePinDescription("Cn", 7)
+			];
+			PinDescription[] outputPins =
+			[
+				CreatePinDescription("/F0", 9),
+				CreatePinDescription("/F1", 10),
+				CreatePinDescription("/F2", 11),
+				CreatePinDescription("/F3", 13),
+				CreatePinDescription("A=B", 14),
+				CreatePinDescription("Cn+4", 16),
+				CreatePinDescription("/G", 17),
+				CreatePinDescription("/P", 15)
+			];
+
+			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 12), SubChipInstance.MinChipHeightForPins(inputPins, outputPins));
+
+			return CreateBuiltinChipDescription(ChipType.IC_74LS181, size, ChipCol_IntegratedCircuit, inputPins, outputPins);
 		}
 
 		static ChipDescription dev_CreateRAM_8()
