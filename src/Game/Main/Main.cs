@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using DLS.Description;
 using DLS.Graphics;
 using DLS.SaveSystem;
@@ -14,7 +15,7 @@ namespace DLS.Game
 	{
 		public static readonly Version DLSVersion = new(2, 1, 6);
 		public static readonly Version DLSVersion_EarliestCompatible = new(2, 0, 0);
-		public const string LastUpdatedString = "5 May 2025";
+		public static readonly string LastUpdatedString = GetBuildDateString();
 		public static AppSettings ActiveAppSettings;
 
 		public static Project ActiveProject { get; private set; }
@@ -120,6 +121,12 @@ namespace DLS.Game
 			{
 				Debug.LogError("Error opening folder: " + e.Message);
 			}
+		}
+
+		static string GetBuildDateString()
+		{
+			var buildDate = typeof(Main).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().First(a => a.Key == "BuildDate").Value;
+			return DateTime.ParseExact(buildDate ?? string.Empty, "yyyy-MM-dd", CultureInfo.InvariantCulture).ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
 		}
 
 		static Project LoadProject(string projectName) => Loader.LoadProject(projectName);

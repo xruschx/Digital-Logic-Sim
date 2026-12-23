@@ -36,4 +36,11 @@
     <None Include="Assets/Fonts/**/*.txt" Link="Licenses/Fonts/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- Store the build date in the assembly, so that it can be shown in the main menu (see Main.LastUpdatedString) -->
+  <Target Name="AddBuildDate" BeforeTargets="GetAssemblyAttributes">
+    <ItemGroup>
+      <AssemblyMetadata Include="BuildDate" Value="$([System.DateTime]::Now.ToString('yyyy-MM-dd'))" />
+    </ItemGroup>
+  </Target>
+
 </Project>
