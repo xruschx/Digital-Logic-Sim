@@ -36,6 +36,24 @@ namespace DLS.Game
 		public static bool SimNextStepShortcutTriggered => InputHelper.IsKeyDownThisFrame(KeyCode.Space) && !InputHelper.ShortcutModifierIsHeld;
 		public static bool SimPauseToggleShortcutTriggered => CtrlShortcutTriggered(KeyCode.Space);
 
+		// ---- Camera shortcuts (active for as long as the keys are held) ----
+		// Note: shift is allowed when zooming, since it's needed for typing '+' on many keyboard layouts
+		public static bool ZoomInShortcutHeld => ZoomModifierHeld && (InputHelper.IsKeyHeld(KeyCode.Plus) || InputHelper.IsKeyHeld(KeyCode.KeypadPlus));
+		public static bool ZoomOutShortcutHeld => ZoomModifierHeld && (InputHelper.IsKeyHeld(KeyCode.Minus) || InputHelper.IsKeyHeld(KeyCode.KeypadMinus));
+
+		public static Vector2 PanDirectionHeld
+		{
+			get
+			{
+				Vector2 dir = Vector2.zero;
+				if (InputHelper.IsKeyHeld(KeyCode.LeftArrow)) dir += Vector2.left;
+				if (InputHelper.IsKeyHeld(KeyCode.RightArrow)) dir += Vector2.right;
+				if (InputHelper.IsKeyHeld(KeyCode.UpArrow)) dir += Vector2.up;
+				if (InputHelper.IsKeyHeld(KeyCode.DownArrow)) dir += Vector2.down;
+				return dir;
+			}
+		}
+
 		// ---- Dev shortcuts ----
 		public static bool OpenSaveDataFolderShortcutTriggered => InputHelper.IsKeyDownThisFrame(KeyCode.O) && InputHelper.ShortcutModifierIsHeld && InputHelper.ShiftIsHeld && InputHelper.AltIsHeld;
 
@@ -48,6 +66,8 @@ namespace DLS.Game
 		public static bool StraightLineModeTriggered => InputHelper.IsKeyDownThisFrame(KeyCode.LeftShift);
 		public static bool CameraActionKeyHeld => InputHelper.AltIsHeld;
 		public static bool TakeFirstFromCollectionModifierHeld => InputHelper.ShortcutModifierIsHeld || InputHelper.AltIsHeld || InputHelper.ShiftIsHeld;
+
+		static bool ZoomModifierHeld => InputHelper.ShortcutModifierIsHeld && !InputHelper.AltIsHeld;
 
 		// ---- Helpers ----
 		// Note: on macOS, the command key can be used in place of ctrl

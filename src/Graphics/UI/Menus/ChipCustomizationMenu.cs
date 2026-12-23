@@ -32,6 +32,8 @@ namespace DLS.Graphics
 		static readonly UI.ScrollViewDrawElementFunc drawDisplayScrollEntry = DrawDisplayScroll;
 		static readonly Func<string, bool> hexStringInputValidator = ValidateHexStringInput;
 
+		public static bool IsTextInputFocused => UI.GetInputFieldState(ID_ColourHexInput).focused;
+
 		public static void OnMenuOpened()
 		{
 			DevChipInstance chip = Project.ActiveProject.ViewedChip;

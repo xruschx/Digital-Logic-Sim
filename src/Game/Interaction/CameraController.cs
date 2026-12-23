@@ -15,6 +15,8 @@ namespace DLS.Game
 
 		static readonly float zoomSpeed = 1f;
 		static readonly bool zoomToMouse = true;
+		const float keyboardPanSpeed = 1.5f; // in multiples of half the screen height per second (so independent of zoom level)
+		const float keyboardZoomSpeed = 1.5f;
 		public static readonly Vector2 zoomRange = new(0.2f, 64);
 		static Camera camera;
 		static bool isMovingCamera;
@@ -66,6 +68,7 @@ namespace DLS.Game
 
 				HandlePanInput(mouseScreenPos, mouseWorldPos);
 				HandleZoomInput(mouseScreenPos);
+				HandleKeyboardInput();
 			}
 
 			UpdateCameraState();
@@ -151,6 +154,30 @@ namespace DLS.Game
 			if (InputHelper.IsMouseUpThisFrame(MouseButton.Right))
 			{
 				isDragZoomingCamera = false;
+			}
+		}
+
+		// Pan with arrow keys, and zoom with ctrl/cmd + plus/minus. Zoom is centred on the screen, since the mouse could be anywhere.
+		static void HandleKeyboardInput()
+		{
+			float deltaTime = Mathf.Min(Time.deltaTime, 0.1f); // avoid big jumps if a frame takes very long
+
+			// While editing text, the arrow keys are used for moving the cursor
+			bool isEditingText = UIDrawer.ActiveMenu == UIDrawer.MenuType.ChipCustomization && ChipCustomizationMenu.IsTextInputFocused;
+			Vector2 panDir = KeyboardShortcuts.PanDirectionHeld;
+
+			if (CanMove && !isEditingText && panDir != Vector2.zero)
+			{
+				ContextMenu.CloseContextMenu();
+				MovePosition(panDir.normalized * (activeView.OrthoSize * keyboardPanSpeed * deltaTime));
+			}
+
+			int zoomDir = (KeyboardShortcuts.ZoomInShortcutHeld ? 1 : 0) - (KeyboardShortcuts.ZoomOutShortcutHeld ? 1 : 0);
+
+			if (CanZoom && zoomDir != 0)
+			{
+				ContextMenu.CloseContextMenu();
+				SetZoom(activeView.OrthoSize * MathF.Exp(-zoomDir * keyboardZoomSpeed * deltaTime));
 			}
 		}
 
