@@ -8,6 +8,7 @@ namespace DLS.Description
 		public int ResolutionY;
 		public FullScreenMode fullscreenMode;
 		public bool VSyncEnabled;
+		public PanKeyBindings PanKeys; // default keys are used if not set
 
 		public static AppSettings Default() =>
 			new()

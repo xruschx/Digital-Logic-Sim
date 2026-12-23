@@ -157,12 +157,13 @@ namespace DLS.Game
 			}
 		}
 
-		// Pan with arrow keys, and zoom with ctrl/cmd + plus/minus. Zoom is centred on the screen, since the mouse could be anywhere.
+		// Pan with arrow keys (or keys chosen in the preferences menu), and zoom with ctrl/cmd + plus/minus.
+		// Zoom is centred on the screen, since the mouse could be anywhere.
 		static void HandleKeyboardInput()
 		{
 			float deltaTime = Mathf.Min(Time.deltaTime, 0.1f); // avoid big jumps if a frame takes very long
 
-			// While editing text, the arrow keys are used for moving the cursor
+			// While editing text, the keys are used for typing and moving the cursor
 			bool isEditingText = UIDrawer.ActiveMenu == UIDrawer.MenuType.ChipCustomization && ChipCustomizationMenu.IsTextInputFocused;
 			Vector2 panDir = KeyboardShortcuts.PanDirectionHeld;
 

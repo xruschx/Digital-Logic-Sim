@@ -1,3 +1,4 @@
+using DLS.Description;
 using Seb.Helpers;
 using Seb.Engine;
 
@@ -46,10 +47,11 @@ namespace DLS.Game
 			get
 			{
 				Vector2 dir = Vector2.zero;
-				if (InputHelper.IsKeyHeld(KeyCode.LeftArrow)) dir += Vector2.left;
-				if (InputHelper.IsKeyHeld(KeyCode.RightArrow)) dir += Vector2.right;
-				if (InputHelper.IsKeyHeld(KeyCode.UpArrow)) dir += Vector2.up;
-				if (InputHelper.IsKeyHeld(KeyCode.DownArrow)) dir += Vector2.down;
+				PanKeyBindings keys = Main.ActiveAppSettings.PanKeys; // arrow keys by default
+				if (PanKeyHeld(keys.Left)) dir += Vector2.left;
+				if (PanKeyHeld(keys.Right)) dir += Vector2.right;
+				if (PanKeyHeld(keys.Up)) dir += Vector2.up;
+				if (PanKeyHeld(keys.Down)) dir += Vector2.down;
 				return dir;
 			}
 		}
@@ -66,6 +68,10 @@ namespace DLS.Game
 		public static bool StraightLineModeTriggered => InputHelper.IsKeyDownThisFrame(KeyCode.LeftShift);
 		public static bool CameraActionKeyHeld => InputHelper.AltIsHeld;
 		public static bool TakeFirstFromCollectionModifierHeld => InputHelper.ShortcutModifierIsHeld || InputHelper.AltIsHeld || InputHelper.ShiftIsHeld;
+
+		// Letters and numbers don't pan while a modifier is held, so that the view doesn't move when using shortcuts such as ctrl+S or shift+D
+		static bool PanKeyHeld(KeyCode key) => InputHelper.IsKeyHeld(key) && !(PanKeyBindings.IsCharacterKey(key) && AnyModifierHeld);
+		static bool AnyModifierHeld => InputHelper.CtrlIsHeld || InputHelper.ShiftIsHeld || InputHelper.AltIsHeld || InputHelper.CommandIsHeld;
 
 		static bool ZoomModifierHeld => InputHelper.ShortcutModifierIsHeld && !InputHelper.AltIsHeld;
 

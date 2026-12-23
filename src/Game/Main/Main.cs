@@ -47,6 +47,7 @@ namespace DLS.Game
 
 		public static void SaveAndApplyAppSettings(AppSettings newSettings)
 		{
+			newSettings.PanKeys = newSettings.PanKeys.ValidOrDefault();
 			// Save new settings
 			ActiveAppSettings = newSettings;
 			Saver.SaveAppSettings(newSettings);
@@ -55,6 +56,13 @@ namespace DLS.Game
 			int height = newSettings.fullscreenMode is FullScreenMode.Windowed ? newSettings.ResolutionY : FullScreenResolution.y;
 			GameHost.SetVSync(newSettings.VSyncEnabled);
 			Screen.SetResolution(width, height, newSettings.fullscreenMode);
+		}
+
+		// Save without re-applying the display settings (since that would reset the size of the window)
+		public static void SavePanKeyBindings(PanKeyBindings panKeys)
+		{
+			ActiveAppSettings.PanKeys = panKeys.ValidOrDefault();
+			Saver.SaveAppSettings(ActiveAppSettings);
 		}
 
 		public static void LoadMainMenu()
