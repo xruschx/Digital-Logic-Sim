@@ -56,6 +56,7 @@ namespace DLS.Game
 		protected override void LoadContent()
 		{
 			MacHighDpi.Enable(Window.Handle);
+			MacMenu.RemoveQuitShortcut();
 			UpdateScreenSize();
 			InputState.Init(Window);
 

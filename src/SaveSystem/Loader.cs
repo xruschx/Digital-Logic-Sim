@@ -24,6 +24,7 @@ namespace DLS.SaveSystem
 		{
 			ProjectDescription projectDescription = LoadProjectDescription(projectName);
 			ChipLibrary chipLibrary = LoadChipLibrary(projectDescription);
+			BuiltinCollectionCreator.AddMissingIntegratedCircuits(projectDescription.ChipCollections, chipLibrary);
 			return new Project(projectDescription, chipLibrary);
 		}
 

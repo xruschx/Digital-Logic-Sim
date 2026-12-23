@@ -1,3 +1,4 @@
+using System;
 using DLS.Platform;
 using Seb.Helpers.InputHandling;
 using Seb.Types;
@@ -45,6 +46,11 @@ namespace Seb.Helpers
 		public static bool ShiftIsHeld => IsKeyHeld(KeyCode.LeftShift) || IsKeyHeld(KeyCode.RightShift);
 		public static bool CtrlIsHeld => IsKeyHeld(KeyCode.LeftControl) || IsKeyHeld(KeyCode.RightControl);
 		public static bool AltIsHeld => IsKeyHeld(KeyCode.LeftAlt) || IsKeyHeld(KeyCode.RightAlt);
+		public static bool CommandIsHeld => IsKeyHeld(KeyCode.LeftCommand) || IsKeyHeld(KeyCode.RightCommand);
+
+		// Ctrl, or alternatively the command key on macOS
+		public static bool ShortcutModifierIsHeld => CtrlIsHeld || (OperatingSystem.IsMacOS() && CommandIsHeld);
+		public static readonly string ShortcutModifierName = OperatingSystem.IsMacOS() ? "Cmd" : "Ctrl";
 
 		public static bool IsKeyDownThisFrame(KeyCode key) => InputSource.IsKeyDownThisFrame(key);
 		public static bool IsKeyUpThisFrame(KeyCode key) => InputSource.IsKeyUpThisFrame(key);

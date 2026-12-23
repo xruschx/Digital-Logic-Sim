@@ -207,6 +207,12 @@ namespace DLS.Game
 				}
 			}
 
+			if (!IsPlacingOrMovingElementOrCreatingWire)
+			{
+				if (KeyboardShortcuts.CopyShortcutTriggered) CopySelectedElements();
+				else if (KeyboardShortcuts.PasteShortcutTriggered) PasteCopiedElements();
+			}
+
 			if (KeyboardShortcuts.DeleteShortcutTriggered)
 			{
 				if (IsCreatingWire)
@@ -312,13 +318,37 @@ namespace DLS.Game
 			if (elements.Count == 0) return;
 			IMoveable[] elementsToDuplicate = elements.Concat(GetNonIncludedLinkedBusElements(elements)).ToArray();
 
+			StartPlacingDuplicates(elementsToDuplicate, ActiveDevChip.Wires);
+
+			// Find element closest to mouse to use as origin point for duplicated elements
+			Vector2 mousePos = InputHelper.MousePosWorld;
+			Vector2 closestElementPos = Vector2.zero;
+			float closestDst = float.MaxValue;
+
+			foreach (IMoveable element in elementsToDuplicate)
+			{
+				Vector2 pos = element is DevPinInstance pin ? pin.HandlePosition : element.Position;
+				float dst = Vector2.Distance(pos, mousePos);
+				if (dst < closestDst)
+				{
+					closestDst = dst;
+					closestElementPos = pos;
+				}
+			}
+
+			moveElementMouseStartPos = closestElementPos;
+		}
+
+		// Start placing a copy of each of the given elements, along with any of the given wires that run between them
+		void StartPlacingDuplicates(IMoveable[] elementsToDuplicate, List<WireInstance> wires)
+		{
 			List<IMoveable> duplicatedElements = new(elementsToDuplicate.Length);
 			Dictionary<int, int> duplicatedElementIDFromOriginalID = new();
 
 			// Get description of each element, and start placing a copy of it
 			foreach (IMoveable element in elementsToDuplicate)
 			{
-				IMoveable duplicatedElement = CreateElementFromDuplicationSource(element);
+				IMoveable duplicatedElement = CreateElementFromDuplicationSource(element, IDGenerator.GenerateNewElementID(ActiveDevChip));
 				StartPlacing(duplicatedElement, element.Position, true);
 				duplicatedElement.StraightLineReferencePoint = element.Position;
 				duplicatedElements.Add(duplicatedElement);
@@ -326,12 +356,16 @@ namespace DLS.Game
 			}
 
 			LinkDuplicatedBuses(duplicatedElements, elementsToDuplicate);
+			DuplicatedWires = DuplicateWires(wires, duplicatedElements, duplicatedElementIDFromOriginalID);
+		}
 
-			// ---- Duplicate wires ----
+		// Create copies of all wires for which the elements at both ends have been duplicated
+		List<WireInstance> DuplicateWires(List<WireInstance> wires, List<IMoveable> duplicatedElements, Dictionary<int, int> duplicatedElementIDFromOriginalID)
+		{
+			List<WireInstance> duplicatedWires = new();
 			Dictionary<WireInstance, WireInstance> duplicatedWireFromOriginal = new();
-			DuplicatedWires.Clear();
 
-			foreach (WireInstance wire in ActiveDevChip.Wires)
+			foreach (WireInstance wire in wires)
 			{
 				bool wireSourceHasBeenDuplicated = duplicatedElementIDFromOriginalID.TryGetValue(wire.SourcePin.Address.PinOwnerID, out int sourceID);
 				bool wireTargetHasBeenDuplicated = duplicatedElementIDFromOriginalID.TryGetValue(wire.TargetPin.Address.PinOwnerID, out int targetID);
@@ -341,10 +375,10 @@ namespace DLS.Game
 					PinAddress duplicatedSourcePinAddress = new(sourceID, wire.SourcePin.Address.PinID);
 					PinAddress duplicatedTargetPinAddress = new(targetID, wire.TargetPin.Address.PinID);
 
-					DevChipInstance.TryFindPin(duplicatedElements, duplicatedSourcePinAddress, out PinInstance duplicatedSourcePin);
-					DevChipInstance.TryFindPin(duplicatedElements, duplicatedTargetPinAddress, out PinInstance duplicatedTargetPin);
-
-					Debug.Assert(duplicatedSourcePin != null && duplicatedTargetPin != null, "Pins not found for duplicated wire!");
+					// Pins can be missing (or have a different size) if a chip was edited after being copied. In that case the wire is left out.
+					bool foundPins = DevChipInstance.TryFindPin(duplicatedElements, duplicatedSourcePinAddress, out PinInstance duplicatedSourcePin);
+					foundPins &= DevChipInstance.TryFindPin(duplicatedElements, duplicatedTargetPinAddress, out PinInstance duplicatedTargetPin);
+					if (!foundPins || duplicatedSourcePin.bitCount != duplicatedTargetPin.bitCount) continue;
 
 					WireInstance duplicatedConnectedSourceWire = null;
 					WireInstance duplicatedConnectedTargetWire = null;
@@ -373,30 +407,52 @@ namespace DLS.Game
 						wirePoints[i] = wire.GetWirePoint(i);
 					}
 
-					WireInstance duplicatedWire = new(sourceConnectionInfo, targetConnectionInfo, wirePoints, ActiveDevChip.Wires.Count + DuplicatedWires.Count);
+					WireInstance duplicatedWire = new(sourceConnectionInfo, targetConnectionInfo, wirePoints, ActiveDevChip.Wires.Count + duplicatedWires.Count);
 					duplicatedWireFromOriginal.Add(wire, duplicatedWire);
-					DuplicatedWires.Add(duplicatedWire);
+					duplicatedWires.Add(duplicatedWire);
 				}
 			}
 
-			// Find element closest to mouse to use as origin point for duplicated elements
-			Vector2 mousePos = InputHelper.MousePosWorld;
-			Vector2 closestElementPos = Vector2.zero;
-			float closestDst = float.MaxValue;
+			return duplicatedWires;
+		}
 
-			foreach (IMoveable element in elementsToDuplicate)
+		// Store copies of the selected elements. These are independent of the originals, so it doesn't matter if those are edited or deleted before pasting.
+		void CopySelectedElements()
+		{
+			if (SelectedElements.Count == 0) return;
+			IMoveable[] elementsToCopy = SelectedElements.Concat(GetNonIncludedLinkedBusElements(SelectedElements)).ToArray();
+
+			// IDs are left unchanged, since new ones are assigned when pasting
+			List<IMoveable> copiedElements = elementsToCopy.Select(e => CreateElementFromDuplicationSource(e, e.ID)).ToList();
+			project.CopiedElements = copiedElements.ToArray();
+			project.CopiedWires = DuplicateWires(ActiveDevChip.Wires, copiedElements, copiedElements.ToDictionary(e => e.ID, e => e.ID));
+		}
+
+		void PasteCopiedElements()
+		{
+			// Leave out chips that have since been deleted, or that can't be placed here because they contain the chip that's being edited
+			IMoveable[] elementsToPaste = project.CopiedElements.Where(CanPaste).ToArray();
+			if (elementsToPaste.Length == 0) return;
+
+			StartPlacingDuplicates(elementsToPaste, project.CopiedWires);
+
+			// Centre the pasted elements on the mouse (the location they were copied from might not be in view)
+			Vector2 min = elementsToPaste[0].Position;
+			Vector2 max = min;
+			foreach (IMoveable element in elementsToPaste)
 			{
-				Vector2 pos = element is DevPinInstance pin ? pin.HandlePosition : element.Position;
-				float dst = Vector2.Distance(pos, mousePos);
-				if (dst < closestDst)
-				{
-					closestDst = dst;
-					closestElementPos = pos;
-				}
+				min = Vector2.Min(min, element.Position);
+				max = Vector2.Max(max, element.Position);
 			}
 
-			Vector2 offset = InputHelper.MousePosWorld - closestElementPos;
-			moveElementMouseStartPos -= offset;
+			moveElementMouseStartPos = (min + max) / 2;
+
+			bool CanPaste(IMoveable element)
+			{
+				if (element is not SubChipInstance subchip) return true;
+				string chipName = subchip.Description.Name;
+				return project.chipLibrary.HasChip(chipName) && ActiveDevChip.CanAddSubchip(chipName);
+			}
 		}
 
 		void DuplicateSelectedElements()
@@ -963,10 +1019,9 @@ namespace DLS.Game
 			return elementToPlace;
 		}
 
-		IMoveable CreateElementFromDuplicationSource(IMoveable duplicationSource)
+		IMoveable CreateElementFromDuplicationSource(IMoveable duplicationSource, int instanceID)
 		{
 			IMoveable element;
-			int instanceID = IDGenerator.GenerateNewElementID(ActiveDevChip);
 
 			if (duplicationSource is DevPinInstance devPinSrc)
 			{
@@ -978,7 +1033,9 @@ namespace DLS.Game
 			{
 				SubChipDescription subChipDesc = DescriptionCreator.CreateSubChipDescription((SubChipInstance)duplicationSource);
 				subChipDesc.ID = instanceID;
-				element = new SubChipInstance(((SubChipInstance)duplicationSource).Description, subChipDesc);
+				// Get description from library, since chip may have been edited since it was copied
+				ChipDescription chipDescription = project.chipLibrary.GetChipDescription(subChipDesc.Name);
+				element = new SubChipInstance(chipDescription, subChipDesc);
 			}
 
 			return element;

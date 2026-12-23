@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using DLS.Description;
 
@@ -5,6 +6,13 @@ namespace DLS.Game
 {
 	public static class BuiltinCollectionCreator
 	{
+		public const string IntegratedCircuitsCollectionName = "74LS";
+
+		static readonly ChipType[] integratedCircuits =
+		{
+			ChipType.IC_74LS173
+		};
+
 		public static StarredItem[] GetDefaultStarredList()
 		{
 			return new StarredItem[]
@@ -54,8 +62,30 @@ namespace DLS.Game
 				),
 				CreateChipCollection("MEMORY",
 					ChipType.Rom_256x16
-				)
+				),
+				CreateChipCollection(IntegratedCircuitsCollectionName, integratedCircuits)
 			};
+		}
+
+		// Projects created before an integrated circuit was added to the game don't have it in any of their collections, so add it here.
+		// (If the player has moved it to some other collection, then it is left there)
+		public static void AddMissingIntegratedCircuits(List<ChipCollection> collections, ChipLibrary library)
+		{
+			foreach (ChipType type in integratedCircuits)
+			{
+				string chipName = ChipTypeHelper.GetName(type);
+				if (!library.IsBuiltinChip(chipName)) continue; // replaced by a custom chip with the same name
+				if (collections.Any(c => c.Chips.Any(chip => ChipDescription.NameMatch(chip, chipName)))) continue;
+
+				ChipCollection collection = collections.FirstOrDefault(c => ChipDescription.NameMatch(c.Name, IntegratedCircuitsCollectionName));
+				if (collection == null)
+				{
+					collection = new ChipCollection(IntegratedCircuitsCollectionName);
+					collections.Add(collection);
+				}
+
+				collection.Chips.Add(chipName);
+			}
 		}
 
 		static ChipCollection CreateChipCollection(string name, params ChipType[] chipTypes)

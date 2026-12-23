@@ -9,6 +9,7 @@ namespace DLS.Game
 	public static class BuiltinChipCreator
 	{
 		static readonly Color ChipCol_SplitMerge = new(0.1f, 0.1f, 0.1f); //new(0.8f, 0.8f, 0.8f);
+		static readonly Color ChipCol_IntegratedCircuit = new(0.16f, 0.2f, 0.26f);
 
 		public static ChipDescription[] CreateAllBuiltinChipDescriptions()
 		{
@@ -51,7 +52,9 @@ namespace DLS.Game
 				CreateBus(PinBitCount.Bit8),
 				CreateBusTerminus(PinBitCount.Bit8),
 				// ---- Audio ----
-				CreateBuzzer()
+				CreateBuzzer(),
+				// ---- Integrated Circuits ----
+				Create74LS173()
 			};
 		}
 
@@ -80,6 +83,37 @@ namespace DLS.Game
 			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 9), height);
 
 			return CreateBuiltinChipDescription(ChipType.Buzzer, size, col, inputPins, null, null);
+		}
+
+		// 4-bit D-type register with 3-state outputs. Pin names are from the datasheet (with '/' for active-low), and pin IDs
+		// are the pin numbers of the 16-pin package. The power pins are left out: 8 (GND) and 16 (VCC).
+		// Note: order of the pins must match the order used in the simulator.
+		static ChipDescription Create74LS173()
+		{
+			PinDescription[] inputPins =
+			{
+				CreatePinDescription("CLR", 15),
+				CreatePinDescription("M", 1),
+				CreatePinDescription("N", 2),
+				CreatePinDescription("/G1", 9),
+				CreatePinDescription("/G2", 10),
+				CreatePinDescription("CLK", 7),
+				CreatePinDescription("1D", 14),
+				CreatePinDescription("2D", 13),
+				CreatePinDescription("3D", 12),
+				CreatePinDescription("4D", 11)
+			};
+			PinDescription[] outputPins =
+			{
+				CreatePinDescription("1Q", 3),
+				CreatePinDescription("2Q", 4),
+				CreatePinDescription("3Q", 5),
+				CreatePinDescription("4Q", 6)
+			};
+
+			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 12), SubChipInstance.MinChipHeightForPins(inputPins, outputPins));
+
+			return CreateBuiltinChipDescription(ChipType.IC_74LS173, size, ChipCol_IntegratedCircuit, inputPins, outputPins);
 		}
 
 		static ChipDescription dev_CreateRAM_8()

@@ -1,3 +1,4 @@
+using Seb.Helpers;
 using System;
 using DLS.Description;
 using DLS.Game;
@@ -33,7 +34,7 @@ namespace DLS.Graphics
 
 		static readonly string[] SnappingOptions =
 		{
-			"Hold Ctrl",
+			"Hold " + InputHelper.ShortcutModifierName,
 			"If Grid Shown",
 			"Always"
 		};
@@ -64,8 +65,8 @@ namespace DLS.Graphics
 		static readonly UIHandle ID_SimFrequencyField = new("PREFS_SimTickTarget");
 		static readonly UIHandle ID_ClockSpeedInput = new("PREFS_ClockSpeed");
 
-		static readonly string showGridLabel = "Show grid" + CreateShortcutString("Ctrl+G");
-		static readonly string simStatusLabel = "Sim Status" + CreateShortcutString("Ctrl+Space");
+		static readonly string showGridLabel = "Show grid" + CreateShortcutString(InputHelper.ShortcutModifierName + "+G");
+		static readonly string simStatusLabel = "Sim Status" + CreateShortcutString("Ctrl+Space"); // (cmd+space is reserved by macOS)
 		static readonly Func<string, bool> integerInputValidator = ValidateIntegerInput;
 
 		static double simAvgTicksPerSec_delayedRefreshForUI;

@@ -26,6 +26,12 @@ namespace DLS.Game
 		public readonly ChipLibrary chipLibrary;
 
 		public ChipInteractionController controller;
+
+		// Detached copies of the elements (and the wires between them) that were last copied by the player.
+		// Stored here rather than in the controller so that they can be pasted into a different chip.
+		public IMoveable[] CopiedElements = Array.Empty<IMoveable>();
+		public List<WireInstance> CopiedWires = new();
+
 		public ProjectDescription description;
 
 		// ---- Display state ----

@@ -20,12 +20,12 @@ namespace DLS.Graphics
 
 		static readonly string[] menuButtonNames =
 		{
-			$"NEW CHIP     {shortcutTextCol}Ctrl+N",
-			$"SAVE CHIP    {shortcutTextCol}Ctrl+S",
-			$"FIND CHIP    {shortcutTextCol}Ctrl+F",
-			$"LIBRARY      {shortcutTextCol}Ctrl+L",
-			$"PREFS        {shortcutTextCol}Ctrl+P",
-			$"QUIT         {shortcutTextCol}Ctrl+Q"
+			$"NEW CHIP     {shortcutTextCol}{InputHelper.ShortcutModifierName}+N",
+			$"SAVE CHIP    {shortcutTextCol}{InputHelper.ShortcutModifierName}+S",
+			$"FIND CHIP    {shortcutTextCol}{InputHelper.ShortcutModifierName}+F",
+			$"LIBRARY      {shortcutTextCol}{InputHelper.ShortcutModifierName}+L",
+			$"PREFS        {shortcutTextCol}{InputHelper.ShortcutModifierName}+P",
+			$"QUIT         {shortcutTextCol}{InputHelper.ShortcutModifierName}+Q"
 		};
 
 		const int NewChipButtonIndex = 0;

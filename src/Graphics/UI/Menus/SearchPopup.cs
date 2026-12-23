@@ -59,7 +59,7 @@ namespace DLS.Graphics
 				foreach (string chipName in filteredChipNames)
 				{
 					// Open first openable chip on shift/control+enter
-					if ((InputHelper.ShiftIsHeld || InputHelper.CtrlIsHeld) && !Project.ActiveProject.chipLibrary.IsBuiltinChip(chipName))
+					if ((InputHelper.ShiftIsHeld || InputHelper.ShortcutModifierIsHeld) && !Project.ActiveProject.chipLibrary.IsBuiltinChip(chipName))
 					{
 						OpenChip(chipName);
 						return;
