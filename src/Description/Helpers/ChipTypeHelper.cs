@@ -32,6 +32,8 @@ namespace DLS.Description
 			{ ChipType.DisplayLED, "LED" },
 
 			{ ChipType.Buzzer, "BUZZER" },
+			// ---- Integrated Circuits ----
+			{ ChipType.IC_74LS173, "74LS173" },
 
 			// ---- Not really chips (but convenient to treat them as such anyway) ----
 

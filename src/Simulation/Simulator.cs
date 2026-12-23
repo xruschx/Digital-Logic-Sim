@@ -506,6 +506,48 @@ namespace DLS.Simulation
 					audioState.RegisterNote(freqIndex, (uint)volumeIndex);
 					break;
 				}
+				// 4-bit D-type register with 3-state outputs
+				case ChipType.IC_74LS173:
+				{
+					const int storedBitsIndex = 0;
+					const int clockOldIndex = 1;
+
+					// Input pin order is defined in BuiltinChipCreator
+					bool clear = chip.InputPins[0].FirstBitHigh;
+					bool outputDisabled = chip.InputPins[1].FirstBitHigh || chip.InputPins[2].FirstBitHigh; // M, N
+					bool loadDisabled = chip.InputPins[3].FirstBitHigh || chip.InputPins[4].FirstBitHigh; // /G1, /G2
+					bool clockHigh = chip.InputPins[5].FirstBitHigh;
+					const int firstDataPin = 6;
+
+					bool isRisingEdge = clockHigh && chip.InternalState[clockOldIndex] == 0;
+					chip.InternalState[clockOldIndex] = clockHigh ? 1u : 0;
+
+					// Clear is asynchronous, and overrides the clock
+					if (clear) chip.InternalState[storedBitsIndex] = 0;
+
+					// Newly loaded data only reaches the outputs on the next simulation step. This represents the propagation delay of the chip, and
+					// is needed for registers sharing a clock to be chained together (otherwise data could pass through several of them on a single edge)
+					uint outputBits = chip.InternalState[storedBitsIndex];
+
+					if (isRisingEdge && !clear && !loadDisabled)
+					{
+						uint loadedBits = 0;
+						for (int i = 0; i < 4; i++)
+						{
+							if (chip.InputPins[firstDataPin + i].FirstBitHigh) loadedBits |= 1u << i;
+						}
+
+						chip.InternalState[storedBitsIndex] = loadedBits;
+					}
+
+					for (int i = 0; i < 4; i++)
+					{
+						if (outputDisabled) PinState.SetAllDisconnected(ref chip.OutputPins[i].State);
+						else chip.OutputPins[i].State = (outputBits >> i) & 1;
+					}
+
+					break;
+				}
 				// ---- Bus types ----
 				default:
 				{

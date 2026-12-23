@@ -77,6 +77,11 @@ namespace DLS.Simulation
 					InternalState[i] = BitConverter.ToUInt32(randomBytes);
 				}
 			}
+			else if (ChipType is ChipType.IC_74LS173)
+			{
+				// Stored bits, clock state. Clock starts out as high so that a clock input which is already high on startup isn't seen as a rising edge
+				InternalState = new uint[] { 0, 1 };
+			}
 			// Load in serialized persistent state (rom data, etc.)
 			else if (internalState is { Length: > 0 })
 			{

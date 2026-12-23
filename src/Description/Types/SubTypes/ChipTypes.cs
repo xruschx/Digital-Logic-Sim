@@ -47,7 +47,9 @@ namespace DLS.Description
 		BusTerminus_8Bit,
 		
 		// ---- Audio ----
-		Buzzer
+		Buzzer,
 
+		// ---- Integrated Circuits (74LS series) ----
+		IC_74LS173
 	}
 }
