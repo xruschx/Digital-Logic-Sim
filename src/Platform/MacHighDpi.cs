@@ -11,11 +11,18 @@ namespace DLS.Platform
 
 		static IntPtr nsWindow;
 
+		[StructLayout(LayoutKind.Sequential)]
+		struct NSPoint
+		{
+			public double x, y;
+		}
+
 		[LibraryImport(ObjC, StringMarshalling = StringMarshalling.Utf8)] private static partial IntPtr sel_registerName(string name);
 		[LibraryImport(ObjC, StringMarshalling = StringMarshalling.Utf8)] private static partial IntPtr objc_getClass(string name);
 		[LibraryImport(ObjC, EntryPoint = "objc_msgSend")] private static partial IntPtr Send(IntPtr obj, IntPtr selector);
 		[LibraryImport(ObjC, EntryPoint = "objc_msgSend")] private static partial void SendByte(IntPtr obj, IntPtr selector, byte value);
 		[LibraryImport(ObjC, EntryPoint = "objc_msgSend")] private static partial double SendGetDouble(IntPtr obj, IntPtr selector);
+		[LibraryImport(ObjC, EntryPoint = "objc_msgSend")] private static partial NSPoint SendGetPoint(IntPtr obj, IntPtr selector);
 
 		public static void Enable(IntPtr sdlWindow)
 		{
@@ -45,6 +52,20 @@ namespace DLS.Platform
 			if (nsWindow == IntPtr.Zero) return 1;
 			double scale = SendGetDouble(nsWindow, sel_registerName("backingScaleFactor"));
 			return scale > 0 ? scale : 1;
+		}
+
+		// Get mouse position in desktop units, relative to the bottom left corner of the window's content.
+		// On displays with a notch, macOS places fullscreen windows below the notch, but SDL still reports them as being at the top
+		// of the display. The position that MonoGame calculates from that is too low, so the window has to be asked directly instead.
+		public static bool TryGetMousePosition(out double x, out double y)
+		{
+			x = y = 0;
+			if (nsWindow == IntPtr.Zero) return false;
+
+			NSPoint point = SendGetPoint(nsWindow, sel_registerName("mouseLocationOutsideOfEventStream"));
+			x = point.x;
+			y = point.y;
+			return true;
 		}
 	}
 }

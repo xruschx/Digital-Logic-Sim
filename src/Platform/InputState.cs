@@ -106,10 +106,22 @@ namespace DLS.Platform
 			pendingScroll = Vector2.zero;
 			pendingAnyDown = false;
 
-			// Convert from window coordinates (origin at top left) to pixel coordinates with origin at bottom left
-			MouseState mouse = Mouse.GetState();
+			UpdateMousePosition();
+		}
+
+		// Convert from window coordinates to pixel coordinates with origin at bottom left
+		static void UpdateMousePosition()
+		{
 			float scaleX = Screen.width / (float)Screen.windowWidth;
 			float scaleY = Screen.height / (float)Screen.windowHeight;
+
+			if (MacHighDpi.TryGetMousePosition(out double x, out double y))
+			{
+				MousePosition = new Vector2((float)x * scaleX, (float)y * scaleY);
+				return;
+			}
+
+			MouseState mouse = Mouse.GetState(); // origin at top left
 			MousePosition = new Vector2(mouse.X * scaleX, Screen.height - mouse.Y * scaleY);
 		}
 
