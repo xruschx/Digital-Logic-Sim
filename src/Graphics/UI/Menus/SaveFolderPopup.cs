@@ -50,6 +50,20 @@ namespace DLS.Graphics
 			isCopying = false;
 		}
 
+		// Projects used to be saved in a different folder by default, so offer to copy them if there are none in the new folder yet.
+		// Returns false if there is nothing to copy.
+		public static bool TryOpenForPreviousProjects()
+		{
+			if (SavePaths.PreviousDefaultProjectsPath == null || ProjectCopier.ContainsProjects(SavePaths.ProjectsPath)) return false;
+
+			ProjectCopier copier = new(SavePaths.PreviousDefaultProjectsPath, SavePaths.ProjectDataPath, SavePaths.ProjectsPath);
+			if (copier.ProjectNames.Length == 0) return false;
+
+			projectCopier = copier;
+			isCopying = false;
+			return true;
+		}
+
 		// Returns true once the popup should be closed
 		public static bool Draw() => projectCopier == null ? DrawFolderSelection() : DrawCopyProjects();
 
@@ -88,7 +102,7 @@ namespace DLS.Graphics
 				Vector2 infoPos = listTopLeft + new Vector2(TextPad, -(ListHeight + 1.75f));
 				const string infoPrefix = "Projects will be saved in: ";
 				float prefixWidth = CalculateTextWidth(infoPrefix);
-				string savePath = ShortenPath(SavePaths.GetProjectDataPath(navigator.CurrentPath), Width - TextPad * 2 - prefixWidth);
+				string savePath = ShortenPath(SavePaths.GetProjectsPathForSaveFolder(navigator.CurrentPath), Width - TextPad * 2 - prefixWidth);
 				MenuHelper.DrawText(infoPrefix + savePath, infoPos, Anchor.TextCentreLeft, Color.white);
 
 				bool hasError = !string.IsNullOrEmpty(navigator.ErrorMessage);

@@ -9,22 +9,49 @@ namespace DLS.SaveSystem
 		public const string ProjectFileName = "ProjectDescription.json";
 
 		// The app settings are always stored here, since they contain the location of the save folder chosen by the user.
-		public static readonly string DefaultDataPath = AppInfo.PersistentDataPath;
-		public static readonly string AppSettingsPath = Path.Combine(DefaultDataPath, "AppSettings.json");
+		// Projects used to be stored here by default as well.
+		static readonly string userDataPath = AppInfo.PersistentDataPath;
+		public static readonly string AppSettingsPath = Path.Combine(userDataPath, "AppSettings.json");
+
+		// By default, projects are stored next to the app, in "projects/save" (unless a data path was given on startup).
+		static readonly string appFolderDataPath = Path.Combine(AppInfo.AppFolderPath, "projects");
+		static readonly string defaultDataPath = string.IsNullOrEmpty(AppInfo.DataPathOverride) ? appFolderDataPath : userDataPath;
 
 		// Path to the folder containing all project data. This is the default data path, unless the user has chosen a different save folder.
-		public static string ProjectDataPath { get; private set; } = DefaultDataPath;
+		public static string ProjectDataPath { get; private set; } = defaultDataPath;
 
 		// Path to save folder for all projects
-		public static string ProjectsPath => Path.Combine(ProjectDataPath, "Projects");
+		public static string ProjectsPath => GetProjectsPath(ProjectDataPath);
 		public static string DeletedProjectsPath => Path.Combine(ProjectDataPath, "Deleted Projects");
 
 		public static void EnsureDirectoryExists(string directoryPath) => Directory.CreateDirectory(directoryPath);
 
-		// Get the path at which project data is stored for the given save folder (null or empty for the default location).
-		public static string GetProjectDataPath(string saveFolder)
+		// The previous default location of the projects, if the current default location is in use (otherwise null)
+		public static string PreviousDefaultProjectsPath => ProjectDataPath == appFolderDataPath ? GetProjectsPath(userDataPath) : null;
+
+		static string GetProjectsPath(string dataPath) => Path.Combine(dataPath, dataPath == appFolderDataPath ? "save" : "Projects");
+
+		// Get the path at which projects would be stored for the given save folder (null or empty for the default location).
+		public static string GetProjectsPathForSaveFolder(string saveFolder) => GetProjectsPath(GetProjectDataPath(saveFolder));
+
+		// True if the given folder is the default location, or the folder inside of it which contains the projects.
+		public static bool IsDefaultSaveFolder(string saveFolder)
 		{
-			if (string.IsNullOrEmpty(saveFolder)) return DefaultDataPath;
+			return string.IsNullOrEmpty(saveFolder) || IsSameFolder(saveFolder, defaultDataPath) || IsSameFolder(saveFolder, GetProjectsPath(defaultDataPath));
+		}
+
+		static bool IsSameFolder(string pathA, string pathB)
+		{
+			StringComparison comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+			return string.Equals(Normalize(pathA), Normalize(pathB), comparison);
+
+			static string Normalize(string path) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+		}
+
+		// Get the path at which project data is stored for the given save folder (null or empty for the default location).
+		static string GetProjectDataPath(string saveFolder)
+		{
+			if (IsDefaultSaveFolder(saveFolder)) return defaultDataPath;
 
 			// If the user has picked an existing data folder, then use it directly (instead of creating another one inside of it)
 			string folderName = Path.GetFileName(Path.TrimEndingDirectorySeparator(saveFolder));
@@ -38,7 +65,14 @@ namespace DLS.SaveSystem
 			// Don't create a missing folder, since it might be on a drive that isn't currently connected
 			if (!string.IsNullOrEmpty(saveFolder) && !Directory.Exists(saveFolder)) throw new DirectoryNotFoundException("Folder not found: " + saveFolder);
 
-			string dataPath = GetProjectDataPath(saveFolder);
+			SetProjectDataPath(GetProjectDataPath(saveFolder));
+		}
+
+		// For when the default location can't be used (for example if the app is in a folder that requires administrator rights).
+		public static void UseFallbackLocation() => SetProjectDataPath(userDataPath);
+
+		static void SetProjectDataPath(string dataPath)
+		{
 			EnsureDirectoryExists(dataPath);
 			EnsureCanWriteTo(dataPath);
 

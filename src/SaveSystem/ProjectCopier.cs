@@ -64,6 +64,8 @@ namespace DLS.SaveSystem
 			}
 		}
 
+		public static bool ContainsProjects(string projectsPath) => FindProjectNames(projectsPath).Length > 0;
+
 		static string[] FindProjectNames(string projectsPath)
 		{
 			try

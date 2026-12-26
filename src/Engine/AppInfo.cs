@@ -20,7 +20,10 @@ namespace Seb.Engine
 
 		public static event Action QuitRequested;
 
-		// This is the same location that the original Unity version of the app used, so that existing projects will be found.
+		// Folder containing the app itself
+		public static string AppFolderPath => AppContext.BaseDirectory;
+
+		// This is the same location that the original Unity version of the app used, so that existing settings and projects will be found.
 		public static string PersistentDataPath
 		{
 			get

@@ -78,11 +78,24 @@ namespace DLS.DigitalLogicSim
 			{
 				SavePaths.SetSaveFolder(saveFolder);
 			}
-			catch (Exception e) when (!string.IsNullOrEmpty(saveFolder))
+			catch (Exception e)
 			{
 				Debug.LogError("Save folder is not available: " + e.Message);
-				UnavailableSaveFolder = saveFolder;
+				UnavailableSaveFolder = string.IsNullOrEmpty(saveFolder) ? SavePaths.ProjectsPath : saveFolder;
+				UseDefaultSaveFolder();
+			}
+		}
+
+		static void UseDefaultSaveFolder()
+		{
+			try
+			{
 				SavePaths.SetSaveFolder(null);
+			}
+			catch (Exception e)
+			{
+				Debug.LogError("Default save folder is not available: " + e.Message);
+				SavePaths.UseFallbackLocation();
 			}
 		}
 
@@ -93,7 +106,7 @@ namespace DLS.DigitalLogicSim
 			try
 			{
 				SavePaths.SetSaveFolder(saveFolder);
-				ActiveAppSettings.SaveFolder = saveFolder;
+				ActiveAppSettings.SaveFolder = SavePaths.IsDefaultSaveFolder(saveFolder) ? null : saveFolder; // (so that the app folder can be moved)
 				Saver.SaveAppSettings(ActiveAppSettings);
 				UnavailableSaveFolder = null;
 				error = string.Empty;

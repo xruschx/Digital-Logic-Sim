@@ -157,7 +157,7 @@ namespace DLS.Graphics
 		public static void OnMenuOpened()
 		{
 			activeMenuScreen = MenuScreen.Main;
-			activePopup = PopupKind.None;
+			activePopup = SaveFolderPopup.TryOpenForPreviousProjects() ? PopupKind.SaveFolder : PopupKind.None;
 			selectedProjectIndex = -1;
 		}
 
@@ -175,7 +175,7 @@ namespace DLS.Graphics
 				Vector2 warningPos = UI.CentreBottom + Vector2.up * 8.5f;
 				string path = SaveFolderPopup.ShortenPath(Main.UnavailableSaveFolder, 60);
 				UI.DrawText("Save folder is not available: " + path, theme.FontRegular, theme.FontSizeRegular, warningPos, Anchor.Centre, Color.yellow);
-				UI.DrawText("Projects from the default folder are shown instead.", theme.FontRegular, theme.FontSizeRegular, warningPos + Vector2.down * 2, Anchor.Centre, Color.yellow);
+				UI.DrawText("Using this folder instead: " + SaveFolderPopup.ShortenPath(SavePaths.ProjectsPath, 60), theme.FontRegular, theme.FontSizeRegular, warningPos + Vector2.down * 2, Anchor.Centre, Color.yellow);
 			}
 
 			if (buttonIndex == 0 || KeyboardShortcuts.MainMenu_NewProjectShortcutTriggered) // New project
@@ -391,7 +391,7 @@ namespace DLS.Graphics
 
 				pos += Vector2.down * 2.75f;
 				const float pathFontSize = UIThemeLibrary.FontSizeMedium * 0.8f;
-				string saveFolderPath = SaveFolderPopup.ShortenPath(SavePaths.ProjectDataPath, regionWidth, pathFontSize);
+				string saveFolderPath = SaveFolderPopup.ShortenPath(SavePaths.ProjectsPath, regionWidth, pathFontSize);
 				UI.DrawText(saveFolderPath, theme.FontRegular, pathFontSize, pos, Anchor.TextCentreLeft, new Color(1, 1, 1, 0.5f));
 				saveFolderPathBounds = Bounds2D.CreateFromCentreAndSize(new Vector2(UI.Centre.x, pos.y), new Vector2(regionWidth, 2));
 
@@ -407,7 +407,7 @@ namespace DLS.Graphics
 
 			if (activePopup == PopupKind.None && UI.MouseInsideBounds(saveFolderPathBounds))
 			{
-				MenuHelper.DrawTooltip(SavePaths.ProjectDataPath, saveFolderPathBounds.CentreTop, Anchor.CentreBottom);
+				MenuHelper.DrawTooltip(SavePaths.ProjectsPath, saveFolderPathBounds.CentreTop, Anchor.CentreBottom);
 			}
 
 			if (buttonIndex == 0)
