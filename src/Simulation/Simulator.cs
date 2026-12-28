@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using DLS.Description;
 using DLS.DigitalLogicSim;
+using DLS.Simulation.Electrical;
 using Random = System.Random;
 
 namespace DLS.Simulation
@@ -21,6 +22,7 @@ namespace DLS.Simulation
 		// Every n frames the simulation permits some random modifications to traversal order of sequential chips (to randomize outcome of race conditions)
 		public static bool canDynamicReorderThisFrame;
 
+		static readonly Circuit circuit = new();
 		static SimChip prevRootSimChip;
 		static double elapsedSecondsOld;
 		static double deltaTime;
@@ -30,6 +32,7 @@ namespace DLS.Simulation
 		static readonly ConcurrentQueue<SimModifyCommand> modificationQueue = new();
 
 		// ---- Simulation outline ----
+		// (Note: transistors and resistors are simulated separately at the start of each step, see Circuit)
 		// 1) Forward the initial player-controlled input states to all connected pins.
 		// 2) Loop over all subchips not yet processed this frame, and process them if they are ready (i.e. all input pins have received all their inputs)
 		//    * Note: this means that the input pins must be aware of how many input connections they have (pins choose randomly between conflicting inputs)
@@ -75,6 +78,10 @@ namespace DLS.Simulation
 					// Possible for sim to be temporarily out of sync since running on separate threads, so just ignore failure to find pin.
 				}
 			}
+
+			// Simulate electrical components (these provide the digital chips with their inputs, so must be done first)
+			if (needsOrderPass) circuit.Rebuild(rootSimChip);
+			circuit.Step();
 
 			// Process
 			if (needsOrderPass)

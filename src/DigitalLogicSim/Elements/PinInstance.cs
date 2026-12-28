@@ -2,6 +2,7 @@ using System;
 using DLS.Description;
 using DLS.Graphics;
 using DLS.Simulation;
+using DLS.Simulation.Electrical;
 using Seb.Engine;
 
 namespace DLS.DigitalLogicSim
@@ -13,6 +14,9 @@ namespace DLS.DigitalLogicSim
 		public readonly PinBitCount bitCount;
 		public readonly bool IsBusPin;
 		public readonly bool IsSourcePin;
+
+		// Pins of electrical components can be used as either end of a wire
+		public readonly bool IsBidirectional;
 
 		// Pin may be attached to a chip or a devPin as its parent
 		public readonly IMoveable parent;
@@ -34,6 +38,7 @@ namespace DLS.DigitalLogicSim
 			Colour = desc.Colour;
 
 			IsBusPin = parent is SubChipInstance { IsBus: true };
+			IsBidirectional = parent is SubChipInstance subChip && ElectricalState.IsElectricalType(subChip.ChipType);
 			faceRight = isSourcePin;
 			PinState.SetAllDisconnected(ref State);
 		}

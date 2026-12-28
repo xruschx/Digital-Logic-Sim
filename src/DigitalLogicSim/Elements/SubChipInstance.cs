@@ -4,6 +4,8 @@ using System.Linq;
 using DLS.Description;
 using DLS.Graphics;
 using DLS.SaveSystem;
+using DLS.Simulation;
+using DLS.Simulation.Electrical;
 using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;
@@ -28,6 +30,8 @@ namespace DLS.DigitalLogicSim
 		public readonly string MultiLineName;
 		public readonly PinInstance[] OutputPins;
 		public string activationKeyString; // input char for the 'key chip' type (stored as string to avoid allocating when drawing)
+		public string resistanceString; // displayed on resistors
+		public bool IsDamaged; // transistor has been overloaded (updated from simulation)
 		public string Label;
 
 		public SubChipInstance(ChipDescription description, SubChipDescription subChipDesc)
@@ -73,6 +77,8 @@ namespace DLS.DigitalLogicSim
 					}
 				}
 			}
+
+			if (ChipType == ChipType.Resistor) SetResistance(InternalData[ResistorChip.ResistanceIndex]);
 
 			PinInstance[] CreatePinInstances(PinDescription[] pinDescriptions, bool isInputPin)
 			{
@@ -132,6 +138,13 @@ namespace DLS.DigitalLogicSim
 			if (ChipType != ChipType.Key) throw new InvalidOperationException("Expected KeyChip type, but instead got: " + ChipType);
 			activationKeyString = c.ToString();
 			InternalData[0] = c;
+		}
+
+		public void SetResistance(uint ohms)
+		{
+			if (ChipType != ChipType.Resistor) throw new InvalidOperationException("Expected resistor, but instead got: " + ChipType);
+			InternalData[ResistorChip.ResistanceIndex] = ohms;
+			resistanceString = ElectricalUnits.FormatResistance(ohms);
 		}
 
 		public void UpdatePinLayout()

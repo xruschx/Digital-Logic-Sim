@@ -14,6 +14,7 @@ namespace DLS.Description
 		// ROM: stores memory contents
 		// BUS: stores id of linked bus pair (origin/terminus), and horizontal flip value (0 = no, 1 = yes)
 		// KEY: stores bound key code
+		// RESISTOR: stores resistance in ohms
 		// Otherwise is null
 		public uint[] InternalData;
 

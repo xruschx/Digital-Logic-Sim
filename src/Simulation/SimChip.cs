@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using DLS.Description;
+using DLS.Simulation.Electrical;
 
 namespace DLS.Simulation
 {
@@ -13,6 +14,7 @@ namespace DLS.Simulation
 		// (can also be used for other arbitrary chip-specific data)
 		public readonly uint[] InternalState = [];
 		public readonly bool IsBuiltin;
+		public readonly bool IsElectrical; // transistor or resistor (see Circuit)
 
 		// Simulation behaviour (null for custom chips, since these are simulated by processing their subchips)
 		public readonly IBuiltinChip BuiltinChip;
@@ -36,6 +38,7 @@ namespace DLS.Simulation
 			ID = id;
 			ChipType = desc.ChipType;
 			IsBuiltin = ChipType != ChipType.Custom;
+			IsElectrical = ElectricalState.IsElectricalType(ChipType);
 
 			// ---- Create pins (don't allocate unnecessarily as very many sim chips maybe created!) ----
 			if (desc.InputPins.Length > 0)
@@ -85,10 +88,14 @@ namespace DLS.Simulation
 				OutputPins[i].PropagateSignal();
 			}
 
+			// Pins of electrical components are bidirectional
+			if (IsElectrical) Sim_PropagateInputs();
+
 			numInputsReady = 0; // Reset for next frame
 		}
 
-		public bool Sim_IsReady() => numInputsReady == numConnectedInputs;
+		// (note: the state of electrical components has already been determined before processing the digital chips)
+		public bool Sim_IsReady() => IsElectrical || numInputsReady == numConnectedInputs;
 
 		public (bool success, SimChip chip) TryGetSubChipFromID(int id)
 		{

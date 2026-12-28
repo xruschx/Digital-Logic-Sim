@@ -22,6 +22,12 @@ namespace DLS.Simulation
 		public int numInputConnections;
 		public int numInputsReceivedThisFrame;
 
+		// ---- Only used for pins that are connected to an electrical component (see Circuit) ----
+		public bool IsSolved; // state is determined by the circuit, rather than by the received inputs
+		public bool IsElectricalDriver; // digital output, which determines the voltage in the circuit
+		public uint SolvedState;
+		public int CircuitIndex;
+
 		public SimPin(int id, bool isInput, SimChip parentChip)
 		{
 			this.parentChip = parentChip;
@@ -32,6 +38,10 @@ namespace DLS.Simulation
 
 			PinState.SetAllDisconnected(ref State);
 		}
+
+		// State of the wire that this pin is connected to. (Can be different from the pin's own state if that is
+		// disconnected, for example if there's a pull-up resistor)
+		public uint DisplayState => IsSolved ? SolvedState : State;
 
 		public bool FirstBitHigh => PinState.FirstBitHigh(State);
 
@@ -85,7 +95,11 @@ namespace DLS.Simulation
 
 			bool set;
 
-			if (numInputsReceivedThisFrame > 0)
+			if (IsSolved)
+			{
+				set = numInputsReceivedThisFrame == 0;
+			}
+			else if (numInputsReceivedThisFrame > 0)
 			{
 				// Has already received input this frame, so choose at random whether to accept conflicting input.
 				// Note: for multi-bit pins, this choice is made identically for all bits, rather than individually.

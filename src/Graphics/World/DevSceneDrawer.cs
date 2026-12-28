@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using DLS.Description;
 using DLS.DigitalLogicSim;
 using DLS.Simulation;
+using DLS.Simulation.Electrical;
 using Seb.Engine;
 using Seb.Helpers;
 using Seb.Types;
@@ -115,6 +116,12 @@ namespace DLS.Graphics
 
 					DrawSubChipLabel(subchip);
 				}
+			}
+
+			// -- Draw measured values of electrical component under mouse --
+			if (InteractionState.ElementUnderMouse is SubChipInstance hoveredChip && ElectricalState.IsElectricalType(hoveredChip.ChipType) && !controller.IsPlacingOrMovingElementOrCreatingWire)
+			{
+				DrawElectricalReadings(hoveredChip, chip.SimChip.TryGetSubChipFromID(hoveredChip.ID).chip);
 			}
 
 			// -- Draw name of pin under mouse (when mode is set to hover) --
@@ -232,6 +239,23 @@ namespace DLS.Graphics
 			Draw.Text(font, text, FontSizePinLabel, centre, Anchor.TextFirstLineCentre, Color.white);
 		}
 
+		static void DrawElectricalReadings(SubChipInstance chip, SimChip sim)
+		{
+			if (sim == null) return;
+
+			Vector2 pos = chip.Position + Vector2.up * (chip.Size.y / 2 + 0.2f);
+			string[] lines = ElectricalReadings.GetText(sim);
+
+			// Draw from bottom to top
+			for (int i = lines.Length - 1; i >= 0; i--)
+			{
+				Vector2 size = Draw.CalculateTextBoundsSize(lines[i], FontSizePinLabel, FontBold) + LabelBackgroundPadding;
+				Draw.Quad(pos, size, ActiveTheme.PinLabelCol);
+				Draw.Text(FontBold, lines[i], FontSizePinLabel, pos, Anchor.TextFirstLineCentre, Color.white);
+				pos += Vector2.up * size.y;
+			}
+		}
+
 		public static void DrawPinDecValue(DevPinInstance pin)
 		{
 			if (pin.pinValueDisplayMode == PinValueDisplayMode.Off) return;
@@ -282,6 +306,8 @@ namespace DLS.Graphics
 				if (PinState.FirstBitHigh(subchip.OutputPins[0].State)) chipCol = Color.white;
 			}
 
+			if (subchip.IsDamaged) chipCol = new Color(0.8f, 0.15f, 0.1f);
+
 			Color outlineCol = GetChipOutlineCol(chipCol);
 			bool useBlackText = ColHelper.ShouldUseBlackText(chipCol);
 
@@ -321,8 +347,9 @@ namespace DLS.Graphics
 			if (isKeyChip || desc.NameLocation != NameDisplayLocation.Hidden)
 			{
 				// Display on single line if name fits comfortably, otherwise use 'formatted' version (split across multiple lines)
-				string displayName = isKeyChip ? subchip.activationKeyString : subchip.MultiLineName;
-				if (Draw.CalculateTextBoundsSize(subchip.Description.Name, FontSizeChipName, FontBold).x < subchip.Size.x - PinRadius * 2.5f)
+				string fixedName = isKeyChip ? subchip.activationKeyString : subchip.resistanceString;
+				string displayName = fixedName ?? subchip.MultiLineName;
+				if (fixedName == null && Draw.CalculateTextBoundsSize(subchip.Description.Name, FontSizeChipName, FontBold).x < subchip.Size.x - PinRadius * 2.5f)
 				{
 					displayName = subchip.Description.Name;
 				}

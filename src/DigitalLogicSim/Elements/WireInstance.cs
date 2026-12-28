@@ -119,29 +119,41 @@ namespace DLS.DigitalLogicSim
 
 			// If wire connection started out at another wire, it is not known (until now when we have the end pin) whether that
 			// initial connection should be to the source or target pin of that wire (so correct if needed)
+			bool firstIsSource = FirstConnectionIsSource(FirstConnectionInfo, endPin, connection.connectedWire);
 			ConnectionInfo correctedFirstConnection = FirstConnectionInfo;
-			if (FirstConnectionInfo.pin.IsSourcePin == endPin.IsSourcePin) // same type, must fix
+			if (FirstConnectionInfo.IsConnectedAtWire)
 			{
-				Debug.Assert(FirstConnectionInfo.IsConnectedAtWire, "Connection is source->source or target->target, but connection didn't start from wire?!");
-				if (endPin.IsSourcePin) correctedFirstConnection.pin = GetBusCorrectedTargetPin(FirstConnectionInfo.connectedWire);
-				else correctedFirstConnection.pin = FirstConnectionInfo.connectedWire.SourcePin;
+				WireInstance firstWire = FirstConnectionInfo.connectedWire;
+				correctedFirstConnection.pin = firstIsSource ? firstWire.SourcePin : GetBusCorrectedTargetPin(firstWire);
 			}
 
-			if (endPin.IsSourcePin)
+			if (firstIsSource)
+			{
+				SourceConnectionInfo = correctedFirstConnection;
+				TargetConnectionInfo = connection;
+			}
+			else
 			{
 				// If started placing wire from the target pin, flip the wire points around so always flow from source to target
 				WirePoints.Reverse();
 				TargetConnectionInfo = correctedFirstConnection;
 				SourceConnectionInfo = connection;
 			}
-			else
-			{
-				SourceConnectionInfo = correctedFirstConnection;
-				TargetConnectionInfo = connection;
-			}
 
 			originalWireConnectionPoint = SourceConnectionInfo.IsConnectedAtWire ? SourceConnectionInfo.connectionPoint : TargetConnectionInfo.connectionPoint;
 			ConnectedWireRecursionDepth = CalculateConnectedWireRecursionDepth(this);
+		}
+
+		// Determine the direction of a wire from the things it's connected to at either end.
+		// Note: if the wire ends at another wire, then the end pin is not needed.
+		public static bool FirstConnectionIsSource(ConnectionInfo first, PinInstance endPin, WireInstance endWire)
+		{
+			// Bidirectional pins receive the signal of the wire they're connected to, except for buses, which must be given their signal
+			if (first.IsConnectedAtWire) return endPin.IsBidirectional ? !first.connectedWire.IsBusWire : !endPin.IsSourcePin;
+			if (endWire != null) return first.pin.IsBidirectional ? endWire.IsBusWire : first.pin.IsSourcePin;
+
+			if (first.pin.IsBidirectional) return endPin.IsBidirectional || !endPin.IsSourcePin;
+			return first.pin.IsSourcePin;
 		}
 
 		Vector2 GetAttachmentPoint(ConnectionInfo connection)

@@ -69,7 +69,8 @@ namespace DLS.DigitalLogicSim
 		public bool CanCompleteWireConnection(WireInstance wireToConnectTo, out PinInstance endPin)
 		{
 			// If we're joining this wire to an existing wire, choose the appropriate source/target pin from that wire to connect to
-			endPin = WireToPlace.FirstPin.IsSourcePin ? wireToConnectTo.TargetPin_BusCorrected : wireToConnectTo.SourcePin;
+			bool firstIsSource = WireToPlace.FirstConnectionInfo.IsConnectedAtWire || WireInstance.FirstConnectionIsSource(WireToPlace.FirstConnectionInfo, null, wireToConnectTo);
+			endPin = firstIsSource ? wireToConnectTo.TargetPin_BusCorrected : wireToConnectTo.SourcePin;
 			return CanCompleteWireConnection(endPin, wireToConnectTo);
 		}
 
@@ -91,12 +92,15 @@ namespace DLS.DigitalLogicSim
 			if (connectingFromWire || connectingToWire)
 			{
 				PinInstance pinConnection = connectingToWire ? startPin : endPin;
-				if (pinConnection.IsSourcePin && !wireConnection.IsBusWire) return false;
+				if (pinConnection.IsSourcePin && !pinConnection.IsBidirectional && !wireConnection.IsBusWire) return false;
 			}
+
+			// Don't allow connecting a (bidirectional) pin to itself
+			if (startPin == endPin) return false;
 
 			// Ensure connection is between a source and a target pin
 			// (note: if connection starts or ends at a wire then it's valid regardless, since we can just pick source/target pin from that wire as needed)
-			bool hasSourceAndTarget = startPin.IsSourcePin != endPin.IsSourcePin || connectingFromWire || connectingToWire;
+			bool hasSourceAndTarget = startPin.IsSourcePin != endPin.IsSourcePin || startPin.IsBidirectional || endPin.IsBidirectional || connectingFromWire || connectingToWire;
 			if (!hasSourceAndTarget || endPin.bitCount != startPin.bitCount) return false;
 
 			// Only allow connecting bus origin and terminus if they are linked together (i.e. were created together at same time; rather than any random pair)

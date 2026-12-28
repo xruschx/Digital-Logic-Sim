@@ -18,6 +18,7 @@ namespace DLS.Graphics
 			RebindKeyChip,
 			RomEdit,
 			PulseEdit,
+			ResistorEdit,
 			UnsavedChanges,
 			Search,
 			ChipLabelPopup
@@ -84,6 +85,7 @@ namespace DLS.Graphics
 			else if (menuToDraw == MenuType.Search) SearchPopup.DrawMenu();
 			else if (menuToDraw == MenuType.ChipLabelPopup) ChipLabelMenu.DrawMenu();
 			else if (menuToDraw == MenuType.PulseEdit) PulseEditMenu.DrawMenu();
+			else if (menuToDraw == MenuType.ResistorEdit) ResistorEditMenu.DrawMenu();
 			else
 			{
 				if (showSimPausedBanner) SimPausedUI.DrawPausedBanner();
@@ -115,6 +117,7 @@ namespace DLS.Graphics
 				else if (ActiveMenu == MenuType.Search) SearchPopup.OnMenuOpened();
 				else if (ActiveMenu == MenuType.ChipLabelPopup) ChipLabelMenu.OnMenuOpened();
 				else if (ActiveMenu == MenuType.PulseEdit) PulseEditMenu.OnMenuOpened();
+				else if (ActiveMenu == MenuType.ResistorEdit) ResistorEditMenu.OnMenuOpened();
 
 				if (InInputBlockingMenu() && Project.ActiveProject != null && Project.ActiveProject.controller != null)
 				{

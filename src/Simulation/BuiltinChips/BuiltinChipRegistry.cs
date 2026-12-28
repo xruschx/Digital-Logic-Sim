@@ -62,7 +62,10 @@ namespace DLS.Simulation
 			new IC74LS181Chip(),
 			new IC74189Chip(),
 			new IC74LS245Chip(),
-			new IC74LS273Chip()
+			new IC74LS273Chip(),
+			// ---- Electrical Components ----
+			new BC547Chip(),
+			new ResistorChip()
 		];
 
 		static readonly Dictionary<ChipType, IBuiltinChip> chipsByType = All.ToDictionary(chip => chip.ChipType);

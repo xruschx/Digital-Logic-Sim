@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using DLS.Description;
 using DLS.DigitalLogicSim;
+using DLS.Simulation;
 using Seb.Engine;
 using Random = System.Random;
 
@@ -87,6 +88,7 @@ namespace DLS.SaveSystem
 				ChipType.Key => ['K'], // Key binding
 				ChipType.Pulse => [50, 0, 0], // Pulse width, ticks remaining, input state old
 				ChipType.DisplayLED => [0], // LED colour
+				ChipType.Resistor => [ResistorChip.DefaultResistance], // Resistance in ohms
 				_ => ChipTypeHelper.IsBusType(type) ? new uint[2] : null
 			};
 		}

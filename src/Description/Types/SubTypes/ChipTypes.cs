@@ -64,6 +64,10 @@ namespace DLS.Description
 		IC_74LS161,
 		IC_74189,
 		IC_74LS245,
-		IC_74LS273
+		IC_74LS273,
+
+		// ---- Electrical Components ----
+		BC547,
+		Resistor
 	}
 }

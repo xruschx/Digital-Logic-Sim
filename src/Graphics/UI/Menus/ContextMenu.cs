@@ -76,6 +76,13 @@ namespace DLS.Graphics
 			deleteEntry
 		];
 
+		static readonly MenuEntry[] entries_builtinResistor =
+		[
+			new(Format("EDIT"), OpenResistorEditMenu, CanEditCurrentChip),
+			labelChipEntry,
+			deleteEntry
+		];
+
 
 		static readonly MenuEntry[] entries_subChipOutput = pinColEntries;
 
@@ -181,6 +188,7 @@ namespace DLS.Graphics
 							if (subChip.ChipType is ChipType.Key) activeContextMenuEntries = entries_builtinKeySubchip;
 							else if (ChipTypeHelper.IsRomType(subChip.ChipType)) activeContextMenuEntries = entries_builtinRomSubchip;
 							else if (subChip.ChipType is ChipType.Pulse) activeContextMenuEntries = entries_builtinPulseChip;
+							else if (subChip.ChipType is ChipType.Resistor) activeContextMenuEntries = entries_builtinResistor;
 							else if (ChipTypeHelper.IsBusType(subChip.ChipType)) activeContextMenuEntries = entries_builtinBus;
 							else if (subChip.ChipType == ChipType.DisplayLED) activeContextMenuEntries = entries_builtinLED;
 							else activeContextMenuEntries = entries_builtinSubchip;
@@ -401,6 +409,8 @@ namespace DLS.Graphics
 		static void OpenRomEditMenu() => UIDrawer.SetActiveMenu(UIDrawer.MenuType.RomEdit);
 
 		static void OpenPulseEditMenu() => UIDrawer.SetActiveMenu(UIDrawer.MenuType.PulseEdit);
+
+		static void OpenResistorEditMenu() => UIDrawer.SetActiveMenu(UIDrawer.MenuType.ResistorEdit);
 
 		static bool CanEditCurrentChip() => Project.ActiveProject.CanEditViewedChip;
 

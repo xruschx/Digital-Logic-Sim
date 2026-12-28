@@ -307,6 +307,14 @@ namespace DLS.DigitalLogicSim
 			chip.InternalData[0] = widthNew;
 		}
 
+		// Resistance of resistor (in ohms) has been changed, so simulation must be updated
+		public void NotifyResistanceChanged(SubChipInstance resistor, uint resistance)
+		{
+			SimChip simChip = rootSimChip.GetSubChipFromID(resistor.ID);
+			simChip.InternalState[ResistorChip.ResistanceIndex] = resistance;
+			resistor.SetResistance(resistance);
+		}
+
 		// Rom has been edited, so simulation must be updated
 		public void NotifyRomContentsEdited(SubChipInstance romChip)
 		{

@@ -4,6 +4,7 @@ using System.Linq;
 using DLS.Description;
 using DLS.SaveSystem;
 using DLS.Simulation;
+using DLS.Simulation.Electrical;
 using Seb.Engine;
 
 namespace DLS.DigitalLogicSim
@@ -429,7 +430,7 @@ namespace DLS.DigitalLogicSim
 						if (devPin.IsInputPin && !updateInputPins) continue;
 
 						SimPin simPin = simChip.GetSimPinFromAddress(devPin.Pin.Address);
-						devPin.Pin.State = simPin.State;
+						devPin.Pin.State = simPin.DisplayState;
 
 						if (devPin.IsInputPin || simPin.latestSourceID == -1) continue;
 
@@ -440,11 +441,23 @@ namespace DLS.DigitalLogicSim
 					// -- Subchip --
 					else if (element is SubChipInstance subChip)
 					{
+						if (ElectricalState.IsElectricalType(subChip.ChipType))
+						{
+							SimChip simSubChip = simChip.TryGetSubChipFromID(subChip.ID).chip;
+							subChip.IsDamaged = subChip.ChipType == ChipType.BC547 && simSubChip != null && simSubChip.InternalState[BC547Chip.DamagedIndex] != 0;
+
+							// Input pins can be the source of a wire as well, since they're bidirectional
+							foreach (PinInstance pin in subChip.InputPins)
+							{
+								pin.State = simChip.GetSimPinFromAddress(pin.Address).DisplayState;
+							}
+						}
+
 						// Update the state of each output pin on the subchip to match the state of corresponding pin in the simulation
 						foreach (PinInstance subChipOutputPin in subChip.OutputPins)
 						{
 							SimPin simPin = simChip.GetSimPinFromAddress(subChipOutputPin.Address);
-							subChipOutputPin.State = simPin.State;
+							subChipOutputPin.State = simPin.DisplayState;
 
 							// If is bus, copy colour from the input source
 							if (ChipTypeHelper.IsBusOriginType(subChip.ChipType))

@@ -8,6 +8,14 @@ namespace DLS.DigitalLogicSim
 	{
 		public const string IntegratedCircuitsCollectionName = "74LS";
 
+		public const string ElectricalComponentsCollectionName = "ELECTRICAL";
+
+		static readonly ChipType[] electricalComponents =
+		[
+			ChipType.BC547,
+			ChipType.Resistor
+		];
+
 		static readonly ChipType[] integratedCircuits =
 		[
 			ChipType.IC_74LS00,
@@ -77,24 +85,31 @@ namespace DLS.DigitalLogicSim
 				CreateChipCollection("MEMORY",
 					ChipType.Rom_256x16
 				),
-				CreateChipCollection(IntegratedCircuitsCollectionName, integratedCircuits)
+				CreateChipCollection(IntegratedCircuitsCollectionName, integratedCircuits),
+				CreateChipCollection(ElectricalComponentsCollectionName, electricalComponents)
 			];
 		}
 
-		// Projects created before an integrated circuit was added to Digital Logic Sim don't have it in any of their collections, so add it here.
+		// Projects created before a chip was added to Digital Logic Sim don't have it in any of their collections, so add it here.
 		// (If the player has moved it to some other collection, then it is left there)
-		public static void AddMissingIntegratedCircuits(List<ChipCollection> collections, ChipLibrary library)
+		public static void AddMissingChips(List<ChipCollection> collections, ChipLibrary library)
 		{
-			foreach (ChipType type in integratedCircuits)
+			AddMissingChips(collections, library, IntegratedCircuitsCollectionName, integratedCircuits);
+			AddMissingChips(collections, library, ElectricalComponentsCollectionName, electricalComponents);
+		}
+
+		static void AddMissingChips(List<ChipCollection> collections, ChipLibrary library, string collectionName, ChipType[] chipTypes)
+		{
+			foreach (ChipType type in chipTypes)
 			{
 				string chipName = ChipTypeHelper.GetName(type);
 				if (!library.IsBuiltinChip(chipName)) continue; // replaced by a custom chip with the same name
 				if (collections.Any(c => c.Chips.Any(chip => ChipDescription.NameMatch(chip, chipName)))) continue;
 
-				ChipCollection collection = collections.FirstOrDefault(c => ChipDescription.NameMatch(c.Name, IntegratedCircuitsCollectionName));
+				ChipCollection collection = collections.FirstOrDefault(c => ChipDescription.NameMatch(c.Name, collectionName));
 				if (collection == null)
 				{
-					collection = new ChipCollection(IntegratedCircuitsCollectionName);
+					collection = new ChipCollection(collectionName);
 					collections.Add(collection);
 				}
 
