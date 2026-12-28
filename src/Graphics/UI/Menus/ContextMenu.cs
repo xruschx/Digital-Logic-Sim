@@ -79,6 +79,7 @@ namespace DLS.Graphics
 		static readonly MenuEntry[] entries_builtinResistor =
 		[
 			new(Format("EDIT"), OpenResistorEditMenu, CanEditCurrentChip),
+			new(Format("ROTATE"), RotateResistor, CanEditCurrentChip),
 			labelChipEntry,
 			deleteEntry
 		];
@@ -360,6 +361,15 @@ namespace DLS.Graphics
 		static void FlipBus()
 		{
 			((SubChipInstance)interactionContext).FlipBus();
+		}
+
+		// Rotate clockwise by 90 degrees
+		static void RotateResistor()
+		{
+			SubChipInstance resistor = (SubChipInstance)interactionContext;
+			int originalRotation = resistor.Rotation;
+			resistor.SetRotation(originalRotation + 1);
+			Project.ActiveProject.controller.ActiveDevChip.UndoController.RecordRotateResistor(resistor, originalRotation);
 		}
 
 		static void SetCol(PinColour col)

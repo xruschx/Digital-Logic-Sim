@@ -24,6 +24,7 @@ namespace DLS.DigitalLogicSim
 		public uint PlayerInputState; // dev input pins only
 		public PinColour Colour;
 		bool faceRight;
+		readonly bool isTransistorPin; // transistor pins have fixed positions, given by the circuit symbol
 		public float LocalPosY;
 		public string Name;
 
@@ -39,11 +40,20 @@ namespace DLS.DigitalLogicSim
 
 			IsBusPin = parent is SubChipInstance { IsBus: true };
 			IsBidirectional = parent is SubChipInstance subChip && ElectricalState.IsElectricalType(subChip.ChipType);
+			isTransistorPin = parent is SubChipInstance { ChipType: ChipType.BC547 };
 			faceRight = isSourcePin;
 			PinState.SetAllDisconnected(ref State);
 		}
 
-		public Vector2 ForwardDir => faceRight ? Vector2.right : Vector2.left;
+		public Vector2 ForwardDir
+		{
+			get
+			{
+				if (isTransistorPin) return TransistorSymbol.GetPinLayout(Address.PinID).forwardDir;
+				Vector2 dir = faceRight ? Vector2.right : Vector2.left;
+				return parent is SubChipInstance subchip ? subchip.ApplyRotation(dir) : dir;
+			}
+		}
 
 
 		public Vector2 GetWorldPos()
@@ -52,13 +62,15 @@ namespace DLS.DigitalLogicSim
 			{
 				case DevPinInstance devPin:
 					return devPin.PinPosition;
+				case SubChipInstance transistor when isTransistorPin:
+					return transistor.Position + TransistorSymbol.GetPinLayout(Address.PinID).pos;
 				case SubChipInstance subchip:
 					{
-						Vector2 chipSize = subchip.Size;
+						Vector2 chipSize = subchip.Description.Size; // size before rotation
 						Vector2 chipPos = subchip.Position;
 
 						float xLocal = (chipSize.x / 2 + DrawSettings.ChipOutlineWidth / 2 - DrawSettings.SubChipPinInset) * (faceRight ? 1 : -1);
-						return chipPos + new Vector2(xLocal, LocalPosY);
+						return chipPos + subchip.ApplyRotation(new Vector2(xLocal, LocalPosY));
 					}
 				default:
 					throw new NotSupportedException("Parent type not supported");

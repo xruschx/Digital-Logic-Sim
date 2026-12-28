@@ -23,7 +23,6 @@ namespace DLS.DigitalLogicSim
 		public readonly SubChipDescription InitialSubChipDesc;
 		public readonly PinInstance[] InputPins;
 
-		public readonly uint[] InternalData;
 		public readonly bool IsBus;
 		public readonly Vector2 MinSize;
 
@@ -100,7 +99,12 @@ namespace DLS.DigitalLogicSim
 
 		public int LinkedBusPairID => IsBus ? (int)InternalData[0] : -1;
 		public bool BusIsFlipped => IsBus && InternalData.Length > 1 && InternalData[1] == 1;
-		public Vector2 Size => Description.Size;
+		public uint[] InternalData { get; private set; }
+
+		// Number of clockwise quarter turns (only resistors can be rotated)
+		public int Rotation => ChipType == ChipType.Resistor && InternalData.Length > ResistorChip.RotationIndex ? (int)(InternalData[ResistorChip.RotationIndex] % 4) : 0;
+		public bool IsVertical => Rotation % 2 == 1;
+		public Vector2 Size => IsVertical ? new Vector2(Description.Size.y, Description.Size.x) : Description.Size;
 		public Vector2 Position { get; set; }
 
 		public Vector2 MoveStartPosition { get; set; }
@@ -146,6 +150,23 @@ namespace DLS.DigitalLogicSim
 			InternalData[ResistorChip.ResistanceIndex] = ohms;
 			resistanceString = ElectricalUnits.FormatResistance(ohms);
 		}
+
+		public void SetRotation(int quarterTurns)
+		{
+			if (ChipType != ChipType.Resistor) throw new InvalidOperationException("Expected resistor, but instead got: " + ChipType);
+			uint resistance = InternalData[ResistorChip.ResistanceIndex];
+			uint rotation = (uint)quarterTurns % 4;
+			InternalData = rotation == 0 ? [resistance] : [resistance, rotation];
+		}
+
+		// Rotate offset from centre of chip to match the chip's rotation
+		public Vector2 ApplyRotation(Vector2 offset) => Rotation switch
+		{
+			1 => new Vector2(offset.y, -offset.x),
+			2 => -offset,
+			3 => new Vector2(-offset.y, offset.x),
+			_ => offset
+		};
 
 		public void UpdatePinLayout()
 		{
@@ -280,6 +301,19 @@ namespace DLS.DigitalLogicSim
 
 		Bounds2D CreateBoundingBox(float pad)
 		{
+			// Transistor has pins on the top and bottom as well
+			if (ChipType == ChipType.BC547)
+			{
+				return Bounds2D.CreateFromCentreAndSize(Position, Size + Vector2.one * (DrawSettings.PinRadius * 2 + pad));
+			}
+
+			// Resistor has a pin at either end
+			if (IsVertical)
+			{
+				Vector2 padVertical = new(DrawSettings.ChipOutlineWidth + pad, DrawSettings.PinRadius * 2 + DrawSettings.ChipOutlineWidth + pad);
+				return Bounds2D.CreateFromCentreAndSize(Position, Size + padVertical);
+			}
+
 			float pinWidthPad = 0;
 			float offsetX = 0;
 			bool inputsHidden = ChipTypeHelper.IsBusOriginType(ChipType);

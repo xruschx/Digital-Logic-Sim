@@ -13,6 +13,7 @@ namespace DLS.Simulation
 
 		// Layout of internal state
 		public const int ResistanceIndex = 0;
+		public const int RotationIndex = 1; // saved data only (not part of simulation state): number of clockwise quarter turns. Omitted if zero
 		public const int VoltagesIndex = 1; // one for each end
 		const int internalStateLength = 3;
 

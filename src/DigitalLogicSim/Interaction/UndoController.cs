@@ -99,6 +99,16 @@ namespace DLS.DigitalLogicSim
 			RecordUndoAction(moveUndoAction);
 		}
 
+		public void RecordRotateResistor(SubChipInstance resistor, int originalRotation)
+		{
+			RecordUndoAction(new RotateUndoAction
+			{
+				subChipID = resistor.ID,
+				originalRotation = originalRotation,
+				newRotation = resistor.Rotation
+			});
+		}
+
 		public void RecordDeleteElements(List<IMoveable> deletedElements)
 		{
 			// Todo: test if there are any connected wires, so don't backup wire state unnecessarily
@@ -187,6 +197,10 @@ namespace DLS.DigitalLogicSim
 				{
 					move.Trigger(undo, devChip);
 				}
+				else if (action is RotateUndoAction rotate)
+				{
+					rotate.Trigger(undo, devChip);
+				}
 				else if (action is ElementExistenceAction elementExistence)
 				{
 					elementExistence.Trigger(undo, devChip);
@@ -226,6 +240,20 @@ namespace DLS.DigitalLogicSim
 					devChip.Wires[i].MoveOffset = wireMoveOffsets[i] * (undo ? -1 : 1);
 					devChip.Wires[i].ApplyMoveOffset();
 				}
+			}
+		}
+
+		sealed class RotateUndoAction : UndoAction
+		{
+			public int subChipID;
+			public int originalRotation;
+			public int newRotation;
+
+			public void Trigger(bool undo, DevChipInstance devChip)
+			{
+				SubChipInstance resistor = devChip.GetSubchips().First(s => s.ID == subChipID);
+				resistor.SetRotation(undo ? originalRotation : newRotation);
+				Project.ActiveProject.controller.Select(resistor);
 			}
 		}
 

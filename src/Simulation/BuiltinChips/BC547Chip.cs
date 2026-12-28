@@ -1,14 +1,18 @@
 using DLS.Description;
+using DLS.Graphics;
 using DLS.Simulation.Electrical;
 using Seb.Engine;
 using static DLS.DigitalLogicSim.BuiltinChipCreator;
-using static DLS.Graphics.DrawSettings;
 
 namespace DLS.Simulation
 {
 	// NPN transistor (see BC547Model for its characteristics, and Circuit for the simulation)
 	public sealed class BC547Chip : IBuiltinChip
 	{
+		public const int EmitterPinID = 1;
+		public const int BasePinID = 2;
+		public const int CollectorPinID = 3;
+
 		// Layout of internal state
 		public const int VoltagesIndex = 0; // base, collector, emitter
 		public const int CurrentsIndex = 3; // base, collector
@@ -22,12 +26,11 @@ namespace DLS.Simulation
 		public ChipDescription CreateDescription()
 		{
 			Color col = new(0.13f, 0.13f, 0.15f);
-			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 8), GridSize * 4);
 
-			PinDescription[] inputPins = [CreatePinDescription("BASE", 2)];
-			PinDescription[] outputPins = [CreatePinDescription("COLLECTOR", 3), CreatePinDescription("EMITTER", 1)];
+			PinDescription[] inputPins = [CreatePinDescription("BASE", BasePinID)];
+			PinDescription[] outputPins = [CreatePinDescription("COLLECTOR", CollectorPinID), CreatePinDescription("EMITTER", EmitterPinID)];
 
-			return CreateBuiltinChipDescription(this, size, col, inputPins, outputPins);
+			return CreateBuiltinChipDescription(this, TransistorSymbol.Size, col, inputPins, outputPins);
 		}
 
 		public uint[] CreateInternalState(uint[] savedState) => new uint[internalStateLength];

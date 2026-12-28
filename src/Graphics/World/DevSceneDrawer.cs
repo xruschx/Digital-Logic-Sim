@@ -211,7 +211,7 @@ namespace DLS.Graphics
 
 			Vector2 textSize = Draw.CalculateTextBoundsSize(text, FontSizePinLabel, font);
 			Vector2 size = textSize + LabelBackgroundPadding;
-			Vector2 centre = pin.GetWorldPos() + pin.ForwardDir * (size.x / 2 + offsetX);
+			Vector2 centre = pin.GetWorldPos() + pin.ForwardDir * ((pin.ForwardDir.x == 0 ? size.y : size.x) / 2 + offsetX);
 
 			Draw.Quad(centre, size, ActiveTheme.PinLabelCol);
 			Draw.Text(font, text, FontSizePinLabel, centre, Anchor.TextFirstLineCentre, Color.white);
@@ -229,11 +229,11 @@ namespace DLS.Graphics
 			string text = chip.Label;
 			if (string.IsNullOrWhiteSpace(text)) return;
 
-			const float offsetY = 0.2f;
+			const float offsetY = 0.2f - ChipOutlineWidth / 2;
 			FontType font = FontBold;
 
 			Vector2 size = Draw.CalculateTextBoundsSize(text, FontSizePinLabel, font) + LabelBackgroundPadding;
-			Vector2 centre = chip.Position + Vector2.down * (chip.Size.y / 2 + offsetY);
+			Vector2 centre = new(chip.Position.x, chip.BoundingBox.Bottom - offsetY);
 
 			Draw.Quad(centre, size, ActiveTheme.PinLabelCol);
 			Draw.Text(font, text, FontSizePinLabel, centre, Anchor.TextFirstLineCentre, Color.white);
@@ -243,7 +243,8 @@ namespace DLS.Graphics
 		{
 			if (sim == null) return;
 
-			Vector2 pos = chip.Position + Vector2.up * (chip.Size.y / 2 + 0.2f);
+			float top = chip.ChipType == ChipType.Resistor && !chip.IsVertical ? chip.Position.y + ResistorSymbol.ValueTop : chip.BoundingBox.Top;
+			Vector2 pos = new(chip.Position.x, top + 0.175f);
 			string[] lines = ElectricalReadings.GetText(sim);
 
 			// Draw from bottom to top
@@ -293,8 +294,57 @@ namespace DLS.Graphics
 			return useBlackText ? ColHelper.Darken(chipCol, a) : ColHelper.Brighten(chipCol, a);
 		}
 
+		static void DrawTransistor(SubChipInstance transistor)
+		{
+			TransistorSymbol.DrawLeads(transistor.Position);
+
+			foreach (PinInstance pin in transistor.AllPins)
+			{
+				DrawPin(pin);
+			}
+
+			TransistorSymbol.DrawBody(transistor.Position, transistor.IsDamaged);
+
+			// Mouse over detection
+			bool mouseOver = !InteractionState.MouseIsOverUI && TransistorSymbol.ContainsPoint(transistor, InputHelper.MousePosWorld);
+			if (mouseOver && InteractionState.PinUnderMouse?.parent != transistor)
+			{
+				InteractionState.NotifyElementUnderMouse(transistor);
+			}
+		}
+
+		static void DrawResistor(SubChipInstance resistor)
+		{
+			ResistorSymbol.DrawBody(resistor);
+
+			foreach (PinInstance pin in resistor.AllPins)
+			{
+				DrawPin(pin);
+			}
+
+			ResistorSymbol.DrawValue(resistor);
+
+			// Mouse over detection
+			if (InputHelper.MouseInsideBounds_World(resistor.Position, resistor.Size) && InteractionState.PinUnderMouse?.parent != resistor)
+			{
+				InteractionState.NotifyElementUnderMouse(resistor);
+			}
+		}
+
 		public static void DrawSubChip(SubChipInstance subchip)
 		{
+			if (subchip.ChipType == ChipType.Resistor)
+			{
+				DrawResistor(subchip);
+				return;
+			}
+
+			if (subchip.ChipType == ChipType.BC547)
+			{
+				DrawTransistor(subchip);
+				return;
+			}
+
 			ChipDescription desc = subchip.Description;
 			Color chipCol = desc.Colour;
 			Vector2 pos = subchip.Position;
@@ -305,8 +355,6 @@ namespace DLS.Graphics
 				// Key changes colour when pressed down
 				if (PinState.FirstBitHigh(subchip.OutputPins[0].State)) chipCol = Color.white;
 			}
-
-			if (subchip.IsDamaged) chipCol = new Color(0.8f, 0.15f, 0.1f);
 
 			Color outlineCol = GetChipOutlineCol(chipCol);
 			bool useBlackText = ColHelper.ShouldUseBlackText(chipCol);
@@ -347,7 +395,7 @@ namespace DLS.Graphics
 			if (isKeyChip || desc.NameLocation != NameDisplayLocation.Hidden)
 			{
 				// Display on single line if name fits comfortably, otherwise use 'formatted' version (split across multiple lines)
-				string fixedName = isKeyChip ? subchip.activationKeyString : subchip.resistanceString;
+				string fixedName = isKeyChip ? subchip.activationKeyString : null;
 				string displayName = fixedName ?? subchip.MultiLineName;
 				if (fixedName == null && Draw.CalculateTextBoundsSize(subchip.Description.Name, FontSizeChipName, FontBold).x < subchip.Size.x - PinRadius * 2.5f)
 				{
