@@ -304,7 +304,7 @@ namespace DLS.Graphics
 			}
 
 			TransistorSymbol.DrawBody(transistor.Position, transistor.IsDamaged);
-			if (transistor.IsMissingBaseResistor) TransistorSymbol.DrawWarning(transistor.Position);
+			if (transistor.HasBaseResistorWarning) TransistorSymbol.DrawWarning(transistor.Position);
 
 			// Mouse over detection
 			bool mouseOver = !InteractionState.MouseIsOverUI && TransistorSymbol.ContainsPoint(transistor, InputHelper.MousePosWorld);

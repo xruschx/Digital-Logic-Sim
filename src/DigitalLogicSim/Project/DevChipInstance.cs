@@ -445,7 +445,7 @@ namespace DLS.DigitalLogicSim
 						{
 							SimChip simSubChip = simChip.TryGetSubChipFromID(subChip.ID).chip;
 							subChip.IsDamaged = subChip.ChipType == ChipType.BC547 && simSubChip != null && simSubChip.InternalState[BC547Chip.DamagedIndex] != 0;
-							subChip.IsMissingBaseResistor = simSubChip != null && simSubChip.IsMissingBaseResistor;
+							subChip.HasBaseResistorWarning = simSubChip != null && simSubChip.HasBaseResistorWarning;
 
 							// Input pins can be the source of a wire as well, since they're bidirectional
 							foreach (PinInstance pin in subChip.InputPins)

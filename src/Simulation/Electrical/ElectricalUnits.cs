@@ -5,6 +5,14 @@ namespace DLS.Simulation.Electrical
 {
 	public static class ElectricalUnits
 	{
+		// Round to two significant digits
+		public static uint RoundResistance(double ohms)
+		{
+			ohms = Math.Clamp(ohms, 1, ResistorChip.MaxResistance);
+			double scale = Math.Pow(10, Math.Floor(Math.Log10(ohms)) - 1);
+			return (uint)Math.Max(1, Math.Round(Math.Round(ohms / scale) * scale));
+		}
+
 		// Display resistance in the shortest possible way without losing precision (e.g. 330, 4.7k, or 1M)
 		public static string FormatResistance(uint ohms)
 		{

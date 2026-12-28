@@ -11,7 +11,11 @@ namespace DLS.Simulation.Electrical
 		public static string[] GetText(SimChip chip)
 		{
 			string[] readings = GetReadings(chip);
-			return chip.IsMissingBaseResistor ? [missingBaseResistorText, .. readings] : readings;
+			if (chip.IsMissingBaseResistor) return [missingBaseResistorText, .. readings];
+			if (chip.SuggestedBaseResistance == 0) return readings;
+
+			string suggestion = ElectricalUnits.FormatResistance(chip.SuggestedBaseResistance);
+			return [$"BASE RESISTOR TOO SMALL: signal passes from B to E. Use {suggestion} or more", .. readings];
 		}
 
 		static string[] GetReadings(SimChip chip)

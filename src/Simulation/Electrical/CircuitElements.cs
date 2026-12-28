@@ -121,6 +121,10 @@ namespace DLS.Simulation.Electrical
 		bool isOverloaded;
 		int numOverloadedSteps;
 
+		// Resistance between emitter and ground, if the emitter is currently being pulled high by the base alone (otherwise zero)
+		double leakLoadResistance;
+		int numLeakingSteps;
+
 		public bool IsDamaged => chip.InternalState[BC547Chip.DamagedIndex] != 0;
 
 		public void SetReadings(double vb, double vc, double ve, double ib, double ic)
@@ -128,8 +132,41 @@ namespace DLS.Simulation.Electrical
 			ElectricalState.Store(chip.InternalState, BC547Chip.VoltagesIndex, vb, vc, ve);
 			ElectricalState.Store(chip.InternalState, BC547Chip.CurrentsIndex, ib, ic);
 
+			UpdateLeak(ve, ib, ic);
+
 			double power = ib * (vb - ve) + ic * (vc - ve);
 			isOverloaded = Math.Abs(ic) > BC547Model.MaxCollectorCurrent || Math.Abs(ib) > BC547Model.MaxBaseCurrent || power > BC547Model.MaxPower;
+		}
+
+		// The base-emitter junction is a diode, so a signal at the base also reaches the emitter when the collector isn't supplying any current
+		// (such as in an AND gate, if the other transistor is off). The base resistor must be large enough, compared to the resistor at
+		// the emitter, for this to be seen as low.
+		void UpdateLeak(double ve, double ib, double ic)
+		{
+			const double minCurrent = 1e-6;
+			double ie = ib + ic;
+			bool isSuppliedByBase = ib > minCurrent && ic <= ib && ie >= ib / 2;
+			bool isLeaking = isSuppliedByBase && !Emitter.IsRail && ve >= Net.LogicThreshold;
+			leakLoadResistance = isLeaking ? ve / ie : 0;
+		}
+
+		// Once a problem has been found, the warning stays until the circuit is modified (so it doesn't come and go with the inputs)
+		public void UpdateBaseResistorWarning()
+		{
+			numLeakingSteps = leakLoadResistance > 0 ? numLeakingSteps + 1 : 0;
+			if (numLeakingSteps <= maxOverloadedSteps || chip.SuggestedBaseResistance != 0) return;
+
+			// If the collector isn't connected to anything, then the transistor is being used as a diode
+			SimPin collectorPin = chip.OutputPins[0];
+			if (collectorPin.numInputConnections == 0 && collectorPin.ConnectedTargetPins.Length == 0) return;
+
+			chip.SuggestedBaseResistance = ElectricalUnits.RoundResistance(leakLoadResistance * 10);
+		}
+
+		public void ResetBaseResistorWarning()
+		{
+			chip.SuggestedBaseResistance = 0;
+			numLeakingSteps = 0;
 		}
 
 		// Returns true if the transistor has just been damaged

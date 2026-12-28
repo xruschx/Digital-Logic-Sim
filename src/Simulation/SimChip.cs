@@ -16,7 +16,10 @@ namespace DLS.Simulation
 		public readonly bool IsBuiltin;
 		public readonly bool IsElectrical; // transistor or resistor (see Circuit)
 
-		public bool IsMissingBaseResistor; // transistors only (see Circuit)
+		// ---- Transistors only (see Circuit) ----
+		public bool IsMissingBaseResistor;
+		public uint SuggestedBaseResistance; // set if the base resistor has turned out to be too small (otherwise zero)
+		public bool HasBaseResistorWarning => IsMissingBaseResistor || SuggestedBaseResistance != 0;
 
 		// Simulation behaviour (null for custom chips, since these are simulated by processing their subchips)
 		public readonly IBuiltinChip BuiltinChip;

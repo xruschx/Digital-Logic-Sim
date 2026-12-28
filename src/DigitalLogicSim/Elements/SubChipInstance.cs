@@ -31,7 +31,7 @@ namespace DLS.DigitalLogicSim
 		public string activationKeyString; // input char for the 'key chip' type (stored as string to avoid allocating when drawing)
 		public string resistanceString; // displayed on resistors
 		public bool IsDamaged; // transistor has been overloaded (updated from simulation)
-		public bool IsMissingBaseResistor; // transistor only (updated from simulation)
+		public bool HasBaseResistorWarning; // transistor only (updated from simulation)
 		public string Label;
 
 		public SubChipInstance(ChipDescription description, SubChipDescription subChipDesc)

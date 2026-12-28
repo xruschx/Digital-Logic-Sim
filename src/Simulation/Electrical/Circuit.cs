@@ -38,7 +38,11 @@ namespace DLS.Simulation.Electrical
 			Build();
 
 			// Give damaged transistors another chance, as the player may have fixed the circuit
-			foreach (Transistor transistor in transistors) transistor.Repair();
+			foreach (Transistor transistor in transistors)
+			{
+				transistor.Repair();
+				transistor.ResetBaseResistorWarning();
+			}
 		}
 
 		public void Step()
@@ -65,6 +69,7 @@ namespace DLS.Simulation.Electrical
 
 			foreach (Transistor transistor in transistors)
 			{
+				transistor.UpdateBaseResistorWarning();
 				if (transistor.UpdateOverload()) RequestUpdateOfBlocks(transistor.Base, transistor.Collector, transistor.Emitter);
 			}
 
@@ -116,6 +121,7 @@ namespace DLS.Simulation.Electrical
 
 			foreach (Transistor transistor in transistors)
 			{
+				transistor.ResetBaseResistorWarning();
 				if (!transistor.IsDamaged) continue;
 				transistor.Repair();
 				RequestUpdateOfBlocks(transistor.Base, transistor.Collector, transistor.Emitter);
