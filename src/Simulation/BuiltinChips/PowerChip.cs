@@ -1,0 +1,29 @@
+using DLS.Description;
+using DLS.Graphics;
+using Seb.Engine;
+using static DLS.DigitalLogicSim.BuiltinChipCreator;
+
+namespace DLS.Simulation
+{
+	// Supply voltage (VCC) or ground (GND). Has a constant output, which both digital chips and electrical components can be connected to
+	public sealed class PowerChip(ChipType chipType, string name, string summary, uint outputState) : IBuiltinChip
+	{
+		public const int RotationIndex = 0; // saved data only: number of clockwise quarter turns. Omitted if zero
+
+		public ChipType ChipType => chipType;
+		public string Name => name;
+		public string Summary => summary;
+
+		public ChipDescription CreateDescription()
+		{
+			Color col = new(0.13f, 0.13f, 0.15f);
+			PinDescription[] outputPins = [CreatePinDescription(name, 0)];
+
+			return CreateBuiltinChipDescription(this, PowerSymbol.Size, col, null, outputPins);
+		}
+
+		public uint[] CreateInternalState(uint[] savedState) => [];
+
+		public void Process(SimChip chip) => chip.OutputPins[0].State = outputState;
+	}
+}

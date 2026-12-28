@@ -68,6 +68,8 @@ namespace DLS.Description
 
 		// ---- Electrical Components ----
 		BC547,
-		Resistor
+		Resistor,
+		VCC,
+		GND
 	}
 }

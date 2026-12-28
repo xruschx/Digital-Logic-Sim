@@ -31,6 +31,7 @@ namespace DLS.DigitalLogicSim
 		public string activationKeyString; // input char for the 'key chip' type (stored as string to avoid allocating when drawing)
 		public string resistanceString; // displayed on resistors
 		public bool IsDamaged; // transistor has been overloaded (updated from simulation)
+		public bool IsMissingBaseResistor; // transistor only (updated from simulation)
 		public string Label;
 
 		public SubChipInstance(ChipDescription description, SubChipDescription subChipDesc)
@@ -101,10 +102,13 @@ namespace DLS.DigitalLogicSim
 		public bool BusIsFlipped => IsBus && InternalData.Length > 1 && InternalData[1] == 1;
 		public uint[] InternalData { get; private set; }
 
-		// Number of clockwise quarter turns (only resistors can be rotated)
-		public int Rotation => ChipType == ChipType.Resistor && InternalData.Length > ResistorChip.RotationIndex ? (int)(InternalData[ResistorChip.RotationIndex] % 4) : 0;
-		public bool IsVertical => Rotation % 2 == 1;
-		public Vector2 Size => IsVertical ? new Vector2(Description.Size.y, Description.Size.x) : Description.Size;
+		public bool CanRotate => ChipType == ChipType.Resistor || PowerSymbol.IsPowerType(ChipType);
+		int RotationIndex => ChipType == ChipType.Resistor ? ResistorChip.RotationIndex : PowerChip.RotationIndex;
+
+		// Number of clockwise quarter turns
+		public int Rotation => CanRotate && InternalData?.Length > RotationIndex ? (int)(InternalData[RotationIndex] % 4) : 0;
+		public bool IsSideways => Rotation % 2 == 1; // rotated by 90 or 270 degrees
+		public Vector2 Size => IsSideways ? new Vector2(Description.Size.y, Description.Size.x) : Description.Size;
 		public Vector2 Position { get; set; }
 
 		public Vector2 MoveStartPosition { get; set; }
@@ -153,10 +157,15 @@ namespace DLS.DigitalLogicSim
 
 		public void SetRotation(int quarterTurns)
 		{
-			if (ChipType != ChipType.Resistor) throw new InvalidOperationException("Expected resistor, but instead got: " + ChipType);
-			uint resistance = InternalData[ResistorChip.ResistanceIndex];
+			if (!CanRotate) throw new InvalidOperationException("Can't rotate chip of type: " + ChipType);
 			uint rotation = (uint)quarterTurns % 4;
-			InternalData = rotation == 0 ? [resistance] : [resistance, rotation];
+
+			if (ChipType == ChipType.Resistor)
+			{
+				uint resistance = InternalData[ResistorChip.ResistanceIndex];
+				InternalData = rotation == 0 ? [resistance] : [resistance, rotation];
+			}
+			else InternalData = rotation == 0 ? null : [rotation];
 		}
 
 		// Rotate offset from centre of chip to match the chip's rotation
@@ -307,8 +316,15 @@ namespace DLS.DigitalLogicSim
 				return Bounds2D.CreateFromCentreAndSize(Position, Size + Vector2.one * (DrawSettings.PinRadius * 2 + pad));
 			}
 
+			if (PowerSymbol.IsPowerType(ChipType))
+			{
+				Vector2 pinDir = OutputPins[0].ForwardDir;
+				Vector2 pinPad = new(Mathf.Abs(pinDir.x) * DrawSettings.PinRadius, Mathf.Abs(pinDir.y) * DrawSettings.PinRadius);
+				return Bounds2D.CreateFromCentreAndSize(Position + pinDir * (DrawSettings.PinRadius / 2), Size + pinPad + Vector2.one * (DrawSettings.ChipOutlineWidth + pad));
+			}
+
 			// Resistor has a pin at either end
-			if (IsVertical)
+			if (IsSideways)
 			{
 				Vector2 padVertical = new(DrawSettings.ChipOutlineWidth + pad, DrawSettings.PinRadius * 2 + DrawSettings.ChipOutlineWidth + pad);
 				return Bounds2D.CreateFromCentreAndSize(Position, Size + padVertical);

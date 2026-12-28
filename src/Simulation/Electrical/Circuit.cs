@@ -277,6 +277,7 @@ namespace DLS.Simulation.Electrical
 					Net c = netFromPin[chip.OutputPins[0]];
 					Net e = netFromPin[chip.OutputPins[1]];
 					b.ConnectsToBase = true;
+					chip.IsMissingBaseResistor = IsMissingBaseResistor(b);
 					transistors.Add(new Transistor(chip, b, c, e));
 					RestoreVoltages(chip, BC547Chip.VoltagesIndex, b, c, e);
 				}
@@ -292,6 +293,10 @@ namespace DLS.Simulation.Electrical
 				}
 			}
 		}
+
+		// If the base is connected directly to a digital output, then nothing limits the current flowing through it. Besides potentially damaging the
+		// transistor, this also lets the signal pass from the base to the emitter and collector. (A base that's always connected to ground is fine though)
+		static bool IsMissingBaseResistor(Net baseNet) => baseNet.Drivers.Any(pin => pin.parentChip.ChipType != ChipType.GND);
 
 		void CreateBlocks()
 		{

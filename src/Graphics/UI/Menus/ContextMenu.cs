@@ -31,6 +31,7 @@ namespace DLS.Graphics
 		static readonly MenuEntry deleteEntry = new(Format("DELETE"), Delete, CanDelete);
 		static readonly MenuEntry openChipEntry = new(Format("OPEN"), OpenChip, CanOpenChip);
 		static readonly MenuEntry labelChipEntry = new(Format("LABEL"), OpenChipLabelPopup, CanLabelChip);
+		static readonly MenuEntry rotateChipEntry = new(Format("ROTATE"), RotateChip, CanEditCurrentChip);
 
 		static readonly MenuEntry[] entries_customSubchip =
 		[
@@ -79,7 +80,14 @@ namespace DLS.Graphics
 		static readonly MenuEntry[] entries_builtinResistor =
 		[
 			new(Format("EDIT"), OpenResistorEditMenu, CanEditCurrentChip),
-			new(Format("ROTATE"), RotateResistor, CanEditCurrentChip),
+			rotateChipEntry,
+			labelChipEntry,
+			deleteEntry
+		];
+
+		static readonly MenuEntry[] entries_builtinPower =
+		[
+			rotateChipEntry,
 			labelChipEntry,
 			deleteEntry
 		];
@@ -190,6 +198,7 @@ namespace DLS.Graphics
 							else if (ChipTypeHelper.IsRomType(subChip.ChipType)) activeContextMenuEntries = entries_builtinRomSubchip;
 							else if (subChip.ChipType is ChipType.Pulse) activeContextMenuEntries = entries_builtinPulseChip;
 							else if (subChip.ChipType is ChipType.Resistor) activeContextMenuEntries = entries_builtinResistor;
+							else if (PowerSymbol.IsPowerType(subChip.ChipType)) activeContextMenuEntries = entries_builtinPower;
 							else if (ChipTypeHelper.IsBusType(subChip.ChipType)) activeContextMenuEntries = entries_builtinBus;
 							else if (subChip.ChipType == ChipType.DisplayLED) activeContextMenuEntries = entries_builtinLED;
 							else activeContextMenuEntries = entries_builtinSubchip;
@@ -364,12 +373,12 @@ namespace DLS.Graphics
 		}
 
 		// Rotate clockwise by 90 degrees
-		static void RotateResistor()
+		static void RotateChip()
 		{
-			SubChipInstance resistor = (SubChipInstance)interactionContext;
-			int originalRotation = resistor.Rotation;
-			resistor.SetRotation(originalRotation + 1);
-			Project.ActiveProject.controller.ActiveDevChip.UndoController.RecordRotateResistor(resistor, originalRotation);
+			SubChipInstance chip = (SubChipInstance)interactionContext;
+			int originalRotation = chip.Rotation;
+			chip.SetRotation(originalRotation + 1);
+			Project.ActiveProject.controller.ActiveDevChip.UndoController.RecordRotate(chip, originalRotation);
 		}
 
 		static void SetCol(PinColour col)

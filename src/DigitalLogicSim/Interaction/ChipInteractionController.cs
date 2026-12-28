@@ -88,11 +88,12 @@ namespace DLS.DigitalLogicSim
 
 			// (Maybe temporary restriction?): Don't allow sourcePin-to-wire connections (unless the wire is a bus wire).
 			// This is because if the two source pins have different states, then the wire would need to be coloured differently
-			// from the connection point onwards (depending on which of the conflicting states is chosen)
+			// from the connection point onwards (depending on which of the conflicting states is chosen).
+			// Wires coming from electrical components are an exception, since everything connected to them has the same voltage.
 			if (connectingFromWire || connectingToWire)
 			{
 				PinInstance pinConnection = connectingToWire ? startPin : endPin;
-				if (pinConnection.IsSourcePin && !pinConnection.IsBidirectional && !wireConnection.IsBusWire) return false;
+				if (pinConnection.IsSourcePin && !pinConnection.IsBidirectional && !wireConnection.IsBusWire && !wireConnection.SourcePin.IsBidirectional) return false;
 			}
 
 			// Don't allow connecting a (bidirectional) pin to itself

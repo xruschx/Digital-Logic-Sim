@@ -51,7 +51,9 @@ namespace DLS.DigitalLogicSim
 			{
 				if (isTransistorPin) return TransistorSymbol.GetPinLayout(Address.PinID).forwardDir;
 				Vector2 dir = faceRight ? Vector2.right : Vector2.left;
-				return parent is SubChipInstance subchip ? subchip.ApplyRotation(dir) : dir;
+				if (parent is not SubChipInstance subchip) return dir;
+				if (PowerSymbol.IsPowerType(subchip.ChipType)) dir = PowerSymbol.PinDir(subchip.ChipType);
+				return subchip.ApplyRotation(dir);
 			}
 		}
 
@@ -64,6 +66,8 @@ namespace DLS.DigitalLogicSim
 					return devPin.PinPosition;
 				case SubChipInstance transistor when isTransistorPin:
 					return transistor.Position + TransistorSymbol.GetPinLayout(Address.PinID).pos;
+				case SubChipInstance power when PowerSymbol.IsPowerType(power.ChipType):
+					return power.Position + power.ApplyRotation(PowerSymbol.PinPos(power.ChipType));
 				case SubChipInstance subchip:
 					{
 						Vector2 chipSize = subchip.Description.Size; // size before rotation

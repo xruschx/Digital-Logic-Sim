@@ -13,7 +13,9 @@ namespace DLS.DigitalLogicSim
 		static readonly ChipType[] electricalComponents =
 		[
 			ChipType.BC547,
-			ChipType.Resistor
+			ChipType.Resistor,
+			ChipType.VCC,
+			ChipType.GND
 		];
 
 		static readonly ChipType[] integratedCircuits =

@@ -65,7 +65,9 @@ namespace DLS.Simulation
 			new IC74LS273Chip(),
 			// ---- Electrical Components ----
 			new BC547Chip(),
-			new ResistorChip()
+			new ResistorChip(),
+			new PowerChip(ChipType.VCC, "VCC", "Supply voltage (5 V)", PinState.LogicHigh),
+			new PowerChip(ChipType.GND, "GND", "Ground (0 V)", PinState.LogicLow)
 		];
 
 		static readonly Dictionary<ChipType, IBuiltinChip> chipsByType = All.ToDictionary(chip => chip.ChipType);

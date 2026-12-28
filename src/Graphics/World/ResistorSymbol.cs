@@ -41,8 +41,8 @@ namespace DLS.Graphics
 		public static void DrawValue(SubChipInstance resistor)
 		{
 			// Value is displayed above the resistor, or to the right of it if vertical
-			Vector2 offset = resistor.IsVertical ? Vector2.right * valueOffsetX : Vector2.up * valueOffsetY;
-			Anchor anchor = resistor.IsVertical ? Anchor.TextCentreLeft : Anchor.TextCentre;
+			Vector2 offset = resistor.IsSideways ? Vector2.right * valueOffsetX : Vector2.up * valueOffsetY;
+			Anchor anchor = resistor.IsSideways ? Anchor.TextCentreLeft : Anchor.TextCentre;
 			Draw.Text(FontBold, resistor.resistanceString, valueHeight, resistor.Position + offset, anchor, Color.white);
 		}
 

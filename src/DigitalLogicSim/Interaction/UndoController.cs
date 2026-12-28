@@ -99,13 +99,13 @@ namespace DLS.DigitalLogicSim
 			RecordUndoAction(moveUndoAction);
 		}
 
-		public void RecordRotateResistor(SubChipInstance resistor, int originalRotation)
+		public void RecordRotate(SubChipInstance chip, int originalRotation)
 		{
 			RecordUndoAction(new RotateUndoAction
 			{
-				subChipID = resistor.ID,
+				subChipID = chip.ID,
 				originalRotation = originalRotation,
-				newRotation = resistor.Rotation
+				newRotation = chip.Rotation
 			});
 		}
 
@@ -251,9 +251,9 @@ namespace DLS.DigitalLogicSim
 
 			public void Trigger(bool undo, DevChipInstance devChip)
 			{
-				SubChipInstance resistor = devChip.GetSubchips().First(s => s.ID == subChipID);
-				resistor.SetRotation(undo ? originalRotation : newRotation);
-				Project.ActiveProject.controller.Select(resistor);
+				SubChipInstance chip = devChip.GetSubchips().First(s => s.ID == subChipID);
+				chip.SetRotation(undo ? originalRotation : newRotation);
+				Project.ActiveProject.controller.Select(chip);
 			}
 		}
 

@@ -6,7 +6,15 @@ namespace DLS.Simulation.Electrical
 	// Text describing the voltages and currents of an electrical component
 	public static class ElectricalReadings
 	{
+		const string missingBaseResistorText = "NO BASE RESISTOR: connect one (e.g. 10k) between the signal and B";
+
 		public static string[] GetText(SimChip chip)
+		{
+			string[] readings = GetReadings(chip);
+			return chip.IsMissingBaseResistor ? [missingBaseResistorText, .. readings] : readings;
+		}
+
+		static string[] GetReadings(SimChip chip)
 		{
 			uint[] state = chip.InternalState;
 

@@ -243,7 +243,7 @@ namespace DLS.Graphics
 		{
 			if (sim == null) return;
 
-			float top = chip.ChipType == ChipType.Resistor && !chip.IsVertical ? chip.Position.y + ResistorSymbol.ValueTop : chip.BoundingBox.Top;
+			float top = chip.ChipType == ChipType.Resistor && !chip.IsSideways ? chip.Position.y + ResistorSymbol.ValueTop : chip.BoundingBox.Top;
 			Vector2 pos = new(chip.Position.x, top + 0.175f);
 			string[] lines = ElectricalReadings.GetText(sim);
 
@@ -304,12 +304,25 @@ namespace DLS.Graphics
 			}
 
 			TransistorSymbol.DrawBody(transistor.Position, transistor.IsDamaged);
+			if (transistor.IsMissingBaseResistor) TransistorSymbol.DrawWarning(transistor.Position);
 
 			// Mouse over detection
 			bool mouseOver = !InteractionState.MouseIsOverUI && TransistorSymbol.ContainsPoint(transistor, InputHelper.MousePosWorld);
 			if (mouseOver && InteractionState.PinUnderMouse?.parent != transistor)
 			{
 				InteractionState.NotifyElementUnderMouse(transistor);
+			}
+		}
+
+		static void DrawPowerSymbol(SubChipInstance chip)
+		{
+			PowerSymbol.DrawBody(chip);
+			DrawPin(chip.OutputPins[0]);
+
+			// Mouse over detection
+			if (InputHelper.MouseInsideBounds_World(chip.Position, chip.Size) && InteractionState.PinUnderMouse?.parent != chip)
+			{
+				InteractionState.NotifyElementUnderMouse(chip);
 			}
 		}
 
@@ -336,6 +349,12 @@ namespace DLS.Graphics
 			if (subchip.ChipType == ChipType.Resistor)
 			{
 				DrawResistor(subchip);
+				return;
+			}
+
+			if (PowerSymbol.IsPowerType(subchip.ChipType))
+			{
+				DrawPowerSymbol(subchip);
 				return;
 			}
 

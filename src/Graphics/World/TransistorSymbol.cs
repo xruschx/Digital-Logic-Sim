@@ -29,9 +29,11 @@ namespace DLS.Graphics
 		const float arrowLength = 0.13f;
 		const float arrowHalfWidth = 0.06f;
 		const float fontSizePinLetter = 0.16f;
+		const float warningSize = 0.12f;
 
 		static readonly Color lineCol = new(0.13f, 0.14f, 0.15f);
 		static readonly Color bodyCol = new(0.95f, 0.97f, 0.98f);
+		static readonly Color warningCol = new(1f, 0.78f, 0.15f);
 		static readonly Color damagedBodyCol = new(0.9f, 0.3f, 0.25f);
 
 		public static readonly Vector2 Size = Vector2.one * (pinDst * 2);
@@ -86,6 +88,28 @@ namespace DLS.Graphics
 			DrawLetter("B", centre + new Vector2(-letterDst, letterOffset));
 			DrawLetter("C", centre + new Vector2(leadX + letterOffset, letterDst));
 			DrawLetter("E", centre + new Vector2(leadX + letterOffset, -letterDst));
+		}
+
+		// Warning sign at the top left of the circle
+		public static void DrawWarning(Vector2 centre)
+		{
+			const float outline = 0.03f;
+			Vector2 pos = centre + new Vector2(-0.27f, 0.32f);
+
+			DrawTriangle(warningSize + outline, lineCol);
+			DrawTriangle(warningSize, warningCol);
+
+			// Exclamation mark
+			Draw.Quad(pos + Vector2.up * 0.015f, new Vector2(0.024f, 0.075f), lineCol);
+			Draw.Quad(pos + Vector2.down * 0.05f, new Vector2(0.024f, 0.024f), lineCol);
+
+			void DrawTriangle(float size, Color col)
+			{
+				Vector2 tip = pos + Vector2.up * size;
+				Vector2 left = pos + new Vector2(-0.87f, -0.6f) * size;
+				Vector2 right = pos + new Vector2(0.87f, -0.6f) * size;
+				Draw.Triangle(tip, right, left, col);
+			}
 		}
 
 		static void DrawLine(Vector2 centre, Vector2 a, Vector2 b) => Draw.Line(centre + a, centre + b, lineThickness, lineCol);
