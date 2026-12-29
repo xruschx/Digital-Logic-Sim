@@ -36,7 +36,7 @@ namespace DLS.DigitalLogicSim
 
 		// ---- Display state ----
 		public bool ShowGrid => description.Prefs_GridDisplayMode == 1;
-		public bool PinNameDisplayIsTabToggledOn;
+		public bool PinNameDisplayIsToggledOn;
 
 		// ---- Chip view / edit state ----
 		// At the bottom of the stack is the chip that currently is being edited. 
@@ -152,7 +152,7 @@ namespace DLS.DigitalLogicSim
 		public bool AlwaysDrawDevPinNames => AlwaysDrawPinNames(description.Prefs_MainPinNamesDisplayMode);
 		public bool AlwaysDrawSubChipPinNames => AlwaysDrawPinNames(description.Prefs_ChipPinNamesDisplayMode);
 
-		bool AlwaysDrawPinNames(int prefIndex) => prefIndex == PreferencesMenu.DisplayMode_Always || (prefIndex == PreferencesMenu.DisplayMode_TabToggle && PinNameDisplayIsTabToggledOn);
+		bool AlwaysDrawPinNames(int prefIndex) => prefIndex == PreferencesMenu.DisplayMode_Always || (prefIndex == PreferencesMenu.DisplayMode_KeyToggle && PinNameDisplayIsToggledOn);
 
 		void HandleProjectInput()
 		{
@@ -164,11 +164,9 @@ namespace DLS.DigitalLogicSim
 					advanceSingleSimStep = true;
 				}
 
-				// (if rotatable elements are selected, then tab rotates those instead)
-				bool tabRotatesSelection = KeyboardShortcuts.RotateShortcutTriggered && controller.CanRotateSelection;
-				if (InputHelper.IsKeyDownThisFrame(KeyCode.Tab) && !tabRotatesSelection)
+				if (KeyboardShortcuts.TogglePinNamesShortcutTriggered)
 				{
-					PinNameDisplayIsTabToggledOn = !PinNameDisplayIsTabToggledOn;
+					PinNameDisplayIsToggledOn = !PinNameDisplayIsToggledOn;
 				}
 			}
 

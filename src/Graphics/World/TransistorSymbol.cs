@@ -96,6 +96,8 @@ namespace DLS.Graphics
 			Vector2 arrowBase = arrowTip - dir * arrowLength;
 			Draw.Triangle(arrowTip, arrowBase - perp * arrowHalfWidth, arrowBase + perp * arrowHalfWidth, symbolCol);
 
+			if (!transistor.ShowPinLabels) return;
+
 			// Pin letters (placed next to the leads, to keep clear of wires connected to the pins)
 			const float letterOffset = 0.11f;
 			const float letterDst = pinDst - 0.13f;

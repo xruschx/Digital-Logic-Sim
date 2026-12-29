@@ -17,7 +17,7 @@ namespace DLS.Graphics
 
 		public const int DisplayMode_Always = 0;
 		public const int DisplayMode_OnHover = 1;
-		public const int DisplayMode_TabToggle = 2;
+		public const int DisplayMode_KeyToggle = 2;
 
 		public const int StarredChipsLocation_BottomBar = 0;
 		public const int StarredChipsLocation_Sidebar = 1;
@@ -30,7 +30,7 @@ namespace DLS.Graphics
 		[
 			"Always",
 			"On Hover",
-			"Tab to Toggle",
+			"F7 to Toggle",
 		];
 
 		static readonly string[] GridDisplayOptions =

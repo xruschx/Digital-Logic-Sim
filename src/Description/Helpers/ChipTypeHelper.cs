@@ -20,6 +20,11 @@ namespace DLS.Description
 
 		public static bool IsLogicGateType(ChipType type) => type is ChipType.Nand or ChipType.And or ChipType.Or or ChipType.Not or ChipType.Nor or ChipType.Xor or ChipType.Xnor;
 
+		// Chips from the basic category, as well as the transistor and the LEDs
+		public static bool HasPinLabelsOption(ChipType type) =>
+			IsLogicGateType(type) || IsElectricalLedType(type) ||
+			type is ChipType.Clock or ChipType.Pulse or ChipType.Key or ChipType.TriStateBuffer or ChipType.BC547;
+
 		public static bool IsRomType(ChipType type) => type == ChipType.Rom_256x16;
 
 		public static ChipType GetCorrespondingBusTerminusType(ChipType type)

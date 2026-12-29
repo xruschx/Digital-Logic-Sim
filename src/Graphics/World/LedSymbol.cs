@@ -91,6 +91,8 @@ namespace DLS.Graphics
 				Draw.Triangle(ToWorld(led, tip), ToWorld(led, headBase + perp * arrowHeadHalfWidth), ToWorld(led, headBase - perp * arrowHeadHalfWidth), arrowCol);
 			}
 
+			if (!led.ShowPinLabels) return;
+
 			// Letters for anode and cathode always stay upright (above the leads, or to the left of them if vertical, to keep clear of the damage icon)
 			Vector2 offset = led.IsSideways ? Vector2.left * letterOffset : Vector2.up * letterOffset;
 			Draw.Text(FontBold, "A", fontSizePinLetter, ToWorld(led, new Vector2(-letterDst, 0)) + offset, Anchor.TextCentre, Color.white);

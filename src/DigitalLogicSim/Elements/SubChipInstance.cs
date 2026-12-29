@@ -13,7 +13,7 @@ using Exception = System.Exception;
 
 namespace DLS.DigitalLogicSim
 {
-	public abstract class SubChipInstance : IRotatable
+	public abstract class SubChipInstance : IRotatable, IPinLabelled
 	{
 		public readonly PinInstance[] AllPins;
 		public readonly ChipType ChipType;
@@ -48,6 +48,7 @@ namespace DLS.DigitalLogicSim
 			Position = subChipDesc.Position;
 			ID = subChipDesc.ID;
 			Label = subChipDesc.Label;
+			ShowPinLabels = subChipDesc.ShowPinLabels;
 			IsBus = ChipTypeHelper.IsBusType(ChipType);
 			MultiLineName = CreateMultiLineName(description.Name);
 			MinSize = CalculateMinChipSize(description.InputPins, description.OutputPins, description.Name);
@@ -124,6 +125,9 @@ namespace DLS.DigitalLogicSim
 			ChipType.LCD_16x2 => LcdChip.RotationIndex,
 			_ => PowerChip.RotationIndex
 		};
+
+		public bool CanTogglePinLabels => ChipTypeHelper.HasPinLabelsOption(ChipType);
+		public bool ShowPinLabels { get; set; }
 
 		// Number of clockwise quarter turns
 		public int Rotation => CanRotate && InternalData?.Length > RotationIndex ? (int)(InternalData[RotationIndex] % 4) : 0;

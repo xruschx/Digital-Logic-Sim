@@ -119,6 +119,15 @@ namespace DLS.DigitalLogicSim
 			});
 		}
 
+		public void RecordTogglePinLabels(IPinLabelled element)
+		{
+			RecordUndoAction(new PinLabelsUndoAction
+			{
+				elementID = element.ID,
+				newShowPinLabels = element.ShowPinLabels
+			});
+		}
+
 		public void RecordDeleteElements(List<IMoveable> deletedElements)
 		{
 			// Todo: test if there are any connected wires, so don't backup wire state unnecessarily
@@ -215,6 +224,10 @@ namespace DLS.DigitalLogicSim
 				{
 					colour.Trigger(undo, devChip);
 				}
+				else if (action is PinLabelsUndoAction pinLabels)
+				{
+					pinLabels.Trigger(undo, devChip);
+				}
 				else if (action is ElementExistenceAction elementExistence)
 				{
 					elementExistence.Trigger(undo, devChip);
@@ -284,6 +297,19 @@ namespace DLS.DigitalLogicSim
 			{
 				IColorable element = devChip.Elements.OfType<IColorable>().First(e => e.ID == elementID);
 				element.CustomColour = undo ? originalColour : newColour;
+				Project.ActiveProject.controller.Select(element);
+			}
+		}
+
+		sealed class PinLabelsUndoAction : UndoAction
+		{
+			public int elementID;
+			public bool newShowPinLabels;
+
+			public void Trigger(bool undo, DevChipInstance devChip)
+			{
+				IPinLabelled element = devChip.Elements.OfType<IPinLabelled>().First(e => e.ID == elementID);
+				element.ShowPinLabels = undo ? !newShowPinLabels : newShowPinLabels;
 				Project.ActiveProject.controller.Select(element);
 			}
 		}

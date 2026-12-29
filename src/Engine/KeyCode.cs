@@ -31,6 +31,7 @@ namespace Seb.Engine
 		PageUp = 280,
 		PageDown = 281,
 
+		F7 = 288,
 		F8 = 289,
 
 		RightShift = 303,

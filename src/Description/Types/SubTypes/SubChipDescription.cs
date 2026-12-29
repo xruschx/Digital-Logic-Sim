@@ -22,7 +22,10 @@ namespace DLS.Description
 		// Overrides the default colour of the chip. Null (and left out of the save file) if not changed by the player.
 		[JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public Color? Colour;
 
-		public SubChipDescription(string name, int id, string label, Vector2 position, OutputPinColourInfo[] outputPinColInfo, uint[] internalData = null, Color? colour = null)
+		// Are the labels of the inputs and outputs displayed (left out of the save file if not)
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public bool ShowPinLabels;
+
+		public SubChipDescription(string name, int id, string label, Vector2 position, OutputPinColourInfo[] outputPinColInfo, uint[] internalData = null, Color? colour = null, bool showPinLabels = false)
 		{
 			Name = name;
 			ID = id;
@@ -31,6 +34,7 @@ namespace DLS.Description
 			OutputPinColourInfo = outputPinColInfo;
 			InternalData = internalData;
 			Colour = colour;
+			ShowPinLabels = showPinLabels;
 		}
 	}
 

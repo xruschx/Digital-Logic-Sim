@@ -63,7 +63,7 @@ namespace DLS.Graphics
 			DrawOutline(gate, lineThickness, lineCol);
 			if (HasBubble(gate.ChipType)) Draw.Point(centre + bubblePos, bubbleRadius - lineThickness, Color.white);
 
-			DrawLetters(gate);
+			if (gate.ShowPinLabels) DrawLetters(gate);
 		}
 
 		public static void DrawGlow(SubChipInstance gate)

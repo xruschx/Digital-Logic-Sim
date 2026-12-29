@@ -34,6 +34,9 @@ namespace DLS.Graphics
 		static readonly MenuEntry changeColourEntry = new(Format("CHANGE COLOR"), OpenChipColourMenu, CanEditCurrentChip);
 		static readonly MenuEntry rotateChipEntry = new(Format("ROTATE"), RotateChip, CanEditCurrentChip);
 
+		static readonly MenuEntry showPinLabelsEntry = new(Format("SHOW PIN LABELS"), TogglePinLabels, CanEditCurrentChip);
+		static readonly MenuEntry hidePinLabelsEntry = new(Format("HIDE PIN LABELS"), TogglePinLabels, CanEditCurrentChip);
+
 		static readonly MenuEntry[] entries_customSubchip =
 		[
 			new(Format("VIEW"), EnterViewMode, CanEnterViewMode),
@@ -215,6 +218,13 @@ namespace DLS.Graphics
 
 						if (subChip is not IColorable) activeContextMenuEntries = activeContextMenuEntries.Where(entry => entry.Text != changeColourEntry.Text).ToArray();
 
+						if (subChip.CanTogglePinLabels)
+						{
+							// (placed before the entry for deleting the chip)
+							MenuEntry pinLabelsEntry = subChip.ShowPinLabels ? hidePinLabelsEntry : showPinLabelsEntry;
+							activeContextMenuEntries = [.. activeContextMenuEntries[..^1], pinLabelsEntry, activeContextMenuEntries[^1]];
+						}
+
 						Project.ActiveProject.controller.Select(interactionContext as IMoveable, false);
 					}
 					else if (openDevPinContextMenu)
@@ -386,6 +396,13 @@ namespace DLS.Graphics
 		}
 
 		static void RotateChip() => Project.ActiveProject.controller.Rotate([(SubChipInstance)interactionContext]);
+
+		static void TogglePinLabels()
+		{
+			IPinLabelled element = (IPinLabelled)interactionContext;
+			element.ShowPinLabels = !element.ShowPinLabels;
+			Project.ActiveProject.controller.ActiveDevChip.UndoController.RecordTogglePinLabels(element);
+		}
 
 		static void SetCol(PinColour col)
 		{

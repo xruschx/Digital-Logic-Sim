@@ -124,7 +124,7 @@ namespace DLS.DigitalLogicSim
 				ViewedSubChipIDs = chipViewStack.SkipLast(1).Reverse().Select(c => c.SimChip.ID).ToArray(),
 				Views = CameraController.GetChipViews(),
 				GridDisplayMode = description.Prefs_GridDisplayMode,
-				PinNamesToggledOn = PinNameDisplayIsTabToggledOn,
+				PinNamesToggledOn = PinNameDisplayIsToggledOn,
 				SimPaused = simPaused,
 				InputPinStates = editModeChip.GetInputPins().ToDictionary(p => p.ID, p => p.Pin.PlayerInputState)
 			};
@@ -171,7 +171,7 @@ namespace DLS.DigitalLogicSim
 			controller = new ChipInteractionController(this);
 			SetNewActiveDevChip(devChip);
 			description.Prefs_GridDisplayMode = state.GridDisplayMode;
-			PinNameDisplayIsTabToggledOn = state.PinNamesToggledOn;
+			PinNameDisplayIsToggledOn = state.PinNamesToggledOn;
 			CameraController.SetChipViews(state.Views);
 
 			foreach (int subChipID in state.ViewedSubChipIDs)

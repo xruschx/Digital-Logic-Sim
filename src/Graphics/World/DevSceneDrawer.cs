@@ -123,8 +123,9 @@ namespace DLS.Graphics
 				}
 				else if (element is SubChipInstance subchip)
 				{
-					// (pin names of the LCD module are already printed on its circuit board)
-					if (drawAllSubchipPinNames && subchip.ChipType != ChipType.LCD_16x2)
+					// (pin names of the LCD module are already printed on its circuit board, and the labels of circuit symbols are drawn along with the symbol)
+					bool showPinLabels = subchip.ShowPinLabels && !HasLabelsInSymbol(subchip.ChipType);
+					if (showPinLabels || (drawAllSubchipPinNames && subchip.ChipType != ChipType.LCD_16x2))
 					{
 						foreach (PinInstance subChipPin in subchip.AllPins)
 						{
@@ -156,6 +157,8 @@ namespace DLS.Graphics
 				}
 			}
 		}
+
+		static bool HasLabelsInSymbol(ChipType type) => type == ChipType.BC547 || ChipTypeHelper.IsLogicGateType(type) || ChipTypeHelper.IsElectricalLedType(type);
 
 		// Draw all moveable elements (either non-selected only, or selected only)
 		static void DrawMoveableElements(bool drawSelectedOnly)
