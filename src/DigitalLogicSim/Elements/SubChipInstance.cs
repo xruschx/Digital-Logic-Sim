@@ -13,7 +13,7 @@ using Exception = System.Exception;
 
 namespace DLS.DigitalLogicSim
 {
-	public class SubChipInstance : IMoveable
+	public class SubChipInstance : IRotatable
 	{
 		public readonly PinInstance[] AllPins;
 		public readonly ChipType ChipType;

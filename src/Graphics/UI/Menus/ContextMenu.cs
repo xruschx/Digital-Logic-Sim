@@ -383,14 +383,7 @@ namespace DLS.Graphics
 			((SubChipInstance)interactionContext).FlipBus();
 		}
 
-		// Rotate clockwise by 90 degrees
-		static void RotateChip()
-		{
-			SubChipInstance chip = (SubChipInstance)interactionContext;
-			int originalRotation = chip.Rotation;
-			chip.SetRotation(originalRotation + 1);
-			Project.ActiveProject.controller.ActiveDevChip.UndoController.RecordRotate(chip, originalRotation);
-		}
+		static void RotateChip() => Project.ActiveProject.controller.Rotate([(SubChipInstance)interactionContext]);
 
 		static void SetCol(PinColour col)
 		{

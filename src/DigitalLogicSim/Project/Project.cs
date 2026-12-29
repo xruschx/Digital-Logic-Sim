@@ -164,7 +164,9 @@ namespace DLS.DigitalLogicSim
 					advanceSingleSimStep = true;
 				}
 
-				if (InputHelper.IsKeyDownThisFrame(KeyCode.Tab))
+				// (if rotatable elements are selected, then tab rotates those instead)
+				bool tabRotatesSelection = KeyboardShortcuts.RotateShortcutTriggered && controller.CanRotateSelection;
+				if (InputHelper.IsKeyDownThisFrame(KeyCode.Tab) && !tabRotatesSelection)
 				{
 					PinNameDisplayIsTabToggledOn = !PinNameDisplayIsTabToggledOn;
 				}

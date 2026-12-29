@@ -99,13 +99,13 @@ namespace DLS.DigitalLogicSim
 			RecordUndoAction(moveUndoAction);
 		}
 
-		public void RecordRotate(SubChipInstance chip, int originalRotation)
+		public void RecordRotate(IRotatable[] elements, int[] originalRotations)
 		{
 			RecordUndoAction(new RotateUndoAction
 			{
-				subChipID = chip.ID,
-				originalRotation = originalRotation,
-				newRotation = chip.Rotation
+				elementIDs = elements.Select(e => e.ID).ToArray(),
+				originalRotations = originalRotations,
+				newRotations = elements.Select(e => e.Rotation).ToArray()
 			});
 		}
 
@@ -259,15 +259,18 @@ namespace DLS.DigitalLogicSim
 
 		sealed class RotateUndoAction : UndoAction
 		{
-			public int subChipID;
-			public int originalRotation;
-			public int newRotation;
+			public int[] elementIDs;
+			public int[] originalRotations;
+			public int[] newRotations;
 
 			public void Trigger(bool undo, DevChipInstance devChip)
 			{
-				SubChipInstance chip = devChip.GetSubchips().First(s => s.ID == subChipID);
-				chip.SetRotation(undo ? originalRotation : newRotation);
-				Project.ActiveProject.controller.Select(chip);
+				for (int i = 0; i < elementIDs.Length; i++)
+				{
+					IRotatable element = devChip.Elements.OfType<IRotatable>().First(e => e.ID == elementIDs[i]);
+					element.SetRotation(undo ? originalRotations[i] : newRotations[i]);
+					Project.ActiveProject.controller.Select(element);
+				}
 			}
 		}
 

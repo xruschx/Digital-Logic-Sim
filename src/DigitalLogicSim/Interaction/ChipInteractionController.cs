@@ -173,6 +173,27 @@ namespace DLS.DigitalLogicSim
 			}
 		}
 
+		public bool CanRotateSelection => HasControl && !IsPlacingOrMovingElementOrCreatingWire && GetRotatableElements(SelectedElements).Any();
+
+		static IEnumerable<IRotatable> GetRotatableElements(IEnumerable<IMoveable> elements) => elements.OfType<IRotatable>().Where(e => e.CanRotate);
+
+		// Rotate each of the given elements clockwise by 90 degrees (elements which can't be rotated are ignored)
+		public void Rotate(IEnumerable<IMoveable> elements)
+		{
+			if (!HasControl) return;
+
+			IRotatable[] rotatableElements = GetRotatableElements(elements).ToArray();
+			if (rotatableElements.Length == 0) return;
+
+			int[] originalRotations = rotatableElements.Select(e => e.Rotation).ToArray();
+			foreach (IRotatable element in rotatableElements)
+			{
+				element.SetRotation(element.Rotation + 1);
+			}
+
+			ActiveDevChip.UndoController.RecordRotate(rotatableElements, originalRotations);
+		}
+
 		public void DeleteWire(WireInstance wire)
 		{
 			if (HasControl)
@@ -217,6 +238,8 @@ namespace DLS.DigitalLogicSim
 				if (KeyboardShortcuts.CopyShortcutTriggered) CopySelectedElements();
 				else if (KeyboardShortcuts.PasteShortcutTriggered) PasteCopiedElements();
 			}
+
+			if (KeyboardShortcuts.RotateShortcutTriggered && CanRotateSelection) Rotate(SelectedElements);
 
 			if (KeyboardShortcuts.DeleteShortcutTriggered)
 			{
