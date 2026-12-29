@@ -1,6 +1,6 @@
 using System;
 
-namespace Seb.Engine
+namespace DLS.Engine
 {
 	[Serializable]
 	public struct Vector3 : IEquatable<Vector3>

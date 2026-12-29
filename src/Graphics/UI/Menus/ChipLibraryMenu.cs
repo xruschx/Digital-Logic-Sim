@@ -1,16 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DLS.Description;
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Types;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.Description.Helpers;
+using DLS.Description.Types;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
+using DLS.Seb.Helpers.Input;
+using DLS.Seb.SebVis;
+using DLS.Seb.SebVis.UI;
+using DLS.Seb.Types;
 using static DLS.Graphics.DrawSettings;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	public static class ChipLibraryMenu
 	{
@@ -35,8 +37,8 @@ namespace DLS.Graphics
 		static readonly bool[] interactableStates_move = [true, true];
 		static readonly bool[] interactable_chipActionButtons = [true, true, true];
 
-		static readonly UI.ScrollViewDrawElementFunc drawCollectionEntry = DrawCollectionEntry;
-		static readonly UI.ScrollViewDrawElementFunc drawStarredEntry = DrawStarredEntry;
+		static readonly Seb.SebVis.UI.UI.ScrollViewDrawElementFunc drawCollectionEntry = DrawCollectionEntry;
+		static readonly Seb.SebVis.UI.UI.ScrollViewDrawElementFunc drawStarredEntry = DrawStarredEntry;
 
 		// State
 		static int selectedCollectionIndex;
@@ -77,20 +79,20 @@ namespace DLS.Graphics
 			const float collectionPanelWidthT = 0.42f;
 			const float selectedPanelWidthT = 1 - (starredPanelWidthT + collectionPanelWidthT);
 
-			float panelWidthSum = UI.Width - interPanelSpacing * 2 - panelEdgePadding.x * 2;
-			float panelHeight = UI.Height - panelEdgePadding.y * 2;
+			float panelWidthSum = Seb.SebVis.UI.UI.Width - interPanelSpacing * 2 - panelEdgePadding.x * 2;
+			float panelHeight = Seb.SebVis.UI.UI.Height - panelEdgePadding.y * 2;
 
-			Vector2 panelATopLeft = UI.TopLeft + new Vector2(panelEdgePadding.x, -panelEdgePadding.y + menuOffsetY);
+			Vector2 panelATopLeft = Seb.SebVis.UI.UI.TopLeft + new Vector2(panelEdgePadding.x, -panelEdgePadding.y + menuOffsetY);
 			Vector2 panelSizeA = new(panelWidthSum * starredPanelWidthT, panelHeight);
 			Vector2 panelBTopLeft = panelATopLeft + Vector2.right * (panelSizeA.x + interPanelSpacing);
 			Vector2 panelSizeB = new(panelWidthSum * collectionPanelWidthT, panelHeight);
 			Vector2 panelCTopLeft = panelBTopLeft + Vector2.right * (panelSizeB.x + interPanelSpacing);
 			Vector2 panelSizeC = new(panelWidthSum * selectedPanelWidthT, panelHeight);
 
-			isScrolling = UI.GetScrollbarState(ID_CollectionsScrollbar).isDragging || UI.GetScrollbarState(ID_StarredScrollbar).isDragging;
+			isScrolling = Seb.SebVis.UI.UI.GetScrollbarState(ID_CollectionsScrollbar).isDragging || Seb.SebVis.UI.UI.GetScrollbarState(ID_StarredScrollbar).isDragging;
 
 
-			using (UI.BeginDisabledScope(popupHasFocus))
+			using (Seb.SebVis.UI.UI.BeginDisabledScope(popupHasFocus))
 			{
 				DrawStarredPanel(panelATopLeft, panelSizeA);
 				DrawCollectionsPanel(panelBTopLeft, panelSizeB);
@@ -119,14 +121,14 @@ namespace DLS.Graphics
 
 		static void DrawStarredPanel(Vector2 topLeft, Vector2 size)
 		{
-			Draw.ID panelID = UI.ReservePanel();
+			Draw.ID panelID = Seb.SebVis.UI.UI.ReservePanel();
 			Bounds2D panelBounds = Bounds2D.CreateFromTopLeftAndSize(topLeft, size);
 			MenuHelper.DrawPanelHeader("STARRED", topLeft, size.x);
 
-			Bounds2D panelBoundsMinusHeader = Bounds2D.CreateFromTopLeftAndSize(UI.PrevBounds.BottomLeft, new Vector2(size.x, size.y - UI.PrevBounds.Height));
+			Bounds2D panelBoundsMinusHeader = Bounds2D.CreateFromTopLeftAndSize(Seb.SebVis.UI.UI.PrevBounds.BottomLeft, new Vector2(size.x, size.y - Seb.SebVis.UI.UI.PrevBounds.Height));
 			Bounds2D panelContentBounds = Bounds2D.Shrink(panelBoundsMinusHeader, PanelUIPadding);
 
-			UI.DrawScrollView(ID_StarredScrollbar, panelContentBounds.TopLeft, panelContentBounds.Size, UILayoutHelper.DefaultSpacing, Anchor.TopLeft, ActiveUITheme.ScrollTheme, drawStarredEntry, project.description.StarredList.Count);
+			Seb.SebVis.UI.UI.DrawScrollView(ID_StarredScrollbar, panelContentBounds.TopLeft, panelContentBounds.Size, UILayoutHelper.DefaultSpacing, Anchor.TopLeft, ActiveUITheme.ScrollTheme, drawStarredEntry, project.description.StarredList.Count);
 			MenuHelper.DrawReservedMenuPanel(panelID, panelBounds, false);
 		}
 
@@ -136,7 +138,7 @@ namespace DLS.Graphics
 			ButtonTheme theme = GetButtonTheme(starredItem.IsCollection, index == selectedStarredItemIndex);
 
 
-			bool entryPressed = UI.Button(starredItem.Name, theme, topLeft, new Vector2(width, 2), true, false, false, Anchor.TopLeft, true, 1, isScrolling);
+			bool entryPressed = Seb.SebVis.UI.UI.Button(starredItem.Name, theme, topLeft, new Vector2(width, 2), true, false, false, Anchor.TopLeft, true, 1, isScrolling);
 			if (entryPressed)
 			{
 				selectedStarredItemIndex = index;
@@ -147,13 +149,13 @@ namespace DLS.Graphics
 
 		static void DrawCollectionsPanel(Vector2 topLeft, Vector2 size)
 		{
-			Draw.ID panelID = UI.ReservePanel();
+			Draw.ID panelID = Seb.SebVis.UI.UI.ReservePanel();
 			Bounds2D panelBounds = Bounds2D.CreateFromTopLeftAndSize(topLeft, size);
 			MenuHelper.DrawPanelHeader("COLLECTIONS", topLeft, size.x);
-			Bounds2D panelBoundsMinusHeader = Bounds2D.CreateFromTopLeftAndSize(UI.PrevBounds.BottomLeft, new Vector2(size.x, size.y - UI.PrevBounds.Height));
+			Bounds2D panelBoundsMinusHeader = Bounds2D.CreateFromTopLeftAndSize(Seb.SebVis.UI.UI.PrevBounds.BottomLeft, new Vector2(size.x, size.y - Seb.SebVis.UI.UI.PrevBounds.Height));
 			Bounds2D panelContentBounds = Bounds2D.Shrink(panelBoundsMinusHeader, PanelUIPadding);
 
-			UI.DrawScrollView(ID_CollectionsScrollbar, panelContentBounds.TopLeft, panelContentBounds.Size, UILayoutHelper.DefaultSpacing, Anchor.TopLeft, ActiveUITheme.ScrollTheme, drawCollectionEntry, collections.Count);
+			Seb.SebVis.UI.UI.DrawScrollView(ID_CollectionsScrollbar, panelContentBounds.TopLeft, panelContentBounds.Size, UILayoutHelper.DefaultSpacing, Anchor.TopLeft, ActiveUITheme.ScrollTheme, drawCollectionEntry, collections.Count);
 			MenuHelper.DrawReservedMenuPanel(panelID, panelBounds, false);
 		}
 
@@ -165,7 +167,7 @@ namespace DLS.Graphics
 			bool collectionHighlighted = collectionIndex == selectedCollectionIndex;
 			ButtonTheme activeCollectionTheme = GetButtonTheme(true, collectionHighlighted);
 
-			bool collectionPressed = UI.Button(label, activeCollectionTheme, topLeft, new Vector2(width, 2), true, false, false, Anchor.TopLeft, true, 1, isScrolling);
+			bool collectionPressed = Seb.SebVis.UI.UI.Button(label, activeCollectionTheme, topLeft, new Vector2(width, 2), true, false, false, Anchor.TopLeft, true, 1, isScrolling);
 			if (collectionPressed)
 			{
 				selectedCollectionIndex = collectionIndex;
@@ -186,9 +188,9 @@ namespace DLS.Graphics
 				{
 					string chipName = collection.Chips[chipIndex];
 					ButtonTheme activeChipTheme = collectionIndex == selectedCollectionIndex && chipIndex == selectedChipInCollectionIndex ? ActiveUITheme.ChipLibraryChipToggleOn : ActiveUITheme.ChipLibraryChipToggleOff;
-					Vector2 chipLabelPos = new(topLeft.x + nestedInset, UI.PrevBounds.Bottom - UILayoutHelper.DefaultSpacing);
-					bool chipPressed = UI.Button(chipName, activeChipTheme, chipLabelPos, new Vector2(width - nestedInset, 2), true, false, false, Anchor.TopLeft, true, 1, isScrolling);
-					DrawChipSummary(chipName, activeChipTheme, UI.PrevBounds, summaryOffsetX);
+					Vector2 chipLabelPos = new(topLeft.x + nestedInset, Seb.SebVis.UI.UI.PrevBounds.Bottom - UILayoutHelper.DefaultSpacing);
+					bool chipPressed = Seb.SebVis.UI.UI.Button(chipName, activeChipTheme, chipLabelPos, new Vector2(width - nestedInset, 2), true, false, false, Anchor.TopLeft, true, 1, isScrolling);
+					DrawChipSummary(chipName, activeChipTheme, Seb.SebVis.UI.UI.PrevBounds, summaryOffsetX);
 					if (chipPressed)
 					{
 						bool alreadySelected = selectedChipInCollectionIndex == chipIndex && collectionHighlighted;
@@ -237,15 +239,15 @@ namespace DLS.Graphics
 			string summary = ChipTypeHelper.GetSummary(description.ChipType);
 			if (string.IsNullOrEmpty(summary)) return;
 
-			bool mouseOver = UI.MouseInsideBounds(buttonBounds) && Draw.IsPointInsideActiveMask(InputHelper.MousePos) && !isScrolling;
+			bool mouseOver = Seb.SebVis.UI.UI.MouseInsideBounds(buttonBounds) && Draw.IsPointInsideActiveMask(InputHelper.MousePos) && !isScrolling;
 			Color col = theme.textCols.GetCol(mouseOver, InputHelper.IsMouseHeld(MouseButton.Left), !popupHasFocus);
 
-			UI.DrawTextOverlay(summary, theme.font, theme.fontSize * fontScale, buttonBounds.CentreLeft + Vector2.right * offsetX, Anchor.TextCentreLeft, col);
+			Seb.SebVis.UI.UI.DrawTextOverlay(summary, theme.font, theme.fontSize * fontScale, buttonBounds.CentreLeft + Vector2.right * offsetX, Anchor.TextCentreLeft, col);
 		}
 
 		static void DrawSelectedItemPanel(Vector2 topLeft, Vector2 size)
 		{
-			Draw.ID panelID = UI.ReservePanel();
+			Draw.ID panelID = Seb.SebVis.UI.UI.ReservePanel();
 			Bounds2D panelContentBounds = Bounds2D.Shrink(Bounds2D.CreateFromTopLeftAndSize(topLeft, size), PanelUIPadding);
 			topLeft = panelContentBounds.TopLeft;
 			const float SectionSpacing = 3;
@@ -256,7 +258,7 @@ namespace DLS.Graphics
 
 			if (hasChipSelected || hasCollectionSelected || hasStarredItemSelected)
 			{
-				using (UI.BeginBoundsScope(true))
+				using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
 				{
 					// ---- Selected Chip UI ----
 					if (hasChipSelected)
@@ -353,7 +355,7 @@ namespace DLS.Graphics
 
 						if (buttonIndexEditCollection == 0) // Rename collection
 						{
-							UI.GetInputFieldState(ID_NameInput).ClearText();
+							Seb.SebVis.UI.UI.GetInputFieldState(ID_NameInput).ClearText();
 							renamingCollection = true;
 						}
 						else if (buttonIndexEditCollection == 1) // Delete collection
@@ -362,7 +364,7 @@ namespace DLS.Graphics
 							else
 							{
 								deleteConfirmMessage = $"Are you sure you want to delete this collection? The chips inside of it will be moved to \"{defaultOtherChipsCollectionName}\".";
-								deleteConfirmMessage = UI.LineBreakByCharCount(deleteConfirmMessage, deleteMessageMaxCharsPerLine);
+								deleteConfirmMessage = Seb.SebVis.UI.UI.LineBreakByCharCount(deleteConfirmMessage, deleteMessageMaxCharsPerLine);
 								deleteConfirmMessageCol = deleteColWarningMedium;
 								isConfirmingCollectionDeletion = true;
 							}
@@ -414,41 +416,41 @@ namespace DLS.Graphics
 						}
 					}
 
-					topLeft = UI.GetCurrentBoundsScope().BottomLeft + Vector2.down * SectionSpacing;
-					MenuHelper.DrawReservedMenuPanel(panelID, UI.GetCurrentBoundsScope());
+					topLeft = Seb.SebVis.UI.UI.GetCurrentBoundsScope().BottomLeft + Vector2.down * SectionSpacing;
+					MenuHelper.DrawReservedMenuPanel(panelID, Seb.SebVis.UI.UI.GetCurrentBoundsScope());
 				}
 			}
 
 			if (!(isConfirmingChipDeletion || isConfirmingCollectionDeletion))
 			{
-				using (UI.BeginBoundsScope(true))
+				using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
 				{
-					panelID = UI.ReservePanel();
+					panelID = Seb.SebVis.UI.UI.ReservePanel();
 
 					// New collection button
 					if (!renamingCollection)
 					{
-						bool createNew = UI.Button("NEW COLLECTION", ActiveUITheme.ButtonTheme, topLeft, new Vector2(panelContentBounds.Width, 0), true, false, true, Anchor.TopLeft);
+						bool createNew = Seb.SebVis.UI.UI.Button("NEW COLLECTION", ActiveUITheme.ButtonTheme, topLeft, new Vector2(panelContentBounds.Width, 0), true, false, true, Anchor.TopLeft);
 						if (createNew) creatingNewCollection = true;
 						if (!creatingNewCollection)
 						{
-							topLeft += Vector2.down * (UI.PrevBounds.Height + DefaultButtonSpacing * 1);
-							bool exit = UI.Button("EXIT LIBRARY", ActiveUITheme.ButtonTheme, topLeft, new Vector2(panelContentBounds.Width, 0), true, false, true, Anchor.TopLeft);
+							topLeft += Vector2.down * (Seb.SebVis.UI.UI.PrevBounds.Height + DefaultButtonSpacing * 1);
+							bool exit = Seb.SebVis.UI.UI.Button("EXIT LIBRARY", ActiveUITheme.ButtonTheme, topLeft, new Vector2(panelContentBounds.Width, 0), true, false, true, Anchor.TopLeft);
 							if (exit) ExitLibrary();
 						}
 
-						topLeft += Vector2.down * (UI.PrevBounds.Height + DefaultButtonSpacing * 2);
+						topLeft += Vector2.down * (Seb.SebVis.UI.UI.PrevBounds.Height + DefaultButtonSpacing * 2);
 					}
 
 					// New collection / rename collection input field
 					if (creatingNewCollection || renamingCollection)
 					{
-						using (UI.BeginDisabledScope(false))
+						using (Seb.SebVis.UI.UI.BeginDisabledScope(false))
 						{
 							InputFieldTheme inputTheme = MenuHelper.Theme.ChipNameInputField;
 							inputTheme.fontSize = MenuHelper.Theme.FontSizeRegular;
-							InputFieldState nameField = UI.InputField(ID_NameInput, inputTheme, topLeft, new Vector2(panelContentBounds.Width, 2.5f), string.Empty, Anchor.TopLeft, 1, ValidateCollectionNameInput, true);
-							int button_cancelConfirm = MenuHelper.DrawButtonPair("CANCEL", renamingCollection ? "RENAME" : "CREATE", UI.PrevBounds.BottomLeft, panelContentBounds.Width, true, true, IsValidCollectionName(nameField.text));
+							InputFieldState nameField = Seb.SebVis.UI.UI.InputField(ID_NameInput, inputTheme, topLeft, new Vector2(panelContentBounds.Width, 2.5f), string.Empty, Anchor.TopLeft, 1, ValidateCollectionNameInput, true);
+							int button_cancelConfirm = MenuHelper.DrawButtonPair("CANCEL", renamingCollection ? "RENAME" : "CREATE", Seb.SebVis.UI.UI.PrevBounds.BottomLeft, panelContentBounds.Width, true, true, IsValidCollectionName(nameField.text));
 							if (button_cancelConfirm == 0)
 							{
 								nameField.ClearText();
@@ -477,21 +479,21 @@ namespace DLS.Graphics
 						}
 					}
 
-					topLeft = UI.GetCurrentBoundsScope().BottomLeft + Vector2.down * SectionSpacing;
-					MenuHelper.DrawReservedMenuPanel(panelID, UI.GetCurrentBoundsScope());
+					topLeft = Seb.SebVis.UI.UI.GetCurrentBoundsScope().BottomLeft + Vector2.down * SectionSpacing;
+					MenuHelper.DrawReservedMenuPanel(panelID, Seb.SebVis.UI.UI.GetCurrentBoundsScope());
 				}
 			}
 
 			// Delete confirmation
 			if (isConfirmingChipDeletion || isConfirmingCollectionDeletion)
 			{
-				using (UI.BeginBoundsScope(true))
+				using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
 				{
-					using (UI.BeginDisabledScope(false))
+					using (Seb.SebVis.UI.UI.BeginDisabledScope(false))
 					{
-						panelID = UI.ReservePanel();
-						UI.DrawText(deleteConfirmMessage, ActiveUITheme.FontRegular, ActiveUITheme.FontSizeRegular, topLeft, Anchor.TopLeft, deleteConfirmMessageCol);
-						topLeft += Vector2.down * (UI.PrevBounds.Height + DefaultButtonSpacing * 3f);
+						panelID = Seb.SebVis.UI.UI.ReservePanel();
+						Seb.SebVis.UI.UI.DrawText(deleteConfirmMessage, ActiveUITheme.FontRegular, ActiveUITheme.FontSizeRegular, topLeft, Anchor.TopLeft, deleteConfirmMessageCol);
+						topLeft += Vector2.down * (Seb.SebVis.UI.UI.PrevBounds.Height + DefaultButtonSpacing * 3f);
 						int button_cancelConfirm = MenuHelper.DrawButtonPair("CANCEL", "DELETE", topLeft, panelContentBounds.Width, false);
 
 						if (button_cancelConfirm == 0) // cancel delete
@@ -524,7 +526,7 @@ namespace DLS.Graphics
 							ResetPopupState();
 						}
 
-						MenuHelper.DrawReservedMenuPanel(panelID, UI.GetCurrentBoundsScope());
+						MenuHelper.DrawReservedMenuPanel(panelID, Seb.SebVis.UI.UI.GetCurrentBoundsScope());
 					}
 				}
 			}
@@ -534,13 +536,13 @@ namespace DLS.Graphics
 			static void DrawHeader(string text, Color bgCol, Color textCol, ref Vector2 topLeft, float width, float spacingBelow = DefaultButtonSpacing)
 			{
 				MenuHelper.DrawCentredTextWithBackground(text, topLeft, new Vector2(width, 2), Anchor.TopLeft, textCol, bgCol);
-				topLeft += Vector2.down * (UI.PrevBounds.Height + spacingBelow);
+				topLeft += Vector2.down * (Seb.SebVis.UI.UI.PrevBounds.Height + spacingBelow);
 			}
 
 			static int DrawHorizontalButtonGroup(string[] names, bool[] interactionStates, ref Vector2 topLeft, float width, float verticalSpacing = DefaultButtonSpacing)
 			{
-				int buttonIndex = UI.HorizontalButtonGroup(names, interactionStates, ActiveUITheme.ButtonTheme, topLeft, width, DefaultButtonSpacing, 0, Anchor.TopLeft);
-				topLeft.y -= UI.PrevBounds.Height + verticalSpacing;
+				int buttonIndex = Seb.SebVis.UI.UI.HorizontalButtonGroup(names, interactionStates, ActiveUITheme.ButtonTheme, topLeft, width, DefaultButtonSpacing, 0, Anchor.TopLeft);
+				topLeft.y -= Seb.SebVis.UI.UI.PrevBounds.Height + verticalSpacing;
 				return buttonIndex;
 			}
 
@@ -744,7 +746,7 @@ namespace DLS.Graphics
 			if (parentNames.Count == 0) message += "It is not used anywhere.";
 			else message += CreateChipInUseWarningMessage(parentNames);
 
-			string formattedMessage = UI.LineBreakByCharCount(message, deleteMessageMaxCharsPerLine);
+			string formattedMessage = Seb.SebVis.UI.UI.LineBreakByCharCount(message, deleteMessageMaxCharsPerLine);
 			return (formattedMessage, warn);
 
 			string CreateChipInUseWarningMessage(List<string> chipsUsingCurrentChip)

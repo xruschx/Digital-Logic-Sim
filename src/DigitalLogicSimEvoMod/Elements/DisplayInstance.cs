@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using DLS.Description;
-using Seb.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.Seb.Types;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Elements
 {
 	public class DisplayInstance
 	{

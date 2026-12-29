@@ -1,11 +1,12 @@
 using System;
 using System.IO;
+using DLS.Engine;
+using DLS.Seb.SebVis.Internal.ShapeTypes;
 using Microsoft.Xna.Framework.Graphics;
-using Seb.Engine;
 using Color = Microsoft.Xna.Framework.Color;
 using Vector4 = Microsoft.Xna.Framework.Vector4;
 
-namespace Seb.Vis.Internal
+namespace DLS.Seb.SebVis.Internal.Rendering
 {
 	public class ImageDrawer : Drawer<ImageDrawData>
 	{

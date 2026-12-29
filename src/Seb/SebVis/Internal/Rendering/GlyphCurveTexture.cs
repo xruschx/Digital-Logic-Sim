@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using DLS.Seb.SebVis.Internal.SebText.Loader;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Seb.Vis.Text.FontLoading;
-using Debug = Seb.Engine.Debug;
+using Debug = DLS.Engine.Debug;
+using Vector2 = DLS.Engine.Vector2;
 
-namespace Seb.Vis.Internal
+namespace DLS.Seb.SebVis.Internal.Rendering
 {
 	// Stores the bezier curves of all glyphs used so far in a floating point texture, so that they can be read by the text shader.
 	// Positions are in em units, relative to the centre of the glyph.
@@ -48,7 +49,7 @@ namespace Seb.Vis.Internal
 			int count = 0;
 
 			// Contours are paths of connected quadratic bezier curves: the last point of each curve is the first point of the next.
-			foreach (Seb.Engine.Vector2[] contour in glyph.Contours) count += (contour.Length - 1) / 2;
+			foreach (Vector2[] contour in glyph.Contours) count += (contour.Length - 1) / 2;
 
 			if (startIndex + count > MaxCurves)
 			{
@@ -56,13 +57,13 @@ namespace Seb.Vis.Internal
 				return new CurveRange(0, 0);
 			}
 
-			foreach (Seb.Engine.Vector2[] contour in glyph.Contours)
+			foreach (Vector2[] contour in glyph.Contours)
 			{
 				for (int i = 0; i + 2 < contour.Length; i += 2)
 				{
-					Seb.Engine.Vector2 p0 = contour[i] - glyph.Centre;
-					Seb.Engine.Vector2 p1 = contour[i + 1] - glyph.Centre;
-					Seb.Engine.Vector2 p2 = contour[i + 2] - glyph.Centre;
+					Vector2 p0 = contour[i] - glyph.Centre;
+					Vector2 p1 = contour[i + 1] - glyph.Centre;
+					Vector2 p2 = contour[i + 2] - glyph.Centre;
 					texels[numCurves * TexelsPerCurve + 0] = new Vector4(p0.x, p0.y, p1.x, p1.y);
 					texels[numCurves * TexelsPerCurve + 1] = new Vector4(p2.x, p2.y, 0, 0);
 					numCurves++;

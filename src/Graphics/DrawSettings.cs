@@ -1,8 +1,8 @@
 using System.Linq;
-using Seb.Engine;
-using Seb.Vis;
-using Seb.Vis.UI;
-using static Seb.Helpers.ColHelper;
+using DLS.Engine;
+using DLS.Seb.SebVis.Internal;
+using DLS.Seb.SebVis.UI;
+using static DLS.Seb.Helpers.ColHelper;
 
 namespace DLS.Graphics
 {

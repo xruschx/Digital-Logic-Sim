@@ -1,14 +1,15 @@
 using System;
 using System.Collections.Generic;
-using DLS.Description;
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Types;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.Description.Types;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
+using DLS.Seb.Helpers.Input;
+using DLS.Seb.SebVis;
+using DLS.Seb.SebVis.UI;
+using DLS.Seb.Types;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	// Menu button and list of starred chips on the right side of the screen. Can be chosen in the preferences as an alternative to the bottom bar.
 	public static class SidebarUI
@@ -24,7 +25,7 @@ namespace DLS.Graphics
 		const float tooltipSpacing = 0.5f;
 
 		static readonly UIHandle ID_ScrollView = new("Sidebar_ScrollView");
-		static readonly UI.ScrollViewDrawElementFunc drawEntry = DrawEntry;
+		static readonly Seb.SebVis.UI.UI.ScrollViewDrawElementFunc drawEntry = DrawEntry;
 
 		// ---- State ----
 		static readonly HashSet<ChipCollection> openCollections = [];
@@ -44,16 +45,16 @@ namespace DLS.Graphics
 			ScrollViewTheme scrollTheme = DrawSettings.ActiveUITheme.ScrollTheme;
 			bool inOtherMenu = UIDrawer.ActiveMenu is not (UIDrawer.MenuType.BottomBarMenuPopup or UIDrawer.MenuType.None);
 			chipsEnabled = !inOtherMenu && project.CanEditViewedChip;
-			ignoreInputs = inOtherMenu || ContextMenu.HasFocus() || InputHelper.IsMouseHeld(MouseButton.Middle) || UI.GetScrollbarState(ID_ScrollView).isDragging;
+			ignoreInputs = inOtherMenu || ContextMenu.HasFocus() || InputHelper.IsMouseHeld(MouseButton.Middle) || Seb.SebVis.UI.UI.GetScrollbarState(ID_ScrollView).isDragging;
 
-			Bounds2D bounds = new(new Vector2(UI.Width - Width, 0), new Vector2(UI.Width, top));
-			UI.DrawPanel(bounds, DrawSettings.ActiveUITheme.StarredBarCol);
+			Bounds2D bounds = new(new Vector2(Seb.SebVis.UI.UI.Width - Width, 0), new Vector2(Seb.SebVis.UI.UI.Width, top));
+			Seb.SebVis.UI.UI.DrawPanel(bounds, DrawSettings.ActiveUITheme.StarredBarCol);
 			// (aligned with the entries of the list)
 			BottomBarUI.DrawMenuButton(bounds.TopLeft + new Vector2(panelPad + scrollTheme.padding, -menuButtonPadY), Anchor.TopLeft, !inOtherMenu, ignoreInputs);
 
-			Vector2 listTopLeft = new(bounds.Left + panelPad, UI.PrevBounds.Bottom);
+			Vector2 listTopLeft = new(bounds.Left + panelPad, Seb.SebVis.UI.UI.PrevBounds.Bottom);
 			Vector2 listSize = new(bounds.Width - panelPad * 2, listTopLeft.y - bounds.Bottom - panelPad);
-			UI.DrawScrollView(ID_ScrollView, listTopLeft, listSize, UILayoutHelper.DefaultSpacing, Anchor.TopLeft, scrollTheme, drawEntry, project.description.StarredList.Count, true);
+			Seb.SebVis.UI.UI.DrawScrollView(ID_ScrollView, listTopLeft, listSize, UILayoutHelper.DefaultSpacing, Anchor.TopLeft, scrollTheme, drawEntry, project.description.StarredList.Count, true);
 		}
 
 		static void DrawEntry(Vector2 topLeft, float width, int index, bool isLayoutPass)
@@ -73,7 +74,7 @@ namespace DLS.Graphics
 			{
 				foreach (string chipName in collection.Chips)
 				{
-					Vector2 chipTopLeft = new(topLeft.x + nestedInset, UI.PrevBounds.Bottom - UILayoutHelper.DefaultSpacing);
+					Vector2 chipTopLeft = new(topLeft.x + nestedInset, Seb.SebVis.UI.UI.PrevBounds.Bottom - UILayoutHelper.DefaultSpacing);
 					DrawChipEntry(chipName, chipTopLeft, width - nestedInset, true, isLayoutPass);
 				}
 			}
@@ -96,10 +97,10 @@ namespace DLS.Graphics
 				}
 			}
 
-			Bounds2D bounds = UI.PrevBounds;
+			Bounds2D bounds = Seb.SebVis.UI.UI.PrevBounds;
 			string arrow = openCollections.Contains(collection) ? "\u25bc" : "\u25b6";
 			Color arrowCol = theme.textCols.GetCol(MouseIsOverEntry(bounds) && !ignoreInputs, InputHelper.IsMouseHeld(MouseButton.Left), chipsEnabled);
-			UI.DrawTextOverlay(arrow, theme.font, theme.fontSize, bounds.CentreRight + Vector2.left * entryTextPad, Anchor.TextCentreRight, arrowCol);
+			Seb.SebVis.UI.UI.DrawTextOverlay(arrow, theme.font, theme.fontSize, bounds.CentreRight + Vector2.left * entryTextPad, Anchor.TextCentreRight, arrowCol);
 
 			if (!isLayoutPass) HandleContextMenuInput(collection.Name, bounds, true, false);
 		}
@@ -115,18 +116,18 @@ namespace DLS.Graphics
 
 			if (isLayoutPass) return;
 
-			Bounds2D bounds = UI.PrevBounds;
+			Bounds2D bounds = Seb.SebVis.UI.UI.PrevBounds;
 			HandleContextMenuInput(chipName, bounds, false, isInsideCollection);
 
 			if (!ignoreInputs && MouseIsOverEntry(bounds))
 			{
-				ChipTooltipUI.Show(chipName, new Vector2(UI.Width - Width - tooltipSpacing, bounds.Centre.y), Anchor.CentreRight);
+				ChipTooltipUI.Show(chipName, new Vector2(Seb.SebVis.UI.UI.Width - Width - tooltipSpacing, bounds.Centre.y), Anchor.CentreRight);
 			}
 		}
 
 		static bool DrawEntryButton(string text, ButtonTheme theme, Vector2 topLeft, float width, bool enabled)
 		{
-			return UI.Button(text, theme, topLeft, new Vector2(width, entryHeight), enabled, false, false, Anchor.TopLeft, true, entryTextPad, ignoreInputs);
+			return Seb.SebVis.UI.UI.Button(text, theme, topLeft, new Vector2(width, entryHeight), enabled, false, false, Anchor.TopLeft, true, entryTextPad, ignoreInputs);
 		}
 
 		static void HandleContextMenuInput(string name, Bounds2D bounds, bool isCollection, bool isInsideCollection)
@@ -138,7 +139,7 @@ namespace DLS.Graphics
 		}
 
 		// Entries may be partially (or entirely) scrolled out of view, so must also test if inside the mask of the scroll view
-		static bool MouseIsOverEntry(Bounds2D bounds) => UI.MouseInsideBounds(bounds) && Seb.Vis.Draw.IsPointInsideActiveMask(InputHelper.MousePos);
+		static bool MouseIsOverEntry(Bounds2D bounds) => Seb.SebVis.UI.UI.MouseInsideBounds(bounds) && Seb.SebVis.Draw.IsPointInsideActiveMask(InputHelper.MousePos);
 
 		// Make sidebar wide enough for the longest name (including chips inside of closed collections, so that the width doesn't change when opening them)
 		static float CalculateWidth()
@@ -162,7 +163,7 @@ namespace DLS.Graphics
 
 			void AddEntry(string text, float extraWidth)
 			{
-				float textWidth = Seb.Vis.Draw.CalculateTextBoundsSize(text.AsSpan(), theme.fontSize, theme.font).x;
+				float textWidth = Seb.SebVis.Draw.CalculateTextBoundsSize(text.AsSpan(), theme.fontSize, theme.font).x;
 				maxEntryWidth = Mathf.Max(maxEntryWidth, textWidth + entryTextPad * 2 + extraWidth);
 			}
 		}

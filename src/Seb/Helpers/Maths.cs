@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Seb.Engine;
+using DLS.Engine;
 using static System.Math;
 using static System.MathF;
 using Random = System.Random;
 
-namespace Seb.Helpers
+namespace DLS.Seb.Helpers
 {
 	public static class Maths
 	{

@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Seb.Engine;
-using Seb.Vis.Text.FontLoading;
+using DLS.Engine;
+using DLS.Seb.SebVis.Internal.SebText.Loader;
+using DLS.Seb.SebVis.Internal.SebText.Renderer.Helpers;
 
-namespace Seb.Vis.Text.Rendering
+namespace DLS.Seb.SebVis.Internal.SebText.Renderer
 {
 	// Calculates the bounds of text, and the positions of glyphs within it
 	public static class TextRenderer

@@ -1,6 +1,6 @@
-using Seb.Engine;
+using DLS.Engine;
 
-namespace Seb.Helpers.InputHandling
+namespace DLS.Seb.Helpers.Input.Source
 {
 	// Doesn't report any input, and the mouse always stays at the same position
 	public sealed class BlockedInputSource(Vector2 mousePosition) : IInputSource

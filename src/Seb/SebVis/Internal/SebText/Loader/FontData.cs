@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Seb.Engine;
-using Seb.Vis.Text.Rendering.Helpers;
+using DLS.Engine;
+using DLS.Seb.SebVis.Internal.SebText.Renderer.Helpers;
 
-namespace Seb.Vis.Text.FontLoading
+namespace DLS.Seb.SebVis.Internal.SebText.Loader
 {
 	// Contains the raw data loaded from a TrueType font file.
 	public class FontData

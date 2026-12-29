@@ -1,4 +1,4 @@
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Interaction.Interfaces
 {
 	// Element whose input and output labels can be shown or hidden by the player from its context menu
 	public interface IPinLabelled : IMoveable

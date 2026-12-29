@@ -2,13 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using DLS.Description;
-using DLS.Graphics;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.Graphics.UI.Menus;
 using DLS.SaveSystem;
 using DLS.Simulation;
-using Debug = Seb.Engine.Debug;
+using Debug = DLS.Engine.Debug;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Project
 {
 	// Saving and restoring the current state of work (independently of saving the chip itself).
 	// A project can have any number of saved states, and the player chooses which one to load from the main menu.

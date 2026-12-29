@@ -1,13 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
-using DLS.Description;
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
+using DLS.Graphics.World;
+using DLS.Seb.Helpers;
+using DLS.Seb.SebVis;
+using DLS.Seb.SebVis.UI;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	public static class ChipCustomizationMenu
 	{
@@ -26,7 +29,7 @@ namespace DLS.Graphics
 		static readonly UIHandle ID_DisplaysScrollView = new("CustomizeMenu_DisplaysScroll");
 		static readonly ColourSelector colourSelector = new("CustomizeMenu_ChipCol");
 		static readonly UIHandle ID_NameDisplayOptions = new("CustomizeMenu_NameDisplayOptions");
-		static readonly UI.ScrollViewDrawElementFunc drawDisplayScrollEntry = DrawDisplayScroll;
+		static readonly Seb.SebVis.UI.UI.ScrollViewDrawElementFunc drawDisplayScrollEntry = DrawDisplayScroll;
 
 		public static bool IsTextInputFocused => colourSelector.IsTextInputFocused;
 
@@ -50,13 +53,13 @@ namespace DLS.Graphics
 			const float pw = width - pad * 2;
 
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
-			UI.DrawPanel(UI.TopLeft, new Vector2(width, UI.Height), theme.MenuPanelCol, Anchor.TopLeft);
+			Seb.SebVis.UI.UI.DrawPanel(Seb.SebVis.UI.UI.TopLeft, new Vector2(width, Seb.SebVis.UI.UI.Height), theme.MenuPanelCol, Anchor.TopLeft);
 
 			// ---- Cancel/confirm buttons ----
-			int cancelConfirmButtonIndex = MenuHelper.DrawButtonPair("CANCEL", "CONFIRM", UI.TopLeft + Vector2.down * pad, pw, false);
+			int cancelConfirmButtonIndex = MenuHelper.DrawButtonPair("CANCEL", "CONFIRM", Seb.SebVis.UI.UI.TopLeft + Vector2.down * pad, pw, false);
 
 			// ---- Chip name UI ----
-			int nameDisplayMode = UI.WheelSelector(ID_NameDisplayOptions, nameDisplayOptions, NextPos(), new Vector2(pw, DrawSettings.ButtonHeight), theme.OptionsWheel, Anchor.TopLeft);
+			int nameDisplayMode = Seb.SebVis.UI.UI.WheelSelector(ID_NameDisplayOptions, nameDisplayOptions, NextPos(), new Vector2(pw, DrawSettings.ButtonHeight), theme.OptionsWheel, Anchor.TopLeft);
 			ChipSaveMenu.ActiveCustomizeDescription.NameLocation = (NameDisplayLocation)nameDisplayMode;
 
 			// ---- Chip colour UI ----
@@ -65,15 +68,15 @@ namespace DLS.Graphics
 			// ---- Displays UI ----
 			Color labelCol = ColHelper.Darken(theme.MenuPanelCol, 0.01f);
 			Vector2 labelPos = NextPos(1);
-			UI.TextWithBackground(labelPos, new Vector2(pw, DrawSettings.ButtonHeight), Anchor.TopLeft, displayLabelString, theme.FontBold, theme.FontSizeRegular, Color.white, labelCol);
+			Seb.SebVis.UI.UI.TextWithBackground(labelPos, new Vector2(pw, DrawSettings.ButtonHeight), Anchor.TopLeft, displayLabelString, theme.FontBold, theme.FontSizeRegular, Color.white, labelCol);
 
 			float scrollViewHeight = 20;
 			float scrollViewSpacing = UILayoutHelper.DefaultSpacing;
-			UI.DrawScrollView(ID_DisplaysScrollView, NextPos(), new Vector2(pw, scrollViewHeight), scrollViewSpacing, Anchor.TopLeft, theme.ScrollTheme, drawDisplayScrollEntry, subChipsWithDisplays.Length);
+			Seb.SebVis.UI.UI.DrawScrollView(ID_DisplaysScrollView, NextPos(), new Vector2(pw, scrollViewHeight), scrollViewSpacing, Anchor.TopLeft, theme.ScrollTheme, drawDisplayScrollEntry, subChipsWithDisplays.Length);
 
 			static Vector2 NextPos(float extraPadding = 0)
 			{
-				return UI.PrevBounds.BottomLeft + Vector2.down * (pad + extraPadding);
+				return Seb.SebVis.UI.UI.PrevBounds.BottomLeft + Vector2.down * (pad + extraPadding);
 			}
 
 			// Cancel
@@ -111,7 +114,7 @@ namespace DLS.Graphics
 			}
 
 			// Display selected, start placement
-			if (UI.Button(displayName, theme.ButtonTheme, pos, new Vector2(width, 0), enabled, false, true, Anchor.TopLeft))
+			if (Seb.SebVis.UI.UI.Button(displayName, theme.ButtonTheme, pos, new Vector2(width, 0), enabled, false, true, Anchor.TopLeft))
 			{
 				SubChipDescription subChipDesc = new(chipDesc.Name, subChipsWithDisplays[i].ID, string.Empty, Vector2.zero, null);
 				SubChipInstance instance = SubChipInstance.Create(chipDesc, subChipDesc);
@@ -131,7 +134,7 @@ namespace DLS.Graphics
 			colourSelector.SetColour(ChipSaveMenu.ActiveCustomizeDescription.Colour);
 
 			// Init name display mode
-			WheelSelectorState nameDisplayWheelState = UI.GetWheelSelectorState(ID_NameDisplayOptions);
+			WheelSelectorState nameDisplayWheelState = Seb.SebVis.UI.UI.GetWheelSelectorState(ID_NameDisplayOptions);
 			nameDisplayWheelState.index = (int)ChipSaveMenu.ActiveCustomizeDescription.NameLocation;
 		}
 

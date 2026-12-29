@@ -1,16 +1,18 @@
 using System;
 using System.Linq;
-using DLS.Description;
-using DLS.DigitalLogicSimEvoMod;
+using DLS.Description.Types;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.DigitalLogicSimEvoMod.Main;
+using DLS.Engine;
 using DLS.SaveSystem;
+using DLS.Seb.Helpers;
+using DLS.Seb.SebVis;
+using DLS.Seb.SebVis.Internal;
+using DLS.Seb.SebVis.UI;
+using DLS.Seb.Types;
 using DLS.Simulation;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Types;
-using Seb.Vis;
-using Seb.Vis.UI;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	public static class MainMenu
 	{
@@ -32,7 +34,7 @@ namespace DLS.Graphics
 		static readonly string[] SettingsWheelVSyncOptions = ["DISABLED", "ENABLED"];
 
 		static readonly Func<string, bool> projectNameValidator = ProjectNameValidator;
-		static readonly UI.ScrollViewDrawContentFunc loadProjectScrollViewDrawer = DrawAllProjectsInScrollView;
+		static readonly Seb.SebVis.UI.UI.ScrollViewDrawContentFunc loadProjectScrollViewDrawer = DrawAllProjectsInScrollView;
 
 
 		static readonly string[] menuButtonNames =
@@ -91,7 +93,7 @@ namespace DLS.Graphics
 				BackToMain();
 			}
 
-			UI.DrawFullscreenPanel(ColHelper.MakeCol255(47, 47, 53));
+			Seb.SebVis.UI.UI.DrawFullscreenPanel(ColHelper.MakeCol255(47, 47, 53));
 			const string title = "DIGITAL LOGIC SIM";
 			const string subTitle = "EVO MOD";
 			const float titleFontSize = 11.5f;
@@ -102,10 +104,10 @@ namespace DLS.Graphics
 			const float subTitleShaddowOffset = shaddowOffset * subTitleFontSize / titleFontSize; // same proportions as the title
 			var shadowCol = ColHelper.MakeCol255(87, 94, 230);
 
-			UI.DrawText(title, FontType.Born2bSporty, titleFontSize, UI.Centre + Vector2.up * (titleHeight + shaddowOffset), Anchor.CentreTop, shadowCol);
-			UI.DrawText(title, FontType.Born2bSporty, titleFontSize, UI.Centre + Vector2.up * titleHeight, Anchor.CentreTop, Color.white);
-			UI.DrawText(subTitle, FontType.Born2bSporty, subTitleFontSize, UI.Centre + Vector2.up * (subTitleHeight + subTitleShaddowOffset), Anchor.CentreTop, shadowCol);
-			UI.DrawText(subTitle, FontType.Born2bSporty, subTitleFontSize, UI.Centre + Vector2.up * subTitleHeight, Anchor.CentreTop, Color.white);
+			Seb.SebVis.UI.UI.DrawText(title, FontType.Born2bSporty, titleFontSize, Seb.SebVis.UI.UI.Centre + Vector2.up * (titleHeight + shaddowOffset), Anchor.CentreTop, shadowCol);
+			Seb.SebVis.UI.UI.DrawText(title, FontType.Born2bSporty, titleFontSize, Seb.SebVis.UI.UI.Centre + Vector2.up * titleHeight, Anchor.CentreTop, Color.white);
+			Seb.SebVis.UI.UI.DrawText(subTitle, FontType.Born2bSporty, subTitleFontSize, Seb.SebVis.UI.UI.Centre + Vector2.up * (subTitleHeight + subTitleShaddowOffset), Anchor.CentreTop, shadowCol);
+			Seb.SebVis.UI.UI.DrawText(subTitle, FontType.Born2bSporty, subTitleFontSize, Seb.SebVis.UI.UI.Centre + Vector2.up * subTitleHeight, Anchor.CentreTop, Color.white);
 			DrawVersionInfo();
 
 			switch (activeMenuScreen)
@@ -169,14 +171,14 @@ namespace DLS.Graphics
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 			float buttonWidth = 15;
 
-			int buttonIndex = UI.VerticalButtonGroup(menuButtonNames, theme.MainMenuButtonTheme, UI.Centre + Vector2.up * 6, new Vector2(buttonWidth, 0), false, true, 1);
+			int buttonIndex = Seb.SebVis.UI.UI.VerticalButtonGroup(menuButtonNames, theme.MainMenuButtonTheme, Seb.SebVis.UI.UI.Centre + Vector2.up * 6, new Vector2(buttonWidth, 0), false, true, 1);
 
 			if (Main.UnavailableSaveFolder != null)
 			{
-				Vector2 warningPos = UI.CentreBottom + Vector2.up * 8.5f;
+				Vector2 warningPos = Seb.SebVis.UI.UI.CentreBottom + Vector2.up * 8.5f;
 				string path = SaveFolderPopup.ShortenPath(Main.UnavailableSaveFolder, 60);
-				UI.DrawText("Save folder is not available: " + path, theme.FontRegular, theme.FontSizeRegular, warningPos, Anchor.Centre, Color.yellow);
-				UI.DrawText("Using this folder instead: " + SaveFolderPopup.ShortenPath(SavePaths.ProjectsPath, 60), theme.FontRegular, theme.FontSizeRegular, warningPos + Vector2.down * 2, Anchor.Centre, Color.yellow);
+				Seb.SebVis.UI.UI.DrawText("Save folder is not available: " + path, theme.FontRegular, theme.FontSizeRegular, warningPos, Anchor.Centre, Color.yellow);
+				Seb.SebVis.UI.UI.DrawText("Using this folder instead: " + SaveFolderPopup.ShortenPath(SavePaths.ProjectsPath, 60), theme.FontRegular, theme.FontSizeRegular, warningPos + Vector2.down * 2, Anchor.Centre, Color.yellow);
 			}
 
 			if (buttonIndex == 0 || KeyboardShortcuts.MainMenu_NewProjectShortcutTriggered) // New project
@@ -220,10 +222,10 @@ namespace DLS.Graphics
 			const int openButtonIndex = 4;
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 
-			Vector2 pos = UI.Centre + new Vector2(0, -2.75f);
+			Vector2 pos = Seb.SebVis.UI.UI.Centre + new Vector2(0, -2.75f);
 			Vector2 size = new(68, 28.5f);
 
-			UI.DrawScrollView(ID_ProjectsScrollView, pos, size, Anchor.Centre, theme.ScrollTheme, loadProjectScrollViewDrawer);
+			Seb.SebVis.UI.UI.DrawScrollView(ID_ProjectsScrollView, pos, size, Anchor.Centre, theme.ScrollTheme, loadProjectScrollViewDrawer);
 			ButtonTheme buttonTheme = DrawSettings.ActiveUITheme.MainMenuButtonTheme;
 
 			bool projectSelected = selectedProjectIndex >= 0 && selectedProjectIndex < allProjectDescriptions.Length;
@@ -235,13 +237,13 @@ namespace DLS.Graphics
 				openProjectButtonStates[i] = buttonEnabled;
 			}
 
-			Vector2 buttonRegionPos = UI.PrevBounds.BottomLeft + Vector2.down * DrawSettings.VerticalButtonSpacing;
-			int buttonIndex = UI.HorizontalButtonGroup(openProjectButtonNames, openProjectButtonStates, buttonTheme, buttonRegionPos, UI.PrevBounds.Width, UILayoutHelper.DefaultSpacing, 0, Anchor.TopLeft);
+			Vector2 buttonRegionPos = Seb.SebVis.UI.UI.PrevBounds.BottomLeft + Vector2.down * DrawSettings.VerticalButtonSpacing;
+			int buttonIndex = Seb.SebVis.UI.UI.HorizontalButtonGroup(openProjectButtonNames, openProjectButtonStates, buttonTheme, buttonRegionPos, Seb.SebVis.UI.UI.PrevBounds.Width, UILayoutHelper.DefaultSpacing, 0, Anchor.TopLeft);
 
 			if (projectSelected && !compatibleProject)
 			{
-				Vector2 errorMessagePos = UI.PrevBounds.BottomLeft + Vector2.down * (DrawSettings.DefaultButtonSpacing * 2);
-				UI.DrawText(projectCompatibilities[selectedProjectIndex].message, buttonTheme.font, buttonTheme.fontSize, errorMessagePos, Anchor.TopLeft, Color.yellow);
+				Vector2 errorMessagePos = Seb.SebVis.UI.UI.PrevBounds.BottomLeft + Vector2.down * (DrawSettings.DefaultButtonSpacing * 2);
+				Seb.SebVis.UI.UI.DrawText(projectCompatibilities[selectedProjectIndex].message, buttonTheme.font, buttonTheme.fontSize, errorMessagePos, Anchor.TopLeft, Color.yellow);
 			}
 
 			// ---- Handle button input ----
@@ -274,12 +276,12 @@ namespace DLS.Graphics
 				ButtonTheme buttonTheme = selected ? DrawSettings.ActiveUITheme.ProjectSelectionButtonSelected : DrawSettings.ActiveUITheme.ProjectSelectionButton;
 				if (!projectCompatibilities[i].compatible) buttonTheme.textCols.normal.a = 0.5f;
 
-				if (UI.Button(desc.ProjectName, buttonTheme, topLeft, new Vector2(width, 0), enabled, false, true, Anchor.TopLeft))
+				if (Seb.SebVis.UI.UI.Button(desc.ProjectName, buttonTheme, topLeft, new Vector2(width, 0), enabled, false, true, Anchor.TopLeft))
 				{
 					selectedProjectIndex = i;
 				}
 
-				topLeft = UI.PrevBounds.BottomLeft + Vector2.down * spacing;
+				topLeft = Seb.SebVis.UI.UI.PrevBounds.BottomLeft + Vector2.down * spacing;
 			}
 		}
 
@@ -312,7 +314,7 @@ namespace DLS.Graphics
 
 		static void BackToMain()
 		{
-			UI.GetInputFieldState(ID_ProjectNameInput).ClearText();
+			Seb.SebVis.UI.UI.GetInputFieldState(ID_ProjectNameInput).ClearText();
 			activeMenuScreen = MenuScreen.Main;
 			activePopup = PopupKind.None;
 		}
@@ -321,7 +323,7 @@ namespace DLS.Graphics
 		static void OnSettingsMenuOpened()
 		{
 			// Automatically select whichever resolution option is closest to current window size
-			WheelSelectorState resolutionWheelState = UI.GetWheelSelectorState(ID_DisplayResolutionWheel);
+			WheelSelectorState resolutionWheelState = Seb.SebVis.UI.UI.GetWheelSelectorState(ID_DisplayResolutionWheel);
 			int closestMatchError = int.MaxValue;
 			for (int i = 0; i < Resolutions.Length; i++)
 			{
@@ -336,7 +338,7 @@ namespace DLS.Graphics
 			appliedResolutionIndex = resolutionWheelState.index;
 
 			// Automatically set curr fullscreen mode
-			WheelSelectorState fullscreenWheelState = UI.GetWheelSelectorState(ID_FullscreenWheel);
+			WheelSelectorState fullscreenWheelState = Seb.SebVis.UI.UI.GetWheelSelectorState(ID_FullscreenWheel);
 			for (int i = 0; i < FullScreenModes.Length; i++)
 			{
 				if (Screen.fullScreenMode == FullScreenModes[i])
@@ -352,42 +354,42 @@ namespace DLS.Graphics
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 
 			float regionWidth = 30;
-			float labelOriginLeft = UI.Centre.x - regionWidth / 2;
-			float elementOriginRight = UI.Centre.x + regionWidth / 2;
+			float labelOriginLeft = Seb.SebVis.UI.UI.Centre.x - regionWidth / 2;
+			float elementOriginRight = Seb.SebVis.UI.UI.Centre.x + regionWidth / 2;
 			Vector2 wheelSize = new(16, 2.5f);
-			Vector2 pos = new(labelOriginLeft, UI.Centre.y + 4);
+			Vector2 pos = new(labelOriginLeft, Seb.SebVis.UI.UI.Centre.y + 4);
 			Bounds2D saveFolderPathBounds;
 			int selectedResolutionIndex;
 
-			using (UI.BeginDisabledScope(activePopup != PopupKind.None))
-			using (UI.BeginBoundsScope(true))
+			using (Seb.SebVis.UI.UI.BeginDisabledScope(activePopup != PopupKind.None))
+			using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
 			{
-				Draw.ID backgroundPanelID = UI.ReservePanel();
+				Draw.ID backgroundPanelID = Seb.SebVis.UI.UI.ReservePanel();
 
 				// -- Resolution --
 				bool resEnabled = EditedAppSettings.fullscreenMode == FullScreenMode.Windowed;
-				UI.DrawText("Resolution", theme.FontRegular, theme.FontSizeRegular, pos, Anchor.CentreLeft, Color.white);
+				Seb.SebVis.UI.UI.DrawText("Resolution", theme.FontRegular, theme.FontSizeRegular, pos, Anchor.CentreLeft, Color.white);
 				string[] resNames = resEnabled ? ResolutionNames : FullScreenResName;
-				selectedResolutionIndex = UI.WheelSelector(ID_DisplayResolutionWheel, resNames, new Vector2(elementOriginRight, pos.y), wheelSize, theme.OptionsWheel, Anchor.CentreRight, enabled: resEnabled);
+				selectedResolutionIndex = Seb.SebVis.UI.UI.WheelSelector(ID_DisplayResolutionWheel, resNames, new Vector2(elementOriginRight, pos.y), wheelSize, theme.OptionsWheel, Anchor.CentreRight, enabled: resEnabled);
 				EditedAppSettings.ResolutionX = Resolutions[selectedResolutionIndex].x;
 				EditedAppSettings.ResolutionY = Resolutions[selectedResolutionIndex].y;
 
 				// -- Full screen --
 				pos += Vector2.down * 4;
-				UI.DrawText("Fullscreen", theme.FontRegular, theme.FontSizeRegular, pos, Anchor.CentreLeft, Color.white);
-				int fullScreenSettingIndex = UI.WheelSelector(ID_FullscreenWheel, SettingsWheelFullScreenOptions, new Vector2(elementOriginRight, pos.y), wheelSize, theme.OptionsWheel, Anchor.CentreRight);
+				Seb.SebVis.UI.UI.DrawText("Fullscreen", theme.FontRegular, theme.FontSizeRegular, pos, Anchor.CentreLeft, Color.white);
+				int fullScreenSettingIndex = Seb.SebVis.UI.UI.WheelSelector(ID_FullscreenWheel, SettingsWheelFullScreenOptions, new Vector2(elementOriginRight, pos.y), wheelSize, theme.OptionsWheel, Anchor.CentreRight);
 				EditedAppSettings.fullscreenMode = FullScreenModes[fullScreenSettingIndex];
 				pos += Vector2.down * 4;
 
 				// -- Vsync --
-				UI.DrawText("VSync", theme.FontRegular, theme.FontSizeRegular, pos, Anchor.CentreLeft, Color.white);
-				int vsyncSetting = UI.WheelSelector(EditedAppSettings.VSyncEnabled ? 1 : 0, SettingsWheelVSyncOptions, new Vector2(elementOriginRight, pos.y), wheelSize, theme.OptionsWheel, Anchor.CentreRight);
+				Seb.SebVis.UI.UI.DrawText("VSync", theme.FontRegular, theme.FontSizeRegular, pos, Anchor.CentreLeft, Color.white);
+				int vsyncSetting = Seb.SebVis.UI.UI.WheelSelector(EditedAppSettings.VSyncEnabled ? 1 : 0, SettingsWheelVSyncOptions, new Vector2(elementOriginRight, pos.y), wheelSize, theme.OptionsWheel, Anchor.CentreRight);
 				EditedAppSettings.VSyncEnabled = vsyncSetting == 1;
 				pos += Vector2.down * 4;
 
 				// -- Save folder --
-				UI.DrawText("Save folder", theme.FontRegular, theme.FontSizeRegular, pos, Anchor.CentreLeft, Color.white);
-				if (UI.Button("CHANGE", theme.MainMenuButtonTheme, new Vector2(elementOriginRight, pos.y), wheelSize, true, false, false, Anchor.CentreRight))
+				Seb.SebVis.UI.UI.DrawText("Save folder", theme.FontRegular, theme.FontSizeRegular, pos, Anchor.CentreLeft, Color.white);
+				if (Seb.SebVis.UI.UI.Button("CHANGE", theme.MainMenuButtonTheme, new Vector2(elementOriginRight, pos.y), wheelSize, true, false, false, Anchor.CentreRight))
 				{
 					SaveFolderPopup.Open();
 					activePopup = PopupKind.SaveFolder;
@@ -396,20 +398,20 @@ namespace DLS.Graphics
 				pos += Vector2.down * 2.75f;
 				const float pathFontSize = UIThemeLibrary.FontSizeMedium * 0.8f;
 				string saveFolderPath = SaveFolderPopup.ShortenPath(SavePaths.ProjectsPath, regionWidth, pathFontSize);
-				UI.DrawText(saveFolderPath, theme.FontRegular, pathFontSize, pos, Anchor.TextCentreLeft, new Color(1, 1, 1, 0.5f));
-				saveFolderPathBounds = Bounds2D.CreateFromCentreAndSize(new Vector2(UI.Centre.x, pos.y), new Vector2(regionWidth, 2));
+				Seb.SebVis.UI.UI.DrawText(saveFolderPath, theme.FontRegular, pathFontSize, pos, Anchor.TextCentreLeft, new Color(1, 1, 1, 0.5f));
+				saveFolderPathBounds = Bounds2D.CreateFromCentreAndSize(new Vector2(Seb.SebVis.UI.UI.Centre.x, pos.y), new Vector2(regionWidth, 2));
 
 				// Background panel
-				UI.ModifyPanel(backgroundPanelID, UI.GetCurrentBoundsScope().Centre, UI.GetCurrentBoundsScope().Size + Vector2.one * 3, ColHelper.MakeCol255(37, 37, 43));
+				Seb.SebVis.UI.UI.ModifyPanel(backgroundPanelID, Seb.SebVis.UI.UI.GetCurrentBoundsScope().Centre, Seb.SebVis.UI.UI.GetCurrentBoundsScope().Size + Vector2.one * 3, ColHelper.MakeCol255(37, 37, 43));
 			}
 
-			Vector2 buttonPos = UI.PrevBounds.BottomLeft + Vector2.down * DrawSettings.VerticalButtonSpacing;
+			Vector2 buttonPos = Seb.SebVis.UI.UI.PrevBounds.BottomLeft + Vector2.down * DrawSettings.VerticalButtonSpacing;
 			settingsButtonGroupStates[0] = activePopup == PopupKind.None;
 			settingsButtonGroupStates[1] = activePopup == PopupKind.None;
 
-			int buttonIndex = UI.HorizontalButtonGroup(settingsButtonGroupNames, settingsButtonGroupStates, theme.MainMenuButtonTheme, buttonPos, UI.PrevBounds.Width, UILayoutHelper.DefaultSpacing, 0, Anchor.TopLeft);
+			int buttonIndex = Seb.SebVis.UI.UI.HorizontalButtonGroup(settingsButtonGroupNames, settingsButtonGroupStates, theme.MainMenuButtonTheme, buttonPos, Seb.SebVis.UI.UI.PrevBounds.Width, UILayoutHelper.DefaultSpacing, 0, Anchor.TopLeft);
 
-			if (activePopup == PopupKind.None && UI.MouseInsideBounds(saveFolderPathBounds))
+			if (activePopup == PopupKind.None && Seb.SebVis.UI.UI.MouseInsideBounds(saveFolderPathBounds))
 			{
 				MenuHelper.DrawTooltip(SavePaths.ProjectsPath, saveFolderPathBounds.CentreTop, Anchor.CentreBottom);
 			}
@@ -432,21 +434,21 @@ namespace DLS.Graphics
 		{
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 
-			UI.StartNewLayer();
-			UI.DrawFullscreenPanel(theme.MenuBackgroundOverlayCol);
+			Seb.SebVis.UI.UI.StartNewLayer();
+			Seb.SebVis.UI.UI.DrawFullscreenPanel(theme.MenuBackgroundOverlayCol);
 
-			using (UI.BeginBoundsScope(true))
+			using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
 			{
-				Draw.ID panelID = UI.ReservePanel();
+				Draw.ID panelID = Seb.SebVis.UI.UI.ReservePanel();
 
 				InputFieldTheme inputTheme = theme.ChipNameInputField;
 
-				Vector2 charSize = UI.CalculateTextSize("M", inputTheme.fontSize, inputTheme.font);
+				Vector2 charSize = Seb.SebVis.UI.UI.CalculateTextSize("M", inputTheme.fontSize, inputTheme.font);
 				Vector2 padding = new(2, 2);
 				Vector2 inputFieldSize = new Vector2(charSize.x * MaxProjectNameLength, charSize.y) + padding * 2;
 
 
-				InputFieldState state = UI.InputField(ID_ProjectNameInput, inputTheme, UI.Centre, inputFieldSize, "", Anchor.Centre, padding.x, projectNameValidator, true);
+				InputFieldState state = Seb.SebVis.UI.UI.InputField(ID_ProjectNameInput, inputTheme, Seb.SebVis.UI.UI.Centre, inputFieldSize, "", Anchor.Centre, padding.x, projectNameValidator, true);
 
 				string projectName = state.text;
 				bool validProjectName = !string.IsNullOrWhiteSpace(projectName) && SaveUtils.ValidFileName(projectName);
@@ -459,12 +461,12 @@ namespace DLS.Graphics
 				bool canCreateProject = validProjectName && !projectNameAlreadyExists;
 
 				Vector2 buttonsRegionSize = new(inputFieldSize.x, 5);
-				Vector2 buttonsRegionCentre = UILayoutHelper.CalculateCentre(UI.PrevBounds.BottomLeft, buttonsRegionSize, Anchor.TopLeft);
+				Vector2 buttonsRegionCentre = UILayoutHelper.CalculateCentre(Seb.SebVis.UI.UI.PrevBounds.BottomLeft, buttonsRegionSize, Anchor.TopLeft);
 				(Vector2 size, Vector2 centre) layoutCancel = UILayoutHelper.HorizontalLayout(2, 0, buttonsRegionCentre, buttonsRegionSize);
 				(Vector2 size, Vector2 centre) layoutConfirm = UILayoutHelper.HorizontalLayout(2, 1, buttonsRegionCentre, buttonsRegionSize);
 
-				bool cancelButton = UI.Button("CANCEL", theme.MainMenuButtonTheme, layoutCancel.centre, new Vector2(layoutCancel.size.x, 0), true, false, true);
-				bool confirmButton = UI.Button("CONFIRM", theme.MainMenuButtonTheme, layoutConfirm.centre, new Vector2(layoutConfirm.size.x, 0), canCreateProject, false, true);
+				bool cancelButton = Seb.SebVis.UI.UI.Button("CANCEL", theme.MainMenuButtonTheme, layoutCancel.centre, new Vector2(layoutCancel.size.x, 0), true, false, true);
+				bool confirmButton = Seb.SebVis.UI.UI.Button("CONFIRM", theme.MainMenuButtonTheme, layoutConfirm.centre, new Vector2(layoutConfirm.size.x, 0), canCreateProject, false, true);
 
 				if (cancelButton || KeyboardShortcuts.CancelShortcutTriggered)
 				{
@@ -480,7 +482,7 @@ namespace DLS.Graphics
 					OnNamePopupConfirmed(kind, projectName);
 				}
 
-				UI.ModifyPanel(panelID, UI.GetCurrentBoundsScope().Centre, UI.GetCurrentBoundsScope().Size + Vector2.one * 2, ColHelper.MakeCol255(37, 37, 43));
+				Seb.SebVis.UI.UI.ModifyPanel(panelID, Seb.SebVis.UI.UI.GetCurrentBoundsScope().Centre, Seb.SebVis.UI.UI.GetCurrentBoundsScope().Size + Vector2.one * 2, ColHelper.MakeCol255(37, 37, 43));
 			}
 		}
 
@@ -493,7 +495,7 @@ namespace DLS.Graphics
 
 				RefreshLoadedProjects();
 				selectedProjectIndex = 0; // the modified project will now be at top of list
-				UI.GetScrollbarState(ID_ProjectsScrollView).scrollY = 0; // scroll to top so selection is visible
+				Seb.SebVis.UI.UI.GetScrollbarState(ID_ProjectsScrollView).scrollY = 0; // scroll to top so selection is visible
 			}
 			else if (kind is PopupKind.NamePopup_NewProject)
 			{
@@ -520,18 +522,18 @@ namespace DLS.Graphics
 		{
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 
-			UI.StartNewLayer();
-			UI.DrawFullscreenPanel(theme.MenuBackgroundOverlayCol);
+			Seb.SebVis.UI.UI.StartNewLayer();
+			Seb.SebVis.UI.UI.DrawFullscreenPanel(theme.MenuBackgroundOverlayCol);
 
-			using (UI.BeginBoundsScope(true))
+			using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
 			{
-				Draw.ID panelID = UI.ReservePanel();
-				UI.DrawText(question, theme.FontRegular, theme.FontSizeRegular, UI.Centre, Anchor.Centre, Color.yellow);
+				Draw.ID panelID = Seb.SebVis.UI.UI.ReservePanel();
+				Seb.SebVis.UI.UI.DrawText(question, theme.FontRegular, theme.FontSizeRegular, Seb.SebVis.UI.UI.Centre, Anchor.Centre, Color.yellow);
 
-				Vector2 buttonRegionTopLeft = UI.PrevBounds.BottomLeft + Vector2.down * DrawSettings.VerticalButtonSpacing;
-				float buttonRegionWidth = UI.PrevBounds.Width;
-				int buttonIndex = UI.HorizontalButtonGroup(["CANCEL", "DELETE"], theme.MainMenuButtonTheme, buttonRegionTopLeft, buttonRegionWidth, DrawSettings.HorizontalButtonSpacing, 0, Anchor.TopLeft);
-				UI.ModifyPanel(panelID, UI.GetCurrentBoundsScope().Centre, UI.GetCurrentBoundsScope().Size + Vector2.one * 2, ColHelper.MakeCol255(37, 37, 43));
+				Vector2 buttonRegionTopLeft = Seb.SebVis.UI.UI.PrevBounds.BottomLeft + Vector2.down * DrawSettings.VerticalButtonSpacing;
+				float buttonRegionWidth = Seb.SebVis.UI.UI.PrevBounds.Width;
+				int buttonIndex = Seb.SebVis.UI.UI.HorizontalButtonGroup(["CANCEL", "DELETE"], theme.MainMenuButtonTheme, buttonRegionTopLeft, buttonRegionWidth, DrawSettings.HorizontalButtonSpacing, 0, Anchor.TopLeft);
+				Seb.SebVis.UI.UI.ModifyPanel(panelID, Seb.SebVis.UI.UI.GetCurrentBoundsScope().Centre, Seb.SebVis.UI.UI.GetCurrentBoundsScope().Size + Vector2.one * 2, ColHelper.MakeCol255(37, 37, 43));
 
 				if (buttonIndex >= 0) activePopup = PopupKind.None;
 				return buttonIndex == 1;
@@ -542,8 +544,8 @@ namespace DLS.Graphics
 		{
 			ButtonTheme theme = DrawSettings.ActiveUITheme.MainMenuButtonTheme;
 
-			UI.DrawText("Todo: write something helpful here...", theme.font, theme.fontSize, UI.Centre, Anchor.Centre, Color.white);
-			if (UI.Button("Back", theme, UI.CentreBottom + Vector2.up * 22, Vector2.zero, true, true, true))
+			Seb.SebVis.UI.UI.DrawText("Todo: write something helpful here...", theme.font, theme.fontSize, Seb.SebVis.UI.UI.Centre, Anchor.Centre, Color.white);
+			if (Seb.SebVis.UI.UI.Button("Back", theme, Seb.SebVis.UI.UI.CentreBottom + Vector2.up * 22, Vector2.zero, true, true, true))
 			{
 				BackToMain();
 			}
@@ -552,19 +554,19 @@ namespace DLS.Graphics
 		static void DrawVersionInfo()
 		{
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
-			UI.DrawPanel(UI.BottomLeft, new Vector2(UI.Width, 5), ColHelper.MakeCol255(37, 37, 43), Anchor.BottomLeft);
+			Seb.SebVis.UI.UI.DrawPanel(Seb.SebVis.UI.UI.BottomLeft, new Vector2(Seb.SebVis.UI.UI.Width, 5), ColHelper.MakeCol255(37, 37, 43), Anchor.BottomLeft);
 
 			float pad = 1;
 			float lineSpacing = 2;
 			Color col = new(1, 1, 1, 0.5f);
 
 			// Author and modder are drawn on two lines, centred vertically in the panel
-			Vector2 authorPos = UI.PrevBounds.CentreLeft + Vector2.right * pad + Vector2.up * (lineSpacing / 2);
+			Vector2 authorPos = Seb.SebVis.UI.UI.PrevBounds.CentreLeft + Vector2.right * pad + Vector2.up * (lineSpacing / 2);
 			Vector2 modderPos = authorPos + Vector2.down * lineSpacing;
-			Vector2 versionPos = UI.PrevBounds.CentreRight + Vector2.left * pad;
-			UI.DrawText(authorString, theme.FontRegular, theme.FontSizeRegular, authorPos, Anchor.TextCentreLeft, col);
-			UI.DrawText(modderString, theme.FontRegular, theme.FontSizeRegular, modderPos, Anchor.TextCentreLeft, col);
-			UI.DrawText(versionString, theme.FontRegular, theme.FontSizeRegular, versionPos, Anchor.TextCentreRight, col);
+			Vector2 versionPos = Seb.SebVis.UI.UI.PrevBounds.CentreRight + Vector2.left * pad;
+			Seb.SebVis.UI.UI.DrawText(authorString, theme.FontRegular, theme.FontSizeRegular, authorPos, Anchor.TextCentreLeft, col);
+			Seb.SebVis.UI.UI.DrawText(modderString, theme.FontRegular, theme.FontSizeRegular, modderPos, Anchor.TextCentreLeft, col);
+			Seb.SebVis.UI.UI.DrawText(versionString, theme.FontRegular, theme.FontSizeRegular, versionPos, Anchor.TextCentreRight, col);
 		}
 
 		static string ResolutionToString(Vector2Int r) => $"{r.x} x {r.y}";

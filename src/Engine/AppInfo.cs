@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 
-namespace Seb.Engine
+namespace DLS.Engine
 {
 	public static class AppInfo
 	{

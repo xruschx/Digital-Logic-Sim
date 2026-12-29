@@ -1,6 +1,6 @@
-using DLS.Description;
+using DLS.Description.Types.SubTypes;
 
-namespace DLS.Simulation
+namespace DLS.Simulation.BuiltinChips
 {
 	// Four 2-input OR gates
 	public sealed class IC74LS32Chip : QuadGateChip

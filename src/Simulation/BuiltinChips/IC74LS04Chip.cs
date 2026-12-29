@@ -1,7 +1,8 @@
-using DLS.Description;
-using static DLS.DigitalLogicSimEvoMod.BuiltinChipCreator;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
 
-namespace DLS.Simulation
+namespace DLS.Simulation.BuiltinChips
 {
 	// Six inverters
 	public sealed class IC74LS04Chip : IBuiltinChip

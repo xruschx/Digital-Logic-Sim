@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Seb.Vis.Internal
+namespace DLS.Seb.SebVis.Internal.Rendering
 {
 	// Holds draw data that is submitted over the course of a frame, organized into layers
 	public abstract class Drawer<T> where T : struct

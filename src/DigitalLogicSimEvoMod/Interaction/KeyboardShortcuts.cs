@@ -1,8 +1,8 @@
-using DLS.Description;
-using Seb.Engine;
-using Seb.Helpers;
+using DLS.Description.Types;
+using DLS.Engine;
+using DLS.Seb.Helpers.Input;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Interaction
 {
 	public static class KeyboardShortcuts
 	{
@@ -53,7 +53,7 @@ namespace DLS.DigitalLogicSimEvoMod
 			get
 			{
 				Vector2 dir = Vector2.zero;
-				PanKeyBindings keys = Main.ActiveAppSettings.PanKeys; // arrow keys by default
+				PanKeyBindings keys = Main.Main.ActiveAppSettings.PanKeys; // arrow keys by default
 				if (PanKeyHeld(keys.Left)) dir += Vector2.left;
 				if (PanKeyHeld(keys.Right)) dir += Vector2.right;
 				if (PanKeyHeld(keys.Up)) dir += Vector2.up;

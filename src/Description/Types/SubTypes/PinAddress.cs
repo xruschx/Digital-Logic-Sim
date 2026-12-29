@@ -1,4 +1,4 @@
-namespace DLS.Description
+namespace DLS.Description.Types.SubTypes
 {
 	public struct PinAddress
 	{

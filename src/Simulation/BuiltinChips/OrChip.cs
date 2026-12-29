@@ -1,6 +1,6 @@
-using DLS.Description;
+using DLS.Description.Types.SubTypes;
 
-namespace DLS.Simulation
+namespace DLS.Simulation.BuiltinChips
 {
 	public sealed class OrChip() : LogicGateChip(ChipType.Or, "OR", new(0.05f, 0.53f, 0.63f))
 	{

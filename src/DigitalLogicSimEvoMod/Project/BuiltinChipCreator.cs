@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DLS.Description;
-using DLS.Simulation;
-using Seb.Engine;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.DigitalLogicSimEvoMod.Helpers;
+using DLS.Engine;
+using DLS.Simulation.BuiltinChips;
 using static DLS.Graphics.DrawSettings;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Project
 {
 	// Helper functions for creating the descriptions of built-in chips (the descriptions themselves are defined in the class of each chip)
 	public static class BuiltinChipCreator

@@ -1,6 +1,6 @@
-using Seb.Engine;
+using DLS.Engine;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Interaction.Interfaces
 {
 	// Element whose colour can be changed by the player from its context menu
 	public interface IColorable : IMoveable

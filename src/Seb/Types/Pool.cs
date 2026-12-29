@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Seb.Types
+namespace DLS.Seb.Types
 {
 	public class Pool<T> where T : new()
 	{

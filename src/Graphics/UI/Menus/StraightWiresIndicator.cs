@@ -1,9 +1,7 @@
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	// Faded icon of a straight wire, displayed at the bottom right of the view while straight wires are enabled (or the key for it is held down)
 	public static class StraightWiresIndicator
@@ -19,13 +17,13 @@ namespace DLS.Graphics
 		{
 			if (!project.ForceStraightWires) return;
 
-			Vector2 right = new(UI.Width - SidebarUI.Width - pad - pointRadius, BottomBarUI.Height + pad + pointRadius);
+			Vector2 right = new(Seb.SebVis.UI.UI.Width - SidebarUI.Width - pad - pointRadius, BottomBarUI.Height + pad + pointRadius);
 			Vector2 left = right + Vector2.left * length;
 
-			UI.DrawCircle(left, pointRadius, col);
-			UI.DrawCircle(right, pointRadius, col);
+			Seb.SebVis.UI.UI.DrawCircle(left, pointRadius, col);
+			Seb.SebVis.UI.UI.DrawCircle(right, pointRadius, col);
 			// (ends at the edges of the points, since overlapping parts would be brighter)
-			UI.DrawPanel((left + right) / 2, new Vector2(length - pointRadius * 2, lineThickness), col);
+			Seb.SebVis.UI.UI.DrawPanel((left + right) / 2, new Vector2(length - pointRadius * 2, lineThickness), col);
 		}
 	}
 }

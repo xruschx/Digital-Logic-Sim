@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DLS.Description;
+using DLS.Description.Helpers;
+using DLS.Description.Types.SubTypes;
+using DLS.Simulation.BuiltinChips;
 
 namespace DLS.Simulation.Electrical
 {

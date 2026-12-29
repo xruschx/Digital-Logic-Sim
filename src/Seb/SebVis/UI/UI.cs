@@ -1,13 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Types;
-using Seb.Vis.Text.Rendering;
-using static Seb.Vis.UI.UILayoutHelper;
+using DLS.Engine;
+using DLS.Seb.Helpers;
+using DLS.Seb.Helpers.Input;
+using DLS.Seb.SebVis.Internal;
+using DLS.Seb.SebVis.Internal.SebText.Renderer;
+using DLS.Seb.Types;
+using static DLS.Seb.SebVis.UI.UILayoutHelper;
 
-namespace Seb.Vis.UI
+namespace DLS.Seb.SebVis.UI
 {
 	public static class UI
 	{

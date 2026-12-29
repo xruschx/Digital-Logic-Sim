@@ -1,6 +1,6 @@
-using Seb.Engine;
+using DLS.Engine;
 
-namespace Seb.Types
+namespace DLS.Seb.Types
 {
 	public readonly struct Bounds2D
 	{

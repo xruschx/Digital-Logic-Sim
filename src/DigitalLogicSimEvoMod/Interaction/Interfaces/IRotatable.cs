@@ -1,4 +1,4 @@
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Interaction.Interfaces
 {
 	// Element which can be rotated in steps of 90 degrees
 	public interface IRotatable : IMoveable

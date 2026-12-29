@@ -1,10 +1,11 @@
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Types;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.Engine;
+using DLS.Seb.SebVis;
+using DLS.Seb.SebVis.UI;
+using DLS.Seb.Types;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	public static class ChipLabelMenu
 	{
@@ -23,37 +24,37 @@ namespace DLS.Graphics
 		{
 			subChip = (SubChipInstance)ContextMenu.interactionContext;
 
-			InputFieldState inputFieldState = UI.GetInputFieldState(ID_NameField);
+			InputFieldState inputFieldState = Seb.SebVis.UI.UI.GetInputFieldState(ID_NameField);
 			inputFieldState.SetText(subChip.Label);
 			inputFieldState.SelectAll();
 		}
 
 		public static void DrawMenu()
 		{
-			UI.DrawFullscreenPanel(DrawSettings.ActiveUITheme.MenuBackgroundOverlayCol);
+			Seb.SebVis.UI.UI.DrawFullscreenPanel(DrawSettings.ActiveUITheme.MenuBackgroundOverlayCol);
 			float spacing = 0.8f;
 
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 			InputFieldTheme inputTheme = DrawSettings.ActiveUITheme.ChipNameInputField;
-			Draw.ID panelID = UI.ReservePanel();
+			Draw.ID panelID = Seb.SebVis.UI.UI.ReservePanel();
 
-			using (UI.BeginBoundsScope(true))
+			using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
 			{
 				Vector2 unpaddedSize = Draw.CalculateTextBoundsSize(MaxLabelLength, inputTheme.fontSize, inputTheme.font);
 				const float padX = 2.25f;
 				Vector2 inputFieldSize = unpaddedSize + new Vector2(padX, 2.25f);
-				Vector2 pos = UI.Centre + Vector2.up * 5;
+				Vector2 pos = Seb.SebVis.UI.UI.Centre + Vector2.up * 5;
 
 				// Draw input field
-				InputFieldState inputFieldState = UI.InputField(ID_NameField, inputTheme, pos, inputFieldSize, subChip.Label, Anchor.Centre, padX / 2, ValidateNameInput, true);
-				Bounds2D inputFieldBounds = UI.PrevBounds;
+				InputFieldState inputFieldState = Seb.SebVis.UI.UI.InputField(ID_NameField, inputTheme, pos, inputFieldSize, subChip.Label, Anchor.Centre, padX / 2, ValidateNameInput, true);
+				Bounds2D inputFieldBounds = Seb.SebVis.UI.UI.PrevBounds;
 				string newName = inputFieldState.text;
 
 				// Draw cancel/confirm buttons
-				Vector2 buttonsTopLeft = UI.PrevBounds.BottomLeft + Vector2.down * spacing;
-				int buttonIndex = UI.HorizontalButtonGroup(CancelConfirmButtonNames, ButtonGroupInteractStates, theme.ButtonTheme, buttonsTopLeft, inputFieldBounds.Width, DrawSettings.DefaultButtonSpacing, 0, Anchor.TopLeft);
+				Vector2 buttonsTopLeft = Seb.SebVis.UI.UI.PrevBounds.BottomLeft + Vector2.down * spacing;
+				int buttonIndex = Seb.SebVis.UI.UI.HorizontalButtonGroup(CancelConfirmButtonNames, ButtonGroupInteractStates, theme.ButtonTheme, buttonsTopLeft, inputFieldBounds.Width, DrawSettings.DefaultButtonSpacing, 0, Anchor.TopLeft);
 
-				MenuHelper.DrawReservedMenuPanel(panelID, UI.GetCurrentBoundsScope());
+				MenuHelper.DrawReservedMenuPanel(panelID, Seb.SebVis.UI.UI.GetCurrentBoundsScope());
 
 				// Keyboard shortcuts and UI input
 				if (KeyboardShortcuts.CancelShortcutTriggered || buttonIndex == 0) Cancel();

@@ -1,10 +1,11 @@
 using System;
-using Seb.Engine;
-using Seb.Vis.Internal;
-using Seb.Vis.Text.FontLoading;
-using Seb.Vis.Text.Rendering;
+using DLS.Engine;
+using DLS.Seb.SebVis.Internal;
+using DLS.Seb.SebVis.Internal.SebText.Loader;
+using DLS.Seb.SebVis.Internal.SebText.Renderer;
+using DLS.Seb.SebVis.Internal.ShapeTypes;
 
-namespace Seb.Vis
+namespace DLS.Seb.SebVis
 {
 	// (Partial) Draw class: contains the public drawing functions
 	public static partial class Draw

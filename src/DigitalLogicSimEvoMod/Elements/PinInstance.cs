@@ -1,11 +1,13 @@
 using System;
-using DLS.Description;
+using DLS.Description.Types.SubTypes;
+using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DLS.Engine;
 using DLS.Graphics;
+using DLS.Graphics.World;
 using DLS.Simulation;
 using DLS.Simulation.Electrical;
-using Seb.Engine;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Elements
 {
 	public class PinInstance : IInteractable
 	{

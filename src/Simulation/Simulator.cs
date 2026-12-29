@@ -2,7 +2,12 @@ using System;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using DLS.Description;
+using DLS.Description.Helpers;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
 using DLS.DigitalLogicSimEvoMod;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.DigitalLogicSimEvoMod.Project;
 using DLS.Simulation.Electrical;
 using Random = System.Random;
 

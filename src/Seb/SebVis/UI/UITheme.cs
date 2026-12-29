@@ -1,7 +1,8 @@
 using System;
-using Seb.Engine;
+using DLS.Engine;
+using DLS.Seb.SebVis.Internal;
 
-namespace Seb.Vis.UI
+namespace DLS.Seb.SebVis.UI
 {
 	public struct UITheme
 	{

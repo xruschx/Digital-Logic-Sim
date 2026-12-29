@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using DLS.Description.Helpers;
+using DLS.Description.Types.SubTypes;
+using DLS.Simulation.BuiltinChips;
 
 namespace DLS.Simulation.Electrical
 {
@@ -23,14 +26,14 @@ namespace DLS.Simulation.Electrical
 		{
 			uint[] state = chip.InternalState;
 
-			if (chip.ChipType == Description.ChipType.Resistor)
+			if (chip.ChipType == ChipType.Resistor)
 			{
 				float voltage = Math.Abs(ElectricalState.Read(state, ResistorChip.VoltagesIndex) - ElectricalState.Read(state, ResistorChip.VoltagesIndex + 1));
 				float current = voltage / Math.Max(1, state[ResistorChip.ResistanceIndex]);
 				return [$"{FormatVoltage(voltage)}  {FormatCurrent(current)}"];
 			}
 
-			if (Description.ChipTypeHelper.IsElectricalLedType(chip.ChipType)) return GetLedReadings(state);
+			if (ChipTypeHelper.IsElectricalLedType(chip.ChipType)) return GetLedReadings(state);
 
 			if (state[BC547Chip.DamagedIndex] != 0) return GetDamageText(state);
 

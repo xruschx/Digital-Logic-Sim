@@ -1,6 +1,6 @@
 using System;
 
-namespace Seb.Vis.UI
+namespace DLS.Seb.SebVis.UI
 {
 	public readonly struct UIHandle : IEquatable<UIHandle>
 	{

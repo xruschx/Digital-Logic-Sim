@@ -1,9 +1,10 @@
-using DLS.Description;
-using DLS.Graphics;
-using Seb.Engine;
-using static DLS.DigitalLogicSimEvoMod.BuiltinChipCreator;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.Engine;
+using DLS.Graphics.World;
+using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
 
-namespace DLS.Simulation
+namespace DLS.Simulation.BuiltinChips
 {
 	// Supply voltage (VCC) or ground (GND). Has a constant output, which both digital chips and electrical components can be connected to
 	public sealed class PowerChip(ChipType chipType, string name, string summary, uint outputState) : IBuiltinChip

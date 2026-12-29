@@ -1,4 +1,4 @@
-namespace Seb.Engine
+namespace DLS.Engine
 {
 	// Orthographic 2D camera
 	public class Camera

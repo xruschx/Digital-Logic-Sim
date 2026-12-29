@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
+using DLS.Engine;
 using DLS.Simulation;
 using Newtonsoft.Json;
-using Seb.Engine;
 
-namespace DLS.Description
+namespace DLS.Description.Types
 {
 	// Everything needed for continuing to work on a project where the player left off: the chip being edited (including changes which
 	// haven't been saved to the chip itself), what's being viewed, and the state of the simulation.

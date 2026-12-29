@@ -1,12 +1,13 @@
 using System;
-using DLS.Description;
+using DLS.Description.Types.SubTypes;
+using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DLS.Engine;
+using DLS.Seb.Helpers;
+using DLS.Seb.Types;
 using DLS.Simulation;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Types;
 using static DLS.Graphics.DrawSettings;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Elements
 {
 	public class DevPinInstance : IMoveable
 	{

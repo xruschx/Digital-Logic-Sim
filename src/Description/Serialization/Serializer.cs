@@ -1,11 +1,12 @@
 using System;
 using System.Globalization;
 using System.IO;
+using DLS.Description.Types;
+using DLS.Engine;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Seb.Engine;
 
-namespace DLS.Description
+namespace DLS.Description.Serialization
 {
 	public static class Serializer
 	{

@@ -1,11 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DLS.Description;
+using DLS.Description.Helpers;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
 using DLS.SaveSystem;
-using Seb.Engine;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Interaction
 {
 	public class UndoController
 	{
@@ -208,7 +213,7 @@ namespace DLS.DigitalLogicSimEvoMod
 
 		void UndoRedo(UndoAction action, bool undo)
 		{
-			Project.ActiveProject.controller.CancelEverything();
+			Project.Project.ActiveProject.controller.CancelEverything();
 
 			try
 			{
@@ -259,7 +264,7 @@ namespace DLS.DigitalLogicSimEvoMod
 				{
 					IMoveable element = elementLookupByID[subChipIDs[i]];
 					element.Position = undo ? originalPositions[i] : newPositions[i];
-					Project.ActiveProject.controller.Select(element);
+					Project.Project.ActiveProject.controller.Select(element);
 				}
 
 				for (int i = 0; i < devChip.Wires.Count; i++)
@@ -282,7 +287,7 @@ namespace DLS.DigitalLogicSimEvoMod
 				{
 					IRotatable element = devChip.Elements.OfType<IRotatable>().First(e => e.ID == elementIDs[i]);
 					element.SetRotation(undo ? originalRotations[i] : newRotations[i]);
-					Project.ActiveProject.controller.Select(element);
+					Project.Project.ActiveProject.controller.Select(element);
 				}
 			}
 		}
@@ -297,7 +302,7 @@ namespace DLS.DigitalLogicSimEvoMod
 			{
 				IColorable element = devChip.Elements.OfType<IColorable>().First(e => e.ID == elementID);
 				element.CustomColour = undo ? originalColour : newColour;
-				Project.ActiveProject.controller.Select(element);
+				Project.Project.ActiveProject.controller.Select(element);
 			}
 		}
 
@@ -310,7 +315,7 @@ namespace DLS.DigitalLogicSimEvoMod
 			{
 				IPinLabelled element = devChip.Elements.OfType<IPinLabelled>().First(e => e.ID == elementID);
 				element.ShowPinLabels = undo ? !newShowPinLabels : newShowPinLabels;
-				Project.ActiveProject.controller.Select(element);
+				Project.Project.ActiveProject.controller.Select(element);
 			}
 		}
 
@@ -386,13 +391,13 @@ namespace DLS.DigitalLogicSimEvoMod
 				// ---- Handle subchips ----
 				for (int i = 0; i < chipNames.Length; i++)
 				{
-					ChipDescription description = Project.ActiveProject.chipLibrary.GetChipDescription(chipNames[i]);
+					ChipDescription description = Project.Project.ActiveProject.chipLibrary.GetChipDescription(chipNames[i]);
 
 					if (addElement)
 					{
 						SubChipInstance subchip = SubChipInstance.Create(description, subchipDescriptions[i]);
 						devChip.AddNewSubChip(subchip, false);
-						Project.ActiveProject.controller.Select(subchip);
+						Project.Project.ActiveProject.controller.Select(subchip);
 					}
 					else if (!devChip.TryDeleteSubChipByID(subchipDescriptions[i].ID))
 					{
@@ -410,7 +415,7 @@ namespace DLS.DigitalLogicSimEvoMod
 					{
 						DevPinInstance devPin = new(pinDescription, pinInInputFlags[i]);
 						devChip.AddNewDevPin(devPin, false);
-						Project.ActiveProject.controller.Select(devPin);
+						Project.Project.ActiveProject.controller.Select(devPin);
 					}
 					else
 					{

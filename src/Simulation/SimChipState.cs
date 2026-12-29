@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using DLS.Description;
+using DLS.Description.Types.SubTypes;
 
 namespace DLS.Simulation
 {

@@ -1,9 +1,10 @@
-using DLS.Description;
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Vis;
+using DLS.Description.Helpers;
+using DLS.Description.Types;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
+using DLS.Seb.SebVis;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	// Short description of a chip (if it has one), displayed while the mouse is over its button in the sidebar or bottom bar
 	public static class ChipTooltipUI

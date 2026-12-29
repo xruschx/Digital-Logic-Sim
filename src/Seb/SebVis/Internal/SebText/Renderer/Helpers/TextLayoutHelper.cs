@@ -1,9 +1,9 @@
 using System;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Vis.Text.FontLoading;
+using DLS.Engine;
+using DLS.Seb.Helpers;
+using DLS.Seb.SebVis.Internal.SebText.Loader;
 
-namespace Seb.Vis.Text.Rendering
+namespace DLS.Seb.SebVis.Internal.SebText.Renderer.Helpers
 {
 	public static class TextLayoutHelper
 	{

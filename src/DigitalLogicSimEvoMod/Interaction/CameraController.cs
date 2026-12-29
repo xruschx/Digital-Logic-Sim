@@ -1,15 +1,20 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DLS.Description;
+using DLS.Description.Types;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
 using DLS.Graphics;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Types;
-using Seb.Vis.UI;
-using ContextMenu = DLS.Graphics.ContextMenu;
+using DLS.Graphics.UI;
+using DLS.Graphics.UI.Menus;
+using DLS.Seb.Helpers.Input;
+using DLS.Seb.SebVis.UI;
+using DLS.Seb.Types;
+using ContextMenu = DLS.Graphics.UI.Menus.ContextMenu;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Interaction
 {
 	public static class CameraController
 	{
@@ -61,7 +66,7 @@ namespace DLS.DigitalLogicSimEvoMod
 			{
 				if (KeyboardShortcuts.ResetCameraShortcutTriggered)
 				{
-					chipViewStateLookup.Remove(Project.ActiveProject.ViewedChip.ChipName);
+					chipViewStateLookup.Remove(Project.Project.ActiveProject.ViewedChip.ChipName);
 				}
 
 				Vector2 mouseScreenPos = InputHelper.MousePos;
@@ -184,7 +189,7 @@ namespace DLS.DigitalLogicSimEvoMod
 		}
 
 		// shift scroll reserved for adjusting spacing when placing multiple elements
-		static bool CanMiddleMouseZoom() => !(InputHelper.ShiftIsHeld && Project.ActiveProject.controller.IsPlacingElements) && InputHelper.IsMouseInDigitalLogicSimEvoModWindow();
+		static bool CanMiddleMouseZoom() => !(InputHelper.ShiftIsHeld && Project.Project.ActiveProject.controller.IsPlacingElements) && InputHelper.IsMouseInDigitalLogicSimEvoModWindow();
 
 		static void MovePosition(Vector2 delta)
 		{
@@ -236,7 +241,7 @@ namespace DLS.DigitalLogicSimEvoMod
 			}
 			else
 			{
-				DevChipInstance viewedChip = Project.ActiveProject.ViewedChip;
+				DevChipInstance viewedChip = Project.Project.ActiveProject.ViewedChip;
 				string viewedChipKey = viewedChip.ChipName;
 
 				if (!chipViewStateLookup.TryGetValue(viewedChipKey, out activeViewNew))

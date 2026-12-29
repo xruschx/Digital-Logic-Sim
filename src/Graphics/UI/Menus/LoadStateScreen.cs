@@ -1,13 +1,13 @@
 using System.Globalization;
 using System.Linq;
-using DLS.DigitalLogicSimEvoMod;
+using DLS.DigitalLogicSimEvoMod.Main;
+using DLS.Engine;
 using DLS.SaveSystem;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.Seb.Helpers.Input;
+using DLS.Seb.SebVis;
+using DLS.Seb.SebVis.UI;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	// Screen of the main menu for choosing which saved state of work to load
 	public static class LoadStateScreen
@@ -24,7 +24,7 @@ namespace DLS.Graphics
 		const int LoadButtonIndex = 2;
 
 		static readonly UIHandle ID_StatesScrollView = new("MainMenu_StatesScrollView");
-		static readonly UI.ScrollViewDrawContentFunc drawStatesFunc = DrawStates;
+		static readonly Seb.SebVis.UI.UI.ScrollViewDrawContentFunc drawStatesFunc = DrawStates;
 		static readonly string[] buttonNames = ["BACK", "DELETE", "LOAD"];
 		static readonly bool[] buttonStates = new bool[buttonNames.Length];
 
@@ -38,7 +38,7 @@ namespace DLS.Graphics
 
 		public static void Open()
 		{
-			UI.GetScrollbarState(ID_StatesScrollView).scrollY = 0;
+			Seb.SebVis.UI.UI.GetScrollbarState(ID_StatesScrollView).scrollY = 0;
 			Refresh();
 		}
 
@@ -63,27 +63,27 @@ namespace DLS.Graphics
 			interactable = canInteract;
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 
-			Vector2 pos = UI.Centre + new Vector2(0, -2.75f);
+			Vector2 pos = Seb.SebVis.UI.UI.Centre + new Vector2(0, -2.75f);
 			Vector2 size = new(68, 28.5f);
-			UI.DrawScrollView(ID_StatesScrollView, pos, size, Anchor.Centre, theme.ScrollTheme, drawStatesFunc);
+			Seb.SebVis.UI.UI.DrawScrollView(ID_StatesScrollView, pos, size, Anchor.Centre, theme.ScrollTheme, drawStatesFunc);
 
 			buttonStates[BackButtonIndex] = canInteract;
 			buttonStates[DeleteButtonIndex] = canInteract && Selected != null;
 			buttonStates[LoadButtonIndex] = canInteract && Selected is { Problem: null };
 
-			Vector2 buttonRegionPos = UI.PrevBounds.BottomLeft + Vector2.down * DrawSettings.VerticalButtonSpacing;
-			int buttonIndex = UI.HorizontalButtonGroup(buttonNames, buttonStates, theme.MainMenuButtonTheme, buttonRegionPos, UI.PrevBounds.Width, UILayoutHelper.DefaultSpacing, 0, Anchor.TopLeft);
+			Vector2 buttonRegionPos = Seb.SebVis.UI.UI.PrevBounds.BottomLeft + Vector2.down * DrawSettings.VerticalButtonSpacing;
+			int buttonIndex = Seb.SebVis.UI.UI.HorizontalButtonGroup(buttonNames, buttonStates, theme.MainMenuButtonTheme, buttonRegionPos, Seb.SebVis.UI.UI.PrevBounds.Width, UILayoutHelper.DefaultSpacing, 0, Anchor.TopLeft);
 
 			if (Selected is { Problem: not null })
 			{
-				Vector2 messagePos = UI.PrevBounds.BottomLeft + Vector2.down * (DrawSettings.DefaultButtonSpacing * 2);
-				UI.DrawText(Selected.Problem, theme.FontRegular, theme.FontSizeRegular, messagePos, Anchor.TopLeft, Color.yellow);
+				Vector2 messagePos = Seb.SebVis.UI.UI.PrevBounds.BottomLeft + Vector2.down * (DrawSettings.DefaultButtonSpacing * 2);
+				Seb.SebVis.UI.UI.DrawText(Selected.Problem, theme.FontRegular, theme.FontSizeRegular, messagePos, Anchor.TopLeft, Color.yellow);
 			}
 
 			if (states.Length == 0)
 			{
 				string message = $"There are no saved states yet (press {InputHelper.ShortcutModifierName}+S in a project to save one)";
-				UI.DrawText(message, theme.FontRegular, theme.FontSizeRegular, pos, Anchor.Centre, new Color(1, 1, 1, 0.5f));
+				Seb.SebVis.UI.UI.DrawText(message, theme.FontRegular, theme.FontSizeRegular, pos, Anchor.Centre, new Color(1, 1, 1, 0.5f));
 			}
 
 			if (buttonIndex == LoadButtonIndex) Main.LoadWorkState(Selected);
@@ -106,14 +106,14 @@ namespace DLS.Graphics
 				float alpha = states[i].Problem == null ? 1 : 0.5f;
 				buttonTheme.textCols.normal.a = alpha;
 
-				if (UI.Button(descriptions[i], buttonTheme, topLeft, new Vector2(width, 0), interactable, false, true, Anchor.TopLeft, true, textPad))
+				if (Seb.SebVis.UI.UI.Button(descriptions[i], buttonTheme, topLeft, new Vector2(width, 0), interactable, false, true, Anchor.TopLeft, true, textPad))
 				{
 					selectedIndex = i;
 				}
 
-				topLeft = UI.PrevBounds.BottomLeft;
-				Vector2 timePos = UI.PrevBounds.CentreRight + Vector2.left * textPad;
-				UI.DrawText(saveTimes[i], buttonTheme.font, buttonTheme.fontSize, timePos, Anchor.TextCentreRight, new Color(1, 1, 1, 0.6f * alpha));
+				topLeft = Seb.SebVis.UI.UI.PrevBounds.BottomLeft;
+				Vector2 timePos = Seb.SebVis.UI.UI.PrevBounds.CentreRight + Vector2.left * textPad;
+				Seb.SebVis.UI.UI.DrawText(saveTimes[i], buttonTheme.font, buttonTheme.fontSize, timePos, Anchor.TextCentreRight, new Color(1, 1, 1, 0.6f * alpha));
 			}
 		}
 	}

@@ -1,10 +1,11 @@
-using DLS.Description;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.Engine;
 using DLS.Simulation.Electrical;
-using Seb.Engine;
-using static DLS.DigitalLogicSimEvoMod.BuiltinChipCreator;
+using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
 using static DLS.Graphics.DrawSettings;
 
-namespace DLS.Simulation
+namespace DLS.Simulation.BuiltinChips
 {
 	// Light-emitting diode, which lights up depending on the current flowing from its anode to its cathode
 	// (see LedModel for its characteristics, and Circuit for the simulation)

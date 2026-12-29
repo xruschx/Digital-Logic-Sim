@@ -1,11 +1,11 @@
-using DLS.Description;
-using DLS.DigitalLogicSimEvoMod;
+using DLS.Description.Types.SubTypes;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.Engine;
+using DLS.Seb.SebVis;
 using DLS.Simulation.Electrical;
-using Seb.Engine;
-using Seb.Vis;
 using static DLS.Graphics.DrawSettings;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.World
 {
 	// Layout and drawing of the VCC and GND circuit symbols (used instead of the regular chip body).
 	// VCC has its pin at the bottom, and GND at the top (unless rotated).

@@ -1,11 +1,12 @@
 using System;
-using DLS.Description;
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using static DLS.DigitalLogicSimEvoMod.BuiltinChipCreator;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.Engine;
+using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
 using static DLS.Graphics.DrawSettings;
 
-namespace DLS.Simulation
+namespace DLS.Simulation.BuiltinChips
 {
 	public sealed class Ram8BitChip : IBuiltinChip
 	{

@@ -1,10 +1,10 @@
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
+using DLS.Seb.Helpers.Input;
+using DLS.Seb.SebVis;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	public static class RebindKeyChipMenu
 	{
@@ -15,12 +15,12 @@ namespace DLS.Graphics
 		public static void DrawMenu()
 		{
 			MenuHelper.DrawBackgroundOverlay();
-			Draw.ID panelID = UI.ReservePanel();
+			Draw.ID panelID = Seb.SebVis.UI.UI.ReservePanel();
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 
-			Vector2 pos = UI.Centre + Vector2.up * (UI.HalfHeight * 0.25f);
+			Vector2 pos = Seb.SebVis.UI.UI.Centre + Vector2.up * (Seb.SebVis.UI.UI.HalfHeight * 0.25f);
 
-			using (UI.BeginBoundsScope(true))
+			using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
 			{
 				if (InputHelper.AnyKeyOrMouseDownThisFrame && !string.IsNullOrEmpty(InputHelper.InputStringThisFrame))
 				{
@@ -31,13 +31,13 @@ namespace DLS.Graphics
 					}
 				}
 
-				UI.DrawText("Press a key to rebind\n (alphanumeric only)", theme.FontBold, theme.FontSizeRegular, pos, Anchor.TextCentre, Color.white * 0.8f);
+				Seb.SebVis.UI.UI.DrawText("Press a key to rebind\n (alphanumeric only)", theme.FontBold, theme.FontSizeRegular, pos, Anchor.TextCentre, Color.white * 0.8f);
 
-				UI.DrawPanel(UI.PrevBounds.CentreBottom + Vector2.down, Vector2.one * 3.5f, new Color(0.1f, 0.1f, 0.1f), Anchor.CentreTop);
-				UI.DrawText(chosenKey, theme.FontBold, theme.FontSizeRegular * 1.5f, UI.PrevBounds.Centre, Anchor.TextCentre, Color.white);
+				Seb.SebVis.UI.UI.DrawPanel(Seb.SebVis.UI.UI.PrevBounds.CentreBottom + Vector2.down, Vector2.one * 3.5f, new Color(0.1f, 0.1f, 0.1f), Anchor.CentreTop);
+				Seb.SebVis.UI.UI.DrawText(chosenKey, theme.FontBold, theme.FontSizeRegular * 1.5f, Seb.SebVis.UI.UI.PrevBounds.Centre, Anchor.TextCentre, Color.white);
 
-				MenuHelper.CancelConfirmResult result = MenuHelper.DrawCancelConfirmButtons(UI.GetCurrentBoundsScope().BottomLeft, UI.GetCurrentBoundsScope().Width, true);
-				MenuHelper.DrawReservedMenuPanel(panelID, UI.GetCurrentBoundsScope());
+				MenuHelper.CancelConfirmResult result = MenuHelper.DrawCancelConfirmButtons(Seb.SebVis.UI.UI.GetCurrentBoundsScope().BottomLeft, Seb.SebVis.UI.UI.GetCurrentBoundsScope().Width, true);
+				MenuHelper.DrawReservedMenuPanel(panelID, Seb.SebVis.UI.UI.GetCurrentBoundsScope());
 
 				if (result == MenuHelper.CancelConfirmResult.Cancel)
 				{

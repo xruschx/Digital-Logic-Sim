@@ -1,10 +1,10 @@
 using System;
+using DLS.Engine;
 using DLS.Platform;
-using Seb.Engine;
-using Seb.Helpers.InputHandling;
-using Seb.Types;
+using DLS.Seb.Helpers.Input.Source;
+using DLS.Seb.Types;
 
-namespace Seb.Helpers
+namespace DLS.Seb.Helpers.Input
 {
 	public enum MouseButton
 	{

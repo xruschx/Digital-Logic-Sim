@@ -4,14 +4,19 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using DLS.Description;
-using DLS.Graphics;
+using DLS.Description.Types;
+using DLS.DigitalLogicSimEvoMod.Audio;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
+using DLS.Graphics.UI;
+using DLS.Graphics.UI.Menus;
+using DLS.Graphics.World;
 using DLS.SaveSystem;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Helpers.InputHandling;
+using DLS.Seb.Helpers.Input;
+using DLS.Seb.Helpers.Input.Source;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Main
 {
 	public static class Main
 	{
@@ -23,7 +28,7 @@ namespace DLS.DigitalLogicSimEvoMod
 		// The save folder from the settings, if it could not be used on startup (otherwise null)
 		public static string UnavailableSaveFolder { get; private set; }
 
-		public static Project ActiveProject { get; private set; }
+		public static Project.Project ActiveProject { get; private set; }
 
 		public static Vector2Int FullScreenResolution => DigitalLogicSimEvoModHost.DisplayResolution;
 		public static AudioState audioState;
@@ -153,7 +158,7 @@ namespace DLS.DigitalLogicSimEvoMod
 		}
 
 
-		static Project CreateProject(string projectName)
+		static Project.Project CreateProject(string projectName)
 		{
 			ProjectDescription initialDescription = new()
 			{
@@ -206,7 +211,7 @@ namespace DLS.DigitalLogicSimEvoMod
 			return DateTime.ParseExact(buildDate ?? string.Empty, "yyyy-MM-dd", CultureInfo.InvariantCulture).ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
 		}
 
-		static Project LoadProject(string projectName) => Loader.LoadProject(projectName);
+		static Project.Project LoadProject(string projectName) => Loader.LoadProject(projectName);
 
 		static void HandleGlobalInput()
 		{

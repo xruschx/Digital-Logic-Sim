@@ -1,10 +1,10 @@
-using DLS.Description;
-using DLS.Graphics;
-using DLS.Simulation.Electrical;
-using Seb.Engine;
-using static DLS.DigitalLogicSimEvoMod.BuiltinChipCreator;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.Engine;
+using DLS.Graphics.World;
+using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
 
-namespace DLS.Simulation
+namespace DLS.Simulation.BuiltinChips
 {
 	// NPN transistor (see BC547Model for its characteristics, and Circuit for the simulation)
 	public sealed class BC547Chip : IBuiltinChip

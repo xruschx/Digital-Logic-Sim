@@ -1,10 +1,10 @@
 using System;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.Engine;
+using DLS.Seb.Helpers;
+using DLS.Seb.SebVis;
+using DLS.Seb.SebVis.UI;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI
 {
 	// Colour picker, with an input field for the hex code beneath it
 	public sealed class ColourSelector(string id)
@@ -17,11 +17,11 @@ namespace DLS.Graphics
 		string hexString;
 
 		public Color Colour { get; private set; }
-		public bool IsTextInputFocused => UI.GetInputFieldState(ID_HexInput).focused;
+		public bool IsTextInputFocused => Seb.SebVis.UI.UI.GetInputFieldState(ID_HexInput).focused;
 
 		public void SetColour(Color col)
 		{
-			ColourPickerState picker = UI.GetColourPickerState(ID_Picker);
+			ColourPickerState picker = Seb.SebVis.UI.UI.GetColourPickerState(ID_Picker);
 			picker.hueHandleSelected = false;
 			picker.satValHandleSelected = false;
 			picker.SetRGB(col);
@@ -33,12 +33,12 @@ namespace DLS.Graphics
 		// Returns the currently selected colour
 		public Color Draw(Vector2 topLeft, float width, float spacing)
 		{
-			Color pickerCol = UI.DrawColourPicker(ID_Picker, topLeft, width, Anchor.TopLeft);
+			Color pickerCol = Seb.SebVis.UI.UI.DrawColourPicker(ID_Picker, topLeft, width, Anchor.TopLeft);
 
 			InputFieldTheme inputTheme = MenuHelper.Theme.ChipNameInputField;
 			inputTheme.fontSize = MenuHelper.Theme.FontSizeRegular;
-			Vector2 inputPos = UI.PrevBounds.BottomLeft + Vector2.down * spacing;
-			InputFieldState hexInput = UI.InputField(ID_HexInput, inputTheme, inputPos, new Vector2(width, DrawSettings.ButtonHeight), "#", Anchor.TopLeft, 1, hexStringInputValidator);
+			Vector2 inputPos = Seb.SebVis.UI.UI.PrevBounds.BottomLeft + Vector2.down * spacing;
+			InputFieldState hexInput = Seb.SebVis.UI.UI.InputField(ID_HexInput, inputTheme, inputPos, new Vector2(width, DrawSettings.ButtonHeight), "#", Anchor.TopLeft, 1, hexStringInputValidator);
 
 			if (pickerCol != Colour)
 			{
@@ -56,7 +56,7 @@ namespace DLS.Graphics
 		void UpdateHexStringFromColour()
 		{
 			hexString = string.Concat("#", ColHelper.ToHexCode(Colour).AsSpan(0, 6)); // (without alpha)
-			UI.GetInputFieldState(ID_HexInput).SetText(hexString, false);
+			Seb.SebVis.UI.UI.GetInputFieldState(ID_HexInput).SetText(hexString, false);
 		}
 
 		void UpdateColourFromHexString(string newHexString)
@@ -65,7 +65,7 @@ namespace DLS.Graphics
 
 			if (ColHelper.TryParseHexCode(hexString.Replace("#", "").PadRight(6, '0'), out Color col))
 			{
-				ColourPickerState picker = UI.GetColourPickerState(ID_Picker);
+				ColourPickerState picker = Seb.SebVis.UI.UI.GetColourPickerState(ID_Picker);
 				picker.SetRGB(col);
 				Colour = picker.GetRGB();
 			}

@@ -1,8 +1,8 @@
 using System;
-using Seb.Engine;
-using Seb.Helpers;
+using DLS.Engine;
+using DLS.Seb.Helpers;
 
-namespace Seb.Vis.UI
+namespace DLS.Seb.SebVis.UI
 {
 	public class WheelSelectorState
 	{

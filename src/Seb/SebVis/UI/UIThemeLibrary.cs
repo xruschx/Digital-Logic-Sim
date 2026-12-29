@@ -1,8 +1,9 @@
 using System;
-using Seb.Engine;
-using Seb.Helpers;
+using DLS.Engine;
+using DLS.Seb.Helpers;
+using DLS.Seb.SebVis.Internal;
 
-namespace Seb.Vis.UI
+namespace DLS.Seb.SebVis.UI
 {
 	public static class UIThemeLibrary
 	{

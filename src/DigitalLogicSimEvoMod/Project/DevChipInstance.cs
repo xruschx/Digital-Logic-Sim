@@ -1,13 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DLS.Description;
+using DLS.Description.Helpers;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DLS.Engine;
 using DLS.SaveSystem;
 using DLS.Simulation;
 using DLS.Simulation.Electrical;
-using Seb.Engine;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Project
 {
 	public class DevChipInstance
 	{
@@ -146,7 +151,7 @@ namespace DLS.DigitalLogicSimEvoMod
 						wireConnectTargetFailedToLoad = addressMismatch;
 					}
 
-					// If wire is connected to another wire, but the other wire failed to load, then fallback to pin connection type 
+					// If wire is connected to another wire, but the other wire failed to load, then fallback to pin connection type
 					// (Load failure could be due to a pin could being deleted from a subchip, or the whole subchip being deleted from the library for example)
 					if (wireConnectTargetFailedToLoad)
 					{

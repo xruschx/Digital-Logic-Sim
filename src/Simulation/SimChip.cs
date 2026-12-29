@@ -1,6 +1,9 @@
 using System;
 using System.Linq;
 using DLS.Description;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.Simulation.BuiltinChips;
 using DLS.Simulation.Electrical;
 
 namespace DLS.Simulation

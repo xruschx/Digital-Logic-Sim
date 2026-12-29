@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Seb.Types
+namespace DLS.Seb.Types
 {
 	public class Scope<T> where T : new()
 	{

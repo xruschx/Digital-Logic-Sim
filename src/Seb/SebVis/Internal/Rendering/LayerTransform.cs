@@ -1,8 +1,8 @@
 using System;
-using Seb.Engine;
+using DLS.Engine;
 using Vector4 = Microsoft.Xna.Framework.Vector4;
 
-namespace Seb.Vis.Internal
+namespace DLS.Seb.SebVis.Internal.Rendering
 {
 	// Transforms from the space in which a layer's shapes and text are defined to world-space (or screen-space), and from there to clip-space
 	public readonly struct LayerTransform

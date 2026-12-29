@@ -1,6 +1,6 @@
-using DLS.Description;
+using DLS.Description.Types.SubTypes;
 
-namespace DLS.Simulation
+namespace DLS.Simulation.BuiltinChips
 {
 	public sealed class AndChip() : LogicGateChip(ChipType.And, "AND", new(0.13f, 0.36f, 0.75f))
 	{

@@ -1,6 +1,6 @@
-using Seb.Engine;
+using DLS.Engine;
 
-namespace Seb.Helpers.InputHandling
+namespace DLS.Seb.Helpers.Input.Source
 {
 	public interface IInputSource
 	{

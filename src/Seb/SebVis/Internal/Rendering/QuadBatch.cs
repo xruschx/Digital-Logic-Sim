@@ -1,7 +1,7 @@
 using System;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace Seb.Vis.Internal
+namespace DLS.Seb.SebVis.Internal.Rendering
 {
 	// Accumulates quads (4 vertices each), and submits them to the GPU
 	public class QuadBatch<T> where T : struct, IVertexType

@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using DLS.Engine;
+using DLS.Seb.SebVis.Internal;
+using DLS.Seb.SebVis.Internal.Rendering;
+using DLS.Seb.SebVis.Internal.SebText.Loader;
+using DLS.Seb.Types;
 using Microsoft.Xna.Framework.Graphics;
-using Seb.Engine;
-using Seb.Types;
-using Seb.Vis.Internal;
-using Seb.Vis.Text.FontLoading;
 
-namespace Seb.Vis
+namespace DLS.Seb.SebVis
 {
 	// (Partial) Draw class: contains the management code
 	public static partial class Draw

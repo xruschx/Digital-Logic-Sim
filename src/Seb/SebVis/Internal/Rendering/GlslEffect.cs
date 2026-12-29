@@ -3,7 +3,7 @@ using System.IO;
 using System.Text;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace Seb.Vis.Internal
+namespace DLS.Seb.SebVis.Internal.Rendering
 {
 	// Creates a MonoGame effect directly from GLSL source code.
 	//

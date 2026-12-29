@@ -1,6 +1,6 @@
 using System;
 
-namespace Seb.Engine
+namespace DLS.Engine
 {
 	public static class Debug
 	{

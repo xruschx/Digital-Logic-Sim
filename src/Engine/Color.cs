@@ -1,6 +1,6 @@
 using System;
 
-namespace Seb.Engine
+namespace DLS.Engine
 {
 	// Floating point RGBA colour (as opposed to MonoGame's Color, which only has 8 bits per channel)
 	[Serializable]

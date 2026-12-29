@@ -1,16 +1,25 @@
 using System.Collections.Generic;
 using System.Linq;
-using DLS.Description;
+using DLS.Description.Helpers;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.DigitalLogicSimEvoMod.Helpers;
+using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
 using DLS.Graphics;
+using DLS.Graphics.UI;
+using DLS.Graphics.World;
 using DLS.SaveSystem;
-using Seb.Engine;
-using Seb.Helpers;
+using DLS.Seb.Helpers;
+using DLS.Seb.Helpers.Input;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Interaction
 {
 	public class ChipInteractionController
 	{
-		public readonly Project project;
+		public readonly Project.Project project;
 
 		// ---- Selection and placement state ----
 		public readonly List<IMoveable> SelectedElements = [];
@@ -48,11 +57,11 @@ namespace DLS.DigitalLogicSimEvoMod
 		public bool IsPlacingElementOrCreatingWire => isPlacingNewElements || IsCreatingWire;
 		public bool IsPlacingOrMovingElementOrCreatingWire => isPlacingNewElements || IsMovingSelection || IsCreatingWire || isMovingWireEditPoint;
 		public bool CanInteractWithPin => CanInteract;
-		public bool CanInteractWithPinStateDisplay => CanInteract && !IsCreatingWire && Project.ActiveProject.CanEditViewedChip;
+		public bool CanInteractWithPinStateDisplay => CanInteract && !IsCreatingWire && Project.Project.ActiveProject.CanEditViewedChip;
 		public bool CanInteractWithPinHandle => CanInteractWithPinStateDisplay;
 
 
-		public ChipInteractionController(Project project)
+		public ChipInteractionController(Project.Project project)
 		{
 			this.project = project;
 		}
@@ -1032,7 +1041,7 @@ namespace DLS.DigitalLogicSimEvoMod
 				elementToPlace.MoveStartPosition -= Vector2.right * busPairSpacing / 2;
 
 				ChipType terminusType = ChipTypeHelper.GetCorrespondingBusTerminusType(chipType);
-				ChipDescription terminusDescription = Project.ActiveProject.chipLibrary.GetChipDescription(ChipTypeHelper.GetName(terminusType));
+				ChipDescription terminusDescription = Project.Project.ActiveProject.chipLibrary.GetChipDescription(ChipTypeHelper.GetName(terminusType));
 				SubChipInstance terminus = (SubChipInstance)StartPlacing(terminusDescription, position, false);
 
 				SubChipInstance busOrigin = (SubChipInstance)elementToPlace;

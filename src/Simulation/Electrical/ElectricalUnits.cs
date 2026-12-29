@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using DLS.Simulation.BuiltinChips;
 
 namespace DLS.Simulation.Electrical
 {

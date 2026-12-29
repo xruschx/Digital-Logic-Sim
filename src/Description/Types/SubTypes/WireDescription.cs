@@ -1,6 +1,6 @@
-using Seb.Engine;
+using DLS.Engine;
 
-namespace DLS.Description
+namespace DLS.Description.Types.SubTypes
 {
 	public enum WireConnectionType
 	{

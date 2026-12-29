@@ -1,9 +1,9 @@
 using System;
 using System.Globalization;
-using Seb.Engine;
+using DLS.Engine;
 using Random = System.Random;
 
-namespace Seb.Helpers
+namespace DLS.Seb.Helpers
 {
 	public class ColHelper
 	{

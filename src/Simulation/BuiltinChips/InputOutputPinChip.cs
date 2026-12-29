@@ -1,8 +1,9 @@
-using DLS.Description;
-using Seb.Engine;
-using static DLS.DigitalLogicSimEvoMod.BuiltinChipCreator;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.Engine;
+using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
 
-namespace DLS.Simulation
+namespace DLS.Simulation.BuiltinChips
 {
 	// Input or output pin of any bit count (not a chip, but convenient to treat it as one)
 	public sealed class InputOutputPinChip(ChipType chipType, bool isInput, PinBitCount bitCount) : IBuiltinChip

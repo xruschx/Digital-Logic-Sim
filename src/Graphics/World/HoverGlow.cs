@@ -1,8 +1,8 @@
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Vis;
+using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DLS.Engine;
+using DLS.Seb.SebVis;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.World
 {
 	// Subtle glow around the element which is currently under the mouse (must be drawn before the element itself)
 	public static class HoverGlow

@@ -1,6 +1,6 @@
-using DLS.Description;
+using DLS.Description.Types.SubTypes;
 
-namespace DLS.Simulation
+namespace DLS.Simulation.BuiltinChips
 {
 	public sealed class NandChip() : LogicGateChip(ChipType.Nand, "NAND", new(45 / 255f, 99 / 255f, 215 / 255f))
 	{

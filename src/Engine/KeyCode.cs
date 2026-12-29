@@ -1,4 +1,4 @@
-namespace Seb.Engine
+namespace DLS.Engine
 {
 	// Note: values of letter and number keys match their (lowercase) character codes. SimKeyboardHelper depends on this.
 	public enum KeyCode

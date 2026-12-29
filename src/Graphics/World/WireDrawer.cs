@@ -1,8 +1,8 @@
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Vis;
+using DLS.Engine;
+using DLS.Seb.Helpers;
+using DLS.Seb.SebVis;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.World
 {
 	public static class WireDrawer
 	{

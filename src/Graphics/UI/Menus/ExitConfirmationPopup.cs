@@ -1,10 +1,9 @@
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Helpers.InputHandling;
-using Seb.Vis.UI;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.Engine;
+using DLS.Seb.Helpers.Input;
+using DLS.Seb.Helpers.Input.Source;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	// Displayed when the player tries to close the window.
 	// This is drawn on top of whatever menu is currently open (instead of replacing it), so that nothing gets lost if the player decides to stay.
@@ -39,7 +38,7 @@ namespace DLS.Graphics
 			string text = "Are you sure you want to close the application?";
 			if (UIDrawer.ActiveMenu != UIDrawer.MenuType.MainMenu) text += "\nAny unsaved changes will be lost.";
 
-			using (UI.CreateFullWidthUIScope())
+			using (Seb.SebVis.UI.UI.CreateFullWidthUIScope())
 			{
 				MenuHelper.CancelConfirmResult result = MenuHelper.DrawConfirmationPopup(text);
 				if (result != MenuHelper.CancelConfirmResult.None) IsOpen = false;

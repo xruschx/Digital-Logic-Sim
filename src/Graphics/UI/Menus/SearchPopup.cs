@@ -1,16 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DLS.Description;
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Types;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.Description.Types;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
+using DLS.Seb.Helpers.Input;
+using DLS.Seb.SebVis;
+using DLS.Seb.SebVis.UI;
+using DLS.Seb.Types;
 using static DLS.Graphics.DrawSettings;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	public static class SearchPopup
 	{
@@ -20,7 +21,7 @@ namespace DLS.Graphics
 
 		static string[] allChipNames;
 		static string[] filteredChipNames;
-		static readonly UI.ScrollViewDrawElementFunc drawChipSearchEntry = DrawChipSearchEntry;
+		static readonly Seb.SebVis.UI.UI.ScrollViewDrawElementFunc drawChipSearchEntry = DrawChipSearchEntry;
 		static int menuOpenedFrame;
 
 		static readonly List<string> recentChipNames = [];
@@ -28,27 +29,27 @@ namespace DLS.Graphics
 		public static void DrawMenu()
 		{
 			MenuHelper.DrawBackgroundOverlay();
-			Draw.ID panelID = UI.ReservePanel();
+			Draw.ID panelID = Seb.SebVis.UI.UI.ReservePanel();
 
-			using (UI.BeginBoundsScope(true))
+			using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
 			{
 				InputFieldTheme inputTheme = MenuHelper.Theme.ChipNameInputField;
 				(Vector2 inputFieldSize, float inputFieldTextPad) = ChipSaveMenu.GetTextInputSize();
 				inputFieldSize.x += 6f;
 
-				float height = UI.Height * 0.93f;
+				float height = Seb.SebVis.UI.UI.Height * 0.93f;
 				float width = inputFieldSize.x;
-				Vector2 topLeft = new(UI.Centre.x - width / 2, height);
+				Vector2 topLeft = new(Seb.SebVis.UI.UI.Centre.x - width / 2, height);
 
 				// Draw search bar
-				UI.InputField(ID_SearchInput, inputTheme, topLeft, inputFieldSize, string.Empty, Anchor.TopLeft, inputFieldTextPad, searchStringValidator, true);
-				topLeft = UI.PrevBounds.BottomLeft + Vector2.down * 2;
+				Seb.SebVis.UI.UI.InputField(ID_SearchInput, inputTheme, topLeft, inputFieldSize, string.Empty, Anchor.TopLeft, inputFieldTextPad, searchStringValidator, true);
+				topLeft = Seb.SebVis.UI.UI.PrevBounds.BottomLeft + Vector2.down * 2;
 
 				// Draw scroll view
-				UI.DrawScrollView(ID_Scrollbar, topLeft, new Vector2(width, UI.Height * 0.7f), UILayoutHelper.DefaultSpacing, Anchor.TopLeft, ActiveUITheme.ScrollTheme, drawChipSearchEntry, filteredChipNames.Length);
+				Seb.SebVis.UI.UI.DrawScrollView(ID_Scrollbar, topLeft, new Vector2(width, Seb.SebVis.UI.UI.Height * 0.7f), UILayoutHelper.DefaultSpacing, Anchor.TopLeft, ActiveUITheme.ScrollTheme, drawChipSearchEntry, filteredChipNames.Length);
 
 				// Draw background panel
-				MenuHelper.DrawReservedMenuPanel(panelID, UI.GetCurrentBoundsScope());
+				MenuHelper.DrawReservedMenuPanel(panelID, Seb.SebVis.UI.UI.GetCurrentBoundsScope());
 			}
 
 			// ---- keyboard shortcuts ----
@@ -80,7 +81,7 @@ namespace DLS.Graphics
 		static void DrawChipSearchEntry(Vector2 topLeft, float width, int index, bool isLayoutPass)
 		{
 			Bounds2D entryBounds = Bounds2D.CreateFromTopLeftAndSize(topLeft, new Vector2(width, ButtonHeight));
-			bool offscreen = entryBounds.Top < 0 || entryBounds.Bottom > UI.Height;
+			bool offscreen = entryBounds.Top < 0 || entryBounds.Bottom > Seb.SebVis.UI.UI.Height;
 
 			if (!isLayoutPass && !offscreen)
 			{
@@ -89,7 +90,7 @@ namespace DLS.Graphics
 
 				// Draw chip name (drawn as non-interactive button)
 				ButtonTheme nameTheme = ActiveUITheme.ChipLibraryChipToggleOn;
-				UI.Button(chipName, nameTheme, topLeft, new Vector2(nameWidth, ButtonHeight), true, false, false, Anchor.TopLeft, true, 1, true);
+				Seb.SebVis.UI.UI.Button(chipName, nameTheme, topLeft, new Vector2(nameWidth, ButtonHeight), true, false, false, Anchor.TopLeft, true, 1, true);
 
 				// Draw buttons
 				Vector2 buttonsTopLeft = topLeft + Vector2.right * (nameWidth + DefaultButtonSpacing);
@@ -111,7 +112,7 @@ namespace DLS.Graphics
 			}
 
 			// Override bounds so can skip drawing if offscreen or in layout pass
-			UI.OverridePreviousBounds(entryBounds);
+			Seb.SebVis.UI.UI.OverridePreviousBounds(entryBounds);
 		}
 
 		static void CreateFilteredChipsList(string searchString)
@@ -183,7 +184,7 @@ namespace DLS.Graphics
 		public static void OnMenuOpened()
 		{
 			menuOpenedFrame = Time.frameCount;
-			InputFieldState inputField = UI.GetInputFieldState(ID_SearchInput);
+			InputFieldState inputField = Seb.SebVis.UI.UI.GetInputFieldState(ID_SearchInput);
 			inputField.ClearText();
 
 			allChipNames = Project.ActiveProject.chipLibrary.allChips.Select(c => c.Name).ToArray();

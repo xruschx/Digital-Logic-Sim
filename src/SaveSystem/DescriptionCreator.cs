@@ -1,9 +1,17 @@
 using System.Collections.Generic;
 using System.Linq;
 using DLS.Description;
+using DLS.Description.Helpers;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
 using DLS.DigitalLogicSimEvoMod;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DLS.DigitalLogicSimEvoMod.Main;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
 using DLS.Simulation;
-using Seb.Engine;
+using DLS.Simulation.BuiltinChips;
 using Random = System.Random;
 
 namespace DLS.SaveSystem

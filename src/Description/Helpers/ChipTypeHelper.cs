@@ -1,7 +1,8 @@
 using System;
-using DLS.Simulation;
+using DLS.Description.Types.SubTypes;
+using DLS.Simulation.BuiltinChips;
 
-namespace DLS.Description
+namespace DLS.Description.Helpers
 {
 	public static class ChipTypeHelper
 	{

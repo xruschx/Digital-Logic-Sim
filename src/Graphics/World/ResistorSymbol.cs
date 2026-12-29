@@ -1,9 +1,9 @@
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Vis;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.Engine;
+using DLS.Seb.SebVis;
 using static DLS.Graphics.DrawSettings;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.World
 {
 	// Drawing of the resistor circuit symbol (used instead of the regular chip body)
 	public static class ResistorSymbol

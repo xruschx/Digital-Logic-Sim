@@ -1,14 +1,19 @@
 using System;
-using DLS.Graphics;
+using DLS.DigitalLogicSimEvoMod.Audio;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.Engine;
+using DLS.Graphics.UI;
+using DLS.Graphics.UI.Menus;
+using DLS.Graphics.World;
 using DLS.Platform;
+using DLS.Seb.Helpers;
+using DLS.Seb.Helpers.Input;
 using DLS.Simulation;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Seb.Engine;
-using Seb.Helpers;
-using Color = Seb.Engine.Color;
+using Color = DLS.Engine.Color;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Main
 {
 	// Owns the window, and drives the main loop
 	public class DigitalLogicSimEvoModHost : Game
@@ -68,7 +73,7 @@ namespace DLS.DigitalLogicSimEvoMod
 			Screen.ResolutionChangeRequested += ApplyResolution;
 			AppInfo.QuitRequested += ExitWithoutConfirmation;
 
-			Seb.Vis.Draw.Init(GraphicsDevice);
+			Seb.SebVis.Draw.Init(GraphicsDevice);
 			ResetStatics();
 
 			AudioState audioState = new();
@@ -85,7 +90,7 @@ namespace DLS.DigitalLogicSimEvoMod
 			UpdateScreenSize();
 			Time.BeginFrame(gameTime.ElapsedGameTime.TotalSeconds);
 			InputState.BeginFrame();
-			Seb.Vis.Draw.BeginFrame();
+			Seb.SebVis.Draw.BeginFrame();
 
 			if (AppInfo.IsDebugBuild) DebugUpdate();
 
@@ -99,7 +104,7 @@ namespace DLS.DigitalLogicSimEvoMod
 		{
 			Color background = Camera.main.backgroundColor;
 			GraphicsDevice.Clear(new Microsoft.Xna.Framework.Color(background.r, background.g, background.b));
-			Seb.Vis.Draw.Render();
+			Seb.SebVis.Draw.Render();
 
 			base.Draw(gameTime);
 		}
@@ -121,7 +126,7 @@ namespace DLS.DigitalLogicSimEvoMod
 				return;
 			}
 
-			Project.ActiveProject?.NotifyExit();
+			Project.Project.ActiveProject?.NotifyExit();
 			audioPlayer?.Dispose();
 			base.OnExiting(sender, args);
 		}
@@ -203,7 +208,7 @@ namespace DLS.DigitalLogicSimEvoMod
 			if (!InputHelper.AltIsHeld || !InputHelper.IsKeyDownThisFrame(KeyCode.Return)) return;
 			if (InteractionState.PinUnderMouse == null) return;
 
-			SimPin simPin = Project.ActiveProject.rootSimChip.GetSimPinFromAddress(InteractionState.PinUnderMouse.Address);
+			SimPin simPin = Project.Project.ActiveProject.rootSimChip.GetSimPinFromAddress(InteractionState.PinUnderMouse.Address);
 			string bitString = StringHelper.CreateBinaryString(PinState.GetBitStates(simPin.State), true);
 			string triStateString = StringHelper.CreateBinaryString(PinState.GetTristateFlags(simPin.State), true);
 

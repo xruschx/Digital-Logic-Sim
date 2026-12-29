@@ -2,7 +2,10 @@ using System;
 using System.Globalization;
 using System.IO;
 using DLS.Description;
+using DLS.Description.Serialization;
+using DLS.Description.Types;
 using DLS.DigitalLogicSimEvoMod;
+using DLS.DigitalLogicSimEvoMod.Main;
 
 namespace DLS.SaveSystem
 {

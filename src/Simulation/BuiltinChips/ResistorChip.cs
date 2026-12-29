@@ -1,9 +1,10 @@
-using DLS.Description;
-using Seb.Engine;
-using static DLS.DigitalLogicSimEvoMod.BuiltinChipCreator;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.Engine;
+using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
 using static DLS.Graphics.DrawSettings;
 
-namespace DLS.Simulation
+namespace DLS.Simulation.BuiltinChips
 {
 	// Resistor with a resistance chosen by the player (see Circuit for the simulation)
 	public sealed class ResistorChip : IBuiltinChip

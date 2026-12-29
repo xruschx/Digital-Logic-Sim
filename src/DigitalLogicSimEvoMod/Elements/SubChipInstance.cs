@@ -1,17 +1,22 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DLS.Description;
+using DLS.Description.Helpers;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
 using DLS.Graphics;
+using DLS.Graphics.World;
 using DLS.SaveSystem;
-using DLS.Simulation;
+using DLS.Seb.Helpers;
+using DLS.Seb.Types;
+using DLS.Simulation.BuiltinChips;
 using DLS.Simulation.Electrical;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Types;
 using Exception = System.Exception;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Elements
 {
 	public abstract class SubChipInstance : IRotatable, IPinLabelled
 	{
@@ -313,7 +318,7 @@ namespace DLS.DigitalLogicSimEvoMod
 
 		static ChipDescription GetDescriptionOfDisplayedSubChip(ChipDescription chipDesc, int subchipID)
 		{
-			ChipLibrary library = Project.ActiveProject.chipLibrary;
+			ChipLibrary library = Project.Project.ActiveProject.chipLibrary;
 
 			foreach (SubChipDescription subchipDesc in chipDesc.SubChips)
 			{

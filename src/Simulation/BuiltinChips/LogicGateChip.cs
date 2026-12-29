@@ -1,9 +1,10 @@
-using DLS.Description;
-using Seb.Engine;
-using static DLS.DigitalLogicSimEvoMod.BuiltinChipCreator;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.Engine;
+using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
 using static DLS.Graphics.DrawSettings;
 
-namespace DLS.Simulation
+namespace DLS.Simulation.BuiltinChips
 {
 	// Gate with a single output, displayed as its circuit symbol (see LogicGateSymbol)
 	public abstract class LogicGateChip(ChipType chipType, string name, Color colour, bool hasSingleInput = false) : IBuiltinChip

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Seb.Vis.Text.FontLoading
+namespace DLS.Seb.SebVis.Internal.SebText.Loader
 {
 	// An (incomplete) Parser for TrueType font files
 	public static class FontParser

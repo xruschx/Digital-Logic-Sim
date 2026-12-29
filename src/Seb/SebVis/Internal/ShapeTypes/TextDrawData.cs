@@ -1,7 +1,7 @@
-using Seb.Engine;
-using Seb.Vis.Text.FontLoading;
+using DLS.Engine;
+using DLS.Seb.SebVis.Internal.SebText.Loader;
 
-namespace Seb.Vis.Internal
+namespace DLS.Seb.SebVis.Internal.ShapeTypes
 {
 	public readonly struct TextDrawData
 	{

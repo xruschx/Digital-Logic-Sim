@@ -1,6 +1,6 @@
-using DLS.Description;
+using DLS.Description.Types.SubTypes;
 
-namespace DLS.Simulation
+namespace DLS.Simulation.BuiltinChips
 {
 	public sealed class XnorChip() : LogicGateChip(ChipType.Xnor, "XNOR", new(0.68f, 0.09f, 0.38f))
 	{

@@ -1,7 +1,7 @@
+using DLS.Engine;
 using Newtonsoft.Json;
-using Seb.Engine;
 
-namespace DLS.Description
+namespace DLS.Description.Types.SubTypes
 {
 	public struct SubChipDescription
 	{

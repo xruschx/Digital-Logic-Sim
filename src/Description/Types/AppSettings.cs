@@ -1,7 +1,7 @@
 using System;
-using Seb.Engine;
+using DLS.Engine;
 
-namespace DLS.Description
+namespace DLS.Description.Types
 {
 	public struct AppSettings
 	{

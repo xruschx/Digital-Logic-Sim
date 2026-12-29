@@ -1,10 +1,11 @@
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
+using DLS.Seb.Helpers.Input;
+using DLS.Seb.SebVis;
+using DLS.Seb.SebVis.UI;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	// Menu for changing the colour of a single element. The element is displayed in the selected colour while the menu is open.
 	public static class ChipColourMenu
@@ -34,17 +35,17 @@ namespace DLS.Graphics
 		public static void DrawMenu()
 		{
 			const float spacing = UILayoutHelper.DefaultSpacing;
-			Draw.ID panelID = UI.ReservePanel();
+			Draw.ID panelID = Seb.SebVis.UI.UI.ReservePanel();
 
-			float left = drawOnRight ? UI.Width - SidebarUI.Width - distanceFromEdge - width : distanceFromEdge;
-			Vector2 topLeft = new(left, UI.Height / 2 + width * 0.65f);
+			float left = drawOnRight ? Seb.SebVis.UI.UI.Width - SidebarUI.Width - distanceFromEdge - width : distanceFromEdge;
+			Vector2 topLeft = new(left, Seb.SebVis.UI.UI.Height / 2 + width * 0.65f);
 
-			using (UI.BeginBoundsScope(true))
+			using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
 			{
 				MenuHelper.CancelConfirmResult result = MenuHelper.DrawCancelConfirmButtons(topLeft, width, false);
-				Color selectedColour = colourSelector.Draw(UI.PrevBounds.BottomLeft + Vector2.down * spacing, width, spacing);
+				Color selectedColour = colourSelector.Draw(Seb.SebVis.UI.UI.PrevBounds.BottomLeft + Vector2.down * spacing, width, spacing);
 				bool hasChanged = selectedColour != initialSelectedColour;
-				MenuHelper.DrawReservedMenuPanel(panelID, UI.GetCurrentBoundsScope());
+				MenuHelper.DrawReservedMenuPanel(panelID, Seb.SebVis.UI.UI.GetCurrentBoundsScope());
 
 				element.CustomColour = hasChanged && result != MenuHelper.CancelConfirmResult.Cancel ? selectedColour : originalColour;
 

@@ -1,6 +1,6 @@
-using Seb.Engine;
+using DLS.Engine;
 
-namespace Seb.Vis.Internal
+namespace DLS.Seb.SebVis.Internal.ShapeTypes
 {
 	public readonly struct ImageDrawData
 	{

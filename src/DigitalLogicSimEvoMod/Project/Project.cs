@@ -3,15 +3,21 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
-using DLS.Description;
-using DLS.Graphics;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.DigitalLogicSimEvoMod.Audio;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DLS.Engine;
+using DLS.Graphics.UI;
+using DLS.Graphics.UI.Menus;
 using DLS.SaveSystem;
 using DLS.Simulation;
-using Seb.Engine;
-using Seb.Helpers;
-using Debug = Seb.Engine.Debug;
+using DLS.Simulation.BuiltinChips;
+using Debug = DLS.Engine.Debug;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Project
 {
 	public partial class Project
 	{

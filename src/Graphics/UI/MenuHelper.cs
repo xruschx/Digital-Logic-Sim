@@ -1,14 +1,15 @@
 using System;
 using System.Linq;
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Types;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.Engine;
+using DLS.Seb.Helpers;
+using DLS.Seb.SebVis;
+using DLS.Seb.SebVis.Internal;
+using DLS.Seb.SebVis.UI;
+using DLS.Seb.Types;
 using static DLS.Graphics.DrawSettings;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI
 {
 	public static class MenuHelper
 	{
@@ -30,9 +31,9 @@ namespace DLS.Graphics
 		public static Vector2 DrawLabelSectionOfLabelInputPair(Vector2 topLeft, Vector2 size, string label, Color labelCol, bool drawBackground)
 		{
 			const float pad = 1;
-			if (drawBackground) UI.DrawPanel(topLeft, size, Color.red * 0.1f, Anchor.TopLeft);
+			if (drawBackground) Seb.SebVis.UI.UI.DrawPanel(topLeft, size, Color.red * 0.1f, Anchor.TopLeft);
 			Vector2 centreLeft = topLeft + Vector2.down * size.y / 2;
-			UI.DrawText(label, Theme.FontRegular, Theme.FontSizeRegular, centreLeft + Vector2.right * pad, Anchor.TextCentreLeft, labelCol);
+			Seb.SebVis.UI.UI.DrawText(label, Theme.FontRegular, Theme.FontSizeRegular, centreLeft + Vector2.right * pad, Anchor.TextCentreLeft, labelCol);
 			Vector2 centreRight = centreLeft + Vector2.right * size.x;
 			return centreRight;
 		}
@@ -40,8 +41,8 @@ namespace DLS.Graphics
 		public static int LabeledOptionsWheel(string label, Color labelCol, Vector2 topLeft, Vector2 size, UIHandle id, string[] wheelOptions, float wheelWidth, bool drawBackground = false)
 		{
 			Vector2 centreRight = DrawLabelSectionOfLabelInputPair(topLeft, size, label, labelCol, drawBackground);
-			int wheelIndex = UI.WheelSelector(id, wheelOptions, centreRight, new Vector2(wheelWidth, size.y), Theme.OptionsWheel, Anchor.CentreRight);
-			UI.OverridePreviousBounds(Bounds2D.CreateFromTopLeftAndSize(topLeft, size));
+			int wheelIndex = Seb.SebVis.UI.UI.WheelSelector(id, wheelOptions, centreRight, new Vector2(wheelWidth, size.y), Theme.OptionsWheel, Anchor.CentreRight);
+			Seb.SebVis.UI.UI.OverridePreviousBounds(Bounds2D.CreateFromTopLeftAndSize(topLeft, size));
 			return wheelIndex;
 		}
 
@@ -51,31 +52,31 @@ namespace DLS.Graphics
 			inputFieldTheme.fontSize = Theme.FontSizeRegular;
 
 			Vector2 centreRight = DrawLabelSectionOfLabelInputPair(topLeft, size, label, labelCol, drawBackground);
-			InputFieldState state = UI.InputField(id, inputFieldTheme, centreRight, new Vector2(inputFieldWidth, size.y), string.Empty, Anchor.CentreRight, 1, validation);
-			UI.OverridePreviousBounds(Bounds2D.CreateFromTopLeftAndSize(topLeft, size));
+			InputFieldState state = Seb.SebVis.UI.UI.InputField(id, inputFieldTheme, centreRight, new Vector2(inputFieldWidth, size.y), string.Empty, Anchor.CentreRight, 1, validation);
+			Seb.SebVis.UI.UI.OverridePreviousBounds(Bounds2D.CreateFromTopLeftAndSize(topLeft, size));
 			return state;
 		}
 
 		public static void DrawText(string text, Vector2 pos, Anchor anchor, Color col, bool bold = false)
 		{
 			FontType font = bold ? Theme.FontBold : Theme.FontRegular;
-			UI.DrawText(text, font, Theme.FontSizeRegular, pos, anchor, col);
+			Seb.SebVis.UI.UI.DrawText(text, font, Theme.FontSizeRegular, pos, anchor, col);
 		}
 
 		public static void DrawCentredTextWithBackground(string text, Vector2 pos, Vector2 size, Anchor anchor, Color col, Color bgCol, bool bold = false)
 		{
-			UI.DrawPanel(pos, size, bgCol, anchor);
-			Bounds2D bgBounds = UI.PrevBounds;
+			Seb.SebVis.UI.UI.DrawPanel(pos, size, bgCol, anchor);
+			Bounds2D bgBounds = Seb.SebVis.UI.UI.PrevBounds;
 			DrawText(text, bgBounds.Centre, Anchor.TextFirstLineCentre, col, bold);
-			UI.OverridePreviousBounds(bgBounds);
+			Seb.SebVis.UI.UI.OverridePreviousBounds(bgBounds);
 		}
 
 		public static void DrawLeftAlignTextWithBackground(string text, Vector2 pos, Vector2 size, Anchor anchor, Color col, Color bgCol, bool bold = false, float textPadX = 1)
 		{
-			UI.DrawPanel(pos, size, bgCol, anchor);
-			Bounds2D bgBounds = UI.PrevBounds;
+			Seb.SebVis.UI.UI.DrawPanel(pos, size, bgCol, anchor);
+			Bounds2D bgBounds = Seb.SebVis.UI.UI.PrevBounds;
 			DrawText(text, bgBounds.CentreLeft + Vector2.right * textPadX, Anchor.TextCentreLeft, col, bold);
-			UI.OverridePreviousBounds(bgBounds);
+			Seb.SebVis.UI.UI.OverridePreviousBounds(bgBounds);
 		}
 
 		public static void DrawPanelHeader(string text, Vector2 topLeft, float width)
@@ -92,17 +93,17 @@ namespace DLS.Graphics
 			const float lineHeight = 2;
 			const float pad = 1;
 
-			float charWidth = UI.CalculateTextSize("M", Theme.FontSizeRegular, Theme.FontRegular).x; // (font is monospaced)
+			float charWidth = Seb.SebVis.UI.UI.CalculateTextSize("M", Theme.FontSizeRegular, Theme.FontRegular).x; // (font is monospaced)
 			string[] lines = text.Chunk(Math.Max(1, (int)(maxTextWidth / charWidth))).Select(chars => new string(chars)).ToArray();
-			float textWidth = UI.CalculateTextSize(lines[0], Theme.FontSizeRegular, Theme.FontRegular).x;
+			float textWidth = Seb.SebVis.UI.UI.CalculateTextSize(lines[0], Theme.FontSizeRegular, Theme.FontRegular).x;
 
-			UI.StartNewLayer();
+			Seb.SebVis.UI.UI.StartNewLayer();
 			Vector2 size = new(textWidth + pad * 2, lines.Length * lineHeight + pad);
 			Vector2 centre = UILayoutHelper.CalculateCentre(pos, size, anchor);
-			centre.x = Mathf.Clamp(centre.x, size.x / 2, UI.Width - size.x / 2);
-			centre.y = Mathf.Clamp(centre.y, size.y / 2, UI.Height - size.y / 2);
+			centre.x = Mathf.Clamp(centre.x, size.x / 2, Seb.SebVis.UI.UI.Width - size.x / 2);
+			centre.y = Mathf.Clamp(centre.y, size.y / 2, Seb.SebVis.UI.UI.Height - size.y / 2);
 			Bounds2D bounds = Bounds2D.CreateFromCentreAndSize(centre, size);
-			DrawReservedMenuPanel(UI.ReservePanel(), bounds, false, opacity);
+			DrawReservedMenuPanel(Seb.SebVis.UI.UI.ReservePanel(), bounds, false, opacity);
 
 			for (int i = 0; i < lines.Length; i++)
 			{
@@ -113,7 +114,7 @@ namespace DLS.Graphics
 
 		public static void DrawBackgroundOverlay()
 		{
-			UI.DrawFullscreenPanel(Theme.MenuBackgroundOverlayCol);
+			Seb.SebVis.UI.UI.DrawFullscreenPanel(Theme.MenuBackgroundOverlayCol);
 		}
 
 		public static void DrawReservedMenuPanel(Draw.ID panelID, Bounds2D contentBounds, bool pad = true, float opacity = 1)
@@ -121,16 +122,16 @@ namespace DLS.Graphics
 			if (pad) contentBounds = Bounds2D.Grow(contentBounds, PanelUIPadding);
 			Color panelCol = Theme.MenuPanelCol;
 			panelCol.a *= opacity;
-			UI.ModifyPanel(panelID, contentBounds, panelCol);
+			Seb.SebVis.UI.UI.ModifyPanel(panelID, contentBounds, panelCol);
 
 			Color outlineCol = ColHelper.MakeCol(0.26f);
 			outlineCol.a *= opacity;
 			float outlineWidth = 0.05f;
 
-			UI.DrawLine(contentBounds.BottomLeft, contentBounds.TopLeft, outlineWidth, outlineCol);
-			UI.DrawLine(contentBounds.TopLeft, contentBounds.TopRight, outlineWidth, outlineCol);
-			UI.DrawLine(contentBounds.BottomRight, contentBounds.TopRight, outlineWidth, outlineCol);
-			UI.DrawLine(contentBounds.BottomRight, contentBounds.BottomLeft, outlineWidth, outlineCol);
+			Seb.SebVis.UI.UI.DrawLine(contentBounds.BottomLeft, contentBounds.TopLeft, outlineWidth, outlineCol);
+			Seb.SebVis.UI.UI.DrawLine(contentBounds.TopLeft, contentBounds.TopRight, outlineWidth, outlineCol);
+			Seb.SebVis.UI.UI.DrawLine(contentBounds.BottomRight, contentBounds.TopRight, outlineWidth, outlineCol);
+			Seb.SebVis.UI.UI.DrawLine(contentBounds.BottomRight, contentBounds.BottomLeft, outlineWidth, outlineCol);
 		}
 
 		public static int DrawButtonPair(string nameA, string nameB, Vector2 topLeft, float width, bool addVerticalPadding, bool interactableA = true, bool interactableB = true, bool ignoreInputs = false)
@@ -142,7 +143,7 @@ namespace DLS.Graphics
 			ButtonGroupInteractableStates[0] = interactableA;
 			ButtonGroupInteractableStates[1] = interactableB;
 
-			int buttonIndex = UI.HorizontalButtonGroup(ButtonGroupNames.AsSpan(0, 2), ButtonGroupInteractableStates.AsSpan(0, 2), Theme.ButtonTheme, topLeft, new Vector2(width, ButtonHeight), DefaultButtonSpacing, 0, Anchor.TopLeft, ignoreInputs: ignoreInputs);
+			int buttonIndex = Seb.SebVis.UI.UI.HorizontalButtonGroup(ButtonGroupNames.AsSpan(0, 2), ButtonGroupInteractableStates.AsSpan(0, 2), Theme.ButtonTheme, topLeft, new Vector2(width, ButtonHeight), DefaultButtonSpacing, 0, Anchor.TopLeft, ignoreInputs: ignoreInputs);
 			return buttonIndex;
 		}
 
@@ -157,7 +158,7 @@ namespace DLS.Graphics
 			ButtonGroupInteractableStates[1] = interactableB;
 			ButtonGroupInteractableStates[2] = interactableC;
 
-			int buttonIndex = UI.HorizontalButtonGroup(ButtonGroupNames.AsSpan(0, 3), ButtonGroupInteractableStates.AsSpan(0, 3), Theme.ButtonTheme, topLeft, new Vector2(width, ButtonHeight), DefaultButtonSpacing, 0, Anchor.TopLeft, ignoreInputs: ignoreInputs);
+			int buttonIndex = Seb.SebVis.UI.UI.HorizontalButtonGroup(ButtonGroupNames.AsSpan(0, 3), ButtonGroupInteractableStates.AsSpan(0, 3), Theme.ButtonTheme, topLeft, new Vector2(width, ButtonHeight), DefaultButtonSpacing, 0, Anchor.TopLeft, ignoreInputs: ignoreInputs);
 			return buttonIndex;
 		}
 
@@ -167,19 +168,19 @@ namespace DLS.Graphics
 			DrawBackgroundOverlay();
 
 			Color textCol = new(1, 0.4f, 0.45f);
-			Vector2 textPos = UI.Centre + Vector2.up * 5;
+			Vector2 textPos = Seb.SebVis.UI.UI.Centre + Vector2.up * 5;
 
-			using (UI.BeginBoundsScope(true))
+			using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
 			{
-				Draw.ID panelID = UI.ReservePanel();
-				Draw.ID textBGPanelID = UI.ReservePanel();
-				UI.DrawText(text, Theme.FontRegular, Theme.FontSizeRegular, textPos, Anchor.TextCentre, textCol);
-				UI.ModifyPanel(textBGPanelID, Bounds2D.Grow(UI.PrevBounds, 1.5f), ColHelper.MakeCol(0.11f));
+				Draw.ID panelID = Seb.SebVis.UI.UI.ReservePanel();
+				Draw.ID textBGPanelID = Seb.SebVis.UI.UI.ReservePanel();
+				Seb.SebVis.UI.UI.DrawText(text, Theme.FontRegular, Theme.FontSizeRegular, textPos, Anchor.TextCentre, textCol);
+				Seb.SebVis.UI.UI.ModifyPanel(textBGPanelID, Bounds2D.Grow(Seb.SebVis.UI.UI.PrevBounds, 1.5f), ColHelper.MakeCol(0.11f));
 
-				Vector2 topLeft = UI.PrevBounds.BottomLeft + Vector2.down * 1;
-				CancelConfirmResult result = DrawCancelConfirmButtons(topLeft, UI.PrevBounds.Width, false);
+				Vector2 topLeft = Seb.SebVis.UI.UI.PrevBounds.BottomLeft + Vector2.down * 1;
+				CancelConfirmResult result = DrawCancelConfirmButtons(topLeft, Seb.SebVis.UI.UI.PrevBounds.Width, false);
 
-				DrawReservedMenuPanel(panelID, UI.GetCurrentBoundsScope());
+				DrawReservedMenuPanel(panelID, Seb.SebVis.UI.UI.GetCurrentBoundsScope());
 				return result;
 			}
 		}
@@ -192,7 +193,7 @@ namespace DLS.Graphics
 
 			CancelConfirmInteractableState[CancelIndex] = canCancel;
 			CancelConfirmInteractableState[ConfirmIndex] = canConfirm;
-			int buttonIndex = UI.HorizontalButtonGroup(CancelConfirmButtonNames, CancelConfirmInteractableState, Theme.ButtonTheme, topLeft, width, DefaultButtonSpacing, 0, Anchor.TopLeft);
+			int buttonIndex = Seb.SebVis.UI.UI.HorizontalButtonGroup(CancelConfirmButtonNames, CancelConfirmInteractableState, Theme.ButtonTheme, topLeft, width, DefaultButtonSpacing, 0, Anchor.TopLeft);
 
 			if (useKeyboardShortcuts)
 			{

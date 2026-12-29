@@ -1,7 +1,8 @@
 using System.Linq;
+using DLS.DigitalLogicSimEvoMod.Project;
 using Random = System.Random;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Helpers
 {
 	public static class IDGenerator
 	{

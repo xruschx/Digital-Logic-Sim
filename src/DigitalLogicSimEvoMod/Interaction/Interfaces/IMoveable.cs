@@ -1,7 +1,7 @@
-using Seb.Engine;
-using Seb.Types;
+using DLS.Engine;
+using DLS.Seb.Types;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Interaction.Interfaces
 {
 	public interface IMoveable : IInteractable
 	{

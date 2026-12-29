@@ -1,7 +1,8 @@
-using DLS.Description;
-using static DLS.DigitalLogicSimEvoMod.BuiltinChipCreator;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
 
-namespace DLS.Simulation
+namespace DLS.Simulation.BuiltinChips
 {
 	// 8-bit bus transceiver: passes data from A to B, or from B to A
 	public sealed class IC74LS245Chip : IBuiltinChip

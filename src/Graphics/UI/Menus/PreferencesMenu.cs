@@ -1,13 +1,15 @@
 using System;
-using DLS.Description;
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Types;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.Description.Types;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.DigitalLogicSimEvoMod.Main;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
+using DLS.Seb.Helpers.Input;
+using DLS.Seb.SebVis;
+using DLS.Seb.SebVis.UI;
+using DLS.Seb.Types;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	public static class PreferencesMenu
 	{
@@ -101,7 +103,7 @@ namespace DLS.Graphics
 
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 			MenuHelper.DrawBackgroundOverlay();
-			Draw.ID panelID = UI.ReservePanel();
+			Draw.ID panelID = Seb.SebVis.UI.UI.ReservePanel();
 			UpdateSimSpeedString(project);
 
 			// While choosing a key, don't let escape/enter close the menu
@@ -112,10 +114,10 @@ namespace DLS.Graphics
 			const float headerSpacing = 1.5f;
 			Color labelCol = Color.white;
 			Color headerCol = new(0.46f, 1, 0.54f);
-			Vector2 topLeft = UI.Centre + new Vector2(-menuWidth / 2, verticalOffset);
+			Vector2 topLeft = Seb.SebVis.UI.UI.Centre + new Vector2(-menuWidth / 2, verticalOffset);
 			Vector2 labelPosCurr = topLeft;
 
-			using (UI.BeginBoundsScope(true))
+			using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
 			{
 				// ---- Draw settings ----
 				DrawHeader("DISPLAY:");
@@ -138,15 +140,15 @@ namespace DLS.Graphics
 				AddSpacing();
 				// Draw current simulation speed
 				Vector2 tickLabelRight = MenuHelper.DrawLabelSectionOfLabelInputPair(labelPosCurr, entrySize, "Steps per second (current)", labelCol * 0.75f, true);
-				UI.DrawPanel(tickLabelRight, settingFieldSize, new Color(0.18f, 0.18f, 0.18f), Anchor.CentreRight);
-				UI.DrawText(currentSimSpeedString, theme.FontBold, theme.FontSizeRegular, tickLabelRight + new Vector2(inputTextPad - settingFieldSize.x, 0), Anchor.TextCentreLeft, currentSimSpeedStringColour);
+				Seb.SebVis.UI.UI.DrawPanel(tickLabelRight, settingFieldSize, new Color(0.18f, 0.18f, 0.18f), Anchor.CentreRight);
+				Seb.SebVis.UI.UI.DrawText(currentSimSpeedString, theme.FontBold, theme.FontSizeRegular, tickLabelRight + new Vector2(inputTextPad - settingFieldSize.x, 0), Anchor.TextCentreLeft, currentSimSpeedStringColour);
 
 				// Draw cancel/confirm buttons
-				Vector2 buttonTopLeft = new(labelPosCurr.x, UI.PrevBounds.Bottom);
+				Vector2 buttonTopLeft = new(labelPosCurr.x, Seb.SebVis.UI.UI.PrevBounds.Bottom);
 				MenuHelper.CancelConfirmResult result = MenuHelper.DrawCancelConfirmButtons(buttonTopLeft, menuWidth, true, !wasChoosingPanKey);
 
 				// Draw menu background
-				Bounds2D menuBounds = UI.GetCurrentBoundsScope();
+				Bounds2D menuBounds = Seb.SebVis.UI.UI.GetCurrentBoundsScope();
 				MenuHelper.DrawReservedMenuPanel(panelID, menuBounds);
 
 				// ---- Handle changes ----
@@ -204,20 +206,20 @@ namespace DLS.Graphics
 
 				DrawPanKeyButton(directionA, centreRight + Vector2.left * (buttonSize.x + buttonSpacing), buttonSize);
 				DrawPanKeyButton(directionB, centreRight, buttonSize);
-				UI.OverridePreviousBounds(Bounds2D.CreateFromTopLeftAndSize(labelPosCurr, entrySize));
+				Seb.SebVis.UI.UI.OverridePreviousBounds(Bounds2D.CreateFromTopLeftAndSize(labelPosCurr, entrySize));
 				AddSpacing();
 			}
 
 			void DrawPanKeyButton(PanDirection direction, Vector2 centreRight, Vector2 size)
 			{
 				string text = panDirectionToRebind == direction ? "..." : PanKeyBindings.GetKeyName(panKeys.Get(direction));
-				if (UI.Button(text, theme.ButtonTheme, centreRight, size, true, false, Anchor.CentreRight)) panDirectionToRebind = direction;
+				if (Seb.SebVis.UI.UI.Button(text, theme.ButtonTheme, centreRight, size, true, false, Anchor.CentreRight)) panDirectionToRebind = direction;
 			}
 
 			void DrawHeader(string text)
 			{
 				AddHeaderSpacing();
-				UI.DrawText(text, theme.FontBold, theme.FontSizeRegular, labelPosCurr, Anchor.TextCentreLeft, headerCol);
+				Seb.SebVis.UI.UI.DrawText(text, theme.FontBold, theme.FontSizeRegular, labelPosCurr, Anchor.TextCentreLeft, headerCol);
 				AddHeaderSpacing();
 			}
 
@@ -282,16 +284,16 @@ namespace DLS.Graphics
 			ProjectDescription projDesc = Project.ActiveProject.description;
 
 			// -- Wheels
-			UI.GetWheelSelectorState(ID_MainPinNames).index = projDesc.Prefs_MainPinNamesDisplayMode;
-			UI.GetWheelSelectorState(ID_ChipPinNames).index = projDesc.Prefs_ChipPinNamesDisplayMode;
-			UI.GetWheelSelectorState(ID_GridDisplay).index = projDesc.Prefs_GridDisplayMode;
-			UI.GetWheelSelectorState(ID_StarredChipsLocation).index = projDesc.Prefs_StarredChipsLocation;
-			UI.GetWheelSelectorState(ID_Snapping).index = projDesc.Prefs_Snapping;
-			UI.GetWheelSelectorState(ID_StraightWires).index = projDesc.Prefs_StraightWires;
-			UI.GetWheelSelectorState(ID_SimStatus).index = projDesc.Prefs_SimPaused ? 1 : 0;
+			Seb.SebVis.UI.UI.GetWheelSelectorState(ID_MainPinNames).index = projDesc.Prefs_MainPinNamesDisplayMode;
+			Seb.SebVis.UI.UI.GetWheelSelectorState(ID_ChipPinNames).index = projDesc.Prefs_ChipPinNamesDisplayMode;
+			Seb.SebVis.UI.UI.GetWheelSelectorState(ID_GridDisplay).index = projDesc.Prefs_GridDisplayMode;
+			Seb.SebVis.UI.UI.GetWheelSelectorState(ID_StarredChipsLocation).index = projDesc.Prefs_StarredChipsLocation;
+			Seb.SebVis.UI.UI.GetWheelSelectorState(ID_Snapping).index = projDesc.Prefs_Snapping;
+			Seb.SebVis.UI.UI.GetWheelSelectorState(ID_StraightWires).index = projDesc.Prefs_StraightWires;
+			Seb.SebVis.UI.UI.GetWheelSelectorState(ID_SimStatus).index = projDesc.Prefs_SimPaused ? 1 : 0;
 			// -- Input fields
-			UI.GetInputFieldState(ID_SimFrequencyField).SetText(projDesc.Prefs_SimTargetStepsPerSecond + "", false);
-			UI.GetInputFieldState(ID_ClockSpeedInput).SetText(projDesc.Prefs_SimStepsPerClockTick + "", false);
+			Seb.SebVis.UI.UI.GetInputFieldState(ID_SimFrequencyField).SetText(projDesc.Prefs_SimTargetStepsPerSecond + "", false);
+			Seb.SebVis.UI.UI.GetInputFieldState(ID_ClockSpeedInput).SetText(projDesc.Prefs_SimStepsPerClockTick + "", false);
 		}
 
 		public static void HandleKeyboardShortcuts()
@@ -375,6 +377,6 @@ namespace DLS.Graphics
 			return frequencyErrorCol;
 		}
 
-		static string CreateShortcutString(string s) => UI.CreateColouredText("  " + s, new Color(1, 1, 1, 0.3f));
+		static string CreateShortcutString(string s) => Seb.SebVis.UI.UI.CreateColouredText("  " + s, new Color(1, 1, 1, 0.3f));
 	}
 }

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Seb.Engine;
-using Seb.Vis.Text.FontLoading;
+using DLS.Engine;
+using DLS.Seb.SebVis.Internal.SebText.Loader;
 
-namespace Seb.Vis.Text.Rendering.Helpers
+namespace DLS.Seb.SebVis.Internal.SebText.Renderer.Helpers
 {
 	public static class GlyphHelper
 	{

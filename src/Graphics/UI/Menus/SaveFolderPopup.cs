@@ -1,13 +1,14 @@
 using System;
-using DLS.DigitalLogicSimEvoMod;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.DigitalLogicSimEvoMod.Main;
+using DLS.Engine;
 using DLS.SaveSystem;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Types;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.Seb.Helpers;
+using DLS.Seb.SebVis;
+using DLS.Seb.SebVis.UI;
+using DLS.Seb.Types;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	// Lets the user browse the folders on their computer, and pick one in which projects will be saved
 	public static class SaveFolderPopup
@@ -26,8 +27,8 @@ namespace DLS.Graphics
 		static readonly string[] copyOfferButtonNames = ["DON'T COPY", "COPY"];
 		static readonly string[] copyFinishedButtonNames = ["OK"];
 
-		static readonly UI.ScrollViewDrawElementFunc drawShortcut = DrawShortcut;
-		static readonly UI.ScrollViewDrawContentFunc drawFolders = DrawFolders;
+		static readonly Seb.SebVis.UI.UI.ScrollViewDrawElementFunc drawShortcut = DrawShortcut;
+		static readonly Seb.SebVis.UI.UI.ScrollViewDrawContentFunc drawFolders = DrawFolders;
 		static readonly FolderNavigator navigator = new();
 
 		static Bounds2D foldersBounds;
@@ -44,7 +45,7 @@ namespace DLS.Graphics
 		{
 			navigator.Start(SavePaths.ProjectDataPath);
 			ResetScroll();
-			UI.GetScrollbarState(ID_ShortcutsScrollView).scrollY = 0;
+			Seb.SebVis.UI.UI.GetScrollbarState(ID_ShortcutsScrollView).scrollY = 0;
 			openedThisFrame = true;
 			projectCopier = null;
 			isCopying = false;
@@ -72,31 +73,31 @@ namespace DLS.Graphics
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 			bool close = false;
 			pathToOpen = null;
-			ignoreInputs = openedThisFrame || UI.GetScrollbarState(ID_FoldersScrollView).isDragging || UI.GetScrollbarState(ID_ShortcutsScrollView).isDragging;
+			ignoreInputs = openedThisFrame || Seb.SebVis.UI.UI.GetScrollbarState(ID_FoldersScrollView).isDragging || Seb.SebVis.UI.UI.GetScrollbarState(ID_ShortcutsScrollView).isDragging;
 
-			UI.StartNewLayer();
-			UI.DrawFullscreenPanel(theme.MenuBackgroundOverlayCol);
+			Seb.SebVis.UI.UI.StartNewLayer();
+			Seb.SebVis.UI.UI.DrawFullscreenPanel(theme.MenuBackgroundOverlayCol);
 
-			using (UI.BeginBoundsScope(true))
-			using (UI.BeginDisabledScope(openedThisFrame)) // don't let the click that opened the popup also press one of its buttons
+			using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
+			using (Seb.SebVis.UI.UI.BeginDisabledScope(openedThisFrame)) // don't let the click that opened the popup also press one of its buttons
 			{
-				Draw.ID panelID = UI.ReservePanel();
-				Vector2 topLeft = UI.Centre + new Vector2(-Width / 2, 20);
+				Draw.ID panelID = Seb.SebVis.UI.UI.ReservePanel();
+				Vector2 topLeft = Seb.SebVis.UI.UI.Centre + new Vector2(-Width / 2, 20);
 				float spacing = UILayoutHelper.DefaultSpacing;
 
 				// ---- Title and current folder ----
 				MenuHelper.DrawLeftAlignTextWithBackground("CHOOSE SAVE FOLDER", topLeft, new Vector2(Width, 2.3f), Anchor.TopLeft, ColHelper.MakeCol("#3CD168"), ColHelper.MakeCol("#1D1D1D"), true);
 				string currentPath = ShortenPath(navigator.CurrentPath, Width - TextPad * 2);
-				MenuHelper.DrawLeftAlignTextWithBackground(currentPath, UI.PrevBounds.BottomLeft + Vector2.down * spacing, new Vector2(Width, 2.3f), Anchor.TopLeft, Color.white, ColHelper.MakeCol255(20));
+				MenuHelper.DrawLeftAlignTextWithBackground(currentPath, Seb.SebVis.UI.UI.PrevBounds.BottomLeft + Vector2.down * spacing, new Vector2(Width, 2.3f), Anchor.TopLeft, Color.white, ColHelper.MakeCol255(20));
 
 				// ---- Shortcuts (drives, etc.) and list of folders ----
-				Vector2 listTopLeft = UI.PrevBounds.BottomLeft + Vector2.down * spacing;
-				UI.DrawScrollView(ID_ShortcutsScrollView, listTopLeft, new Vector2(ShortcutsWidth, ListHeight), RowSpacing, Anchor.TopLeft, theme.ScrollTheme, drawShortcut, navigator.Shortcuts.Length);
+				Vector2 listTopLeft = Seb.SebVis.UI.UI.PrevBounds.BottomLeft + Vector2.down * spacing;
+				Seb.SebVis.UI.UI.DrawScrollView(ID_ShortcutsScrollView, listTopLeft, new Vector2(ShortcutsWidth, ListHeight), RowSpacing, Anchor.TopLeft, theme.ScrollTheme, drawShortcut, navigator.Shortcuts.Length);
 
 				Vector2 foldersTopLeft = listTopLeft + Vector2.right * (ShortcutsWidth + spacing);
 				Vector2 foldersSize = new(Width - ShortcutsWidth - spacing, ListHeight);
 				foldersBounds = Bounds2D.CreateFromTopLeftAndSize(foldersTopLeft, foldersSize);
-				UI.DrawScrollView(ID_FoldersScrollView, foldersTopLeft, foldersSize, Anchor.TopLeft, theme.ScrollTheme, drawFolders);
+				Seb.SebVis.UI.UI.DrawScrollView(ID_FoldersScrollView, foldersTopLeft, foldersSize, Anchor.TopLeft, theme.ScrollTheme, drawFolders);
 
 				// ---- Info ----
 				Vector2 infoPos = listTopLeft + new Vector2(TextPad, -(ListHeight + 1.75f));
@@ -111,13 +112,13 @@ namespace DLS.Graphics
 
 				// ---- Buttons ----
 				Vector2 buttonsTopLeft = infoPos + new Vector2(-TextPad, -3.75f);
-				int buttonIndex = UI.HorizontalButtonGroup(buttonNames, theme.MainMenuButtonTheme, buttonsTopLeft, Width, spacing, 0, Anchor.TopLeft);
+				int buttonIndex = Seb.SebVis.UI.UI.HorizontalButtonGroup(buttonNames, theme.MainMenuButtonTheme, buttonsTopLeft, Width, spacing, 0, Anchor.TopLeft);
 
 				if (buttonIndex == 0 || KeyboardShortcuts.CancelShortcutTriggered) close = true;
 				else if (buttonIndex == 1) close = TrySelect(null);
 				else if (buttonIndex == 2) close = TrySelect(navigator.CurrentPath);
 
-				MenuHelper.DrawReservedMenuPanel(panelID, UI.GetCurrentBoundsScope());
+				MenuHelper.DrawReservedMenuPanel(panelID, Seb.SebVis.UI.UI.GetCurrentBoundsScope());
 			}
 
 			if (pathToOpen != null && navigator.TryOpen(pathToOpen)) ResetScroll();
@@ -178,20 +179,20 @@ namespace DLS.Graphics
 				buttons = copyFinishedButtonNames;
 			}
 
-			UI.StartNewLayer();
-			UI.DrawFullscreenPanel(theme.MenuBackgroundOverlayCol);
+			Seb.SebVis.UI.UI.StartNewLayer();
+			Seb.SebVis.UI.UI.DrawFullscreenPanel(theme.MenuBackgroundOverlayCol);
 
-			using (UI.BeginBoundsScope(true))
+			using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
 			{
-				Draw.ID panelID = UI.ReservePanel();
-				MenuHelper.DrawText(message, UI.Centre + Vector2.up * 3, Anchor.TextCentre, Color.white);
-				MenuHelper.DrawText(details, UI.Centre + Vector2.up * 0.5f, Anchor.TextCentre, detailsCol);
+				Draw.ID panelID = Seb.SebVis.UI.UI.ReservePanel();
+				MenuHelper.DrawText(message, Seb.SebVis.UI.UI.Centre + Vector2.up * 3, Anchor.TextCentre, Color.white);
+				MenuHelper.DrawText(details, Seb.SebVis.UI.UI.Centre + Vector2.up * 0.5f, Anchor.TextCentre, detailsCol);
 
-				Vector2 buttonsTopLeft = UI.Centre + new Vector2(-CopyPanelWidth / 2, -1.75f);
+				Vector2 buttonsTopLeft = Seb.SebVis.UI.UI.Centre + new Vector2(-CopyPanelWidth / 2, -1.75f);
 				int buttonIndex = -1;
-				if (buttons.Length > 0) buttonIndex = UI.HorizontalButtonGroup(buttons, [], theme.MainMenuButtonTheme, buttonsTopLeft, CopyPanelWidth, UILayoutHelper.DefaultSpacing, 0, Anchor.TopLeft);
+				if (buttons.Length > 0) buttonIndex = Seb.SebVis.UI.UI.HorizontalButtonGroup(buttons, [], theme.MainMenuButtonTheme, buttonsTopLeft, CopyPanelWidth, UILayoutHelper.DefaultSpacing, 0, Anchor.TopLeft);
 
-				Bounds2D bounds = Bounds2D.CreateFromCentreAndSize(UI.Centre, new Vector2(CopyPanelWidth, 9));
+				Bounds2D bounds = Bounds2D.CreateFromCentreAndSize(Seb.SebVis.UI.UI.Centre, new Vector2(CopyPanelWidth, 9));
 				MenuHelper.DrawReservedMenuPanel(panelID, bounds);
 
 				if (!isCopying)
@@ -224,7 +225,7 @@ namespace DLS.Graphics
 			const float rowOffset = RowHeight + RowSpacing;
 
 			// Some folders have thousands of subfolders, so only draw the rows which are visible. The invisible panel lets the scroll view know the full height.
-			UI.DrawPanel(topLeft, new Vector2(width, Mathf.Max(0, rowCount * rowOffset - RowSpacing)), Color.clear, Anchor.TopLeft);
+			Seb.SebVis.UI.UI.DrawPanel(topLeft, new Vector2(width, Mathf.Max(0, rowCount * rowOffset - RowSpacing)), Color.clear, Anchor.TopLeft);
 			if (isLayoutPass) return;
 
 			int firstRow = Math.Max(0, (int)((topLeft.y - foldersBounds.Top) / rowOffset) - 1);
@@ -246,14 +247,14 @@ namespace DLS.Graphics
 		{
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 			ButtonTheme buttonTheme = highlighted ? theme.ChipLibraryChipToggleOn : theme.ChipLibraryChipToggleOff;
-			return UI.Button(ShortenEnd(text, width - TextPad * 2), buttonTheme, topLeft, new Vector2(width, RowHeight), true, false, false, Anchor.TopLeft, true, TextPad, ignoreInputs);
+			return Seb.SebVis.UI.UI.Button(ShortenEnd(text, width - TextPad * 2), buttonTheme, topLeft, new Vector2(width, RowHeight), true, false, false, Anchor.TopLeft, true, TextPad, ignoreInputs);
 		}
 
-		static void ResetScroll() => UI.GetScrollbarState(ID_FoldersScrollView).scrollY = 0;
+		static void ResetScroll() => Seb.SebVis.UI.UI.GetScrollbarState(ID_FoldersScrollView).scrollY = 0;
 
 		static float CalculateTextWidth(string text) => CalculateTextWidth(text, DrawSettings.ActiveUITheme.FontSizeRegular);
 
-		static float CalculateTextWidth(string text, float fontSize) => UI.CalculateTextSize(text, fontSize, DrawSettings.ActiveUITheme.FontRegular).x;
+		static float CalculateTextWidth(string text, float fontSize) => Seb.SebVis.UI.UI.CalculateTextSize(text, fontSize, DrawSettings.ActiveUITheme.FontRegular).x;
 
 		// Remove characters from the start of the path until it fits in the given width (since the end is the most relevant part)
 		public static string ShortenPath(string path, float maxWidth) => ShortenPath(path, maxWidth, DrawSettings.ActiveUITheme.FontSizeRegular);

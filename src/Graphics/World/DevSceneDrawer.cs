@@ -1,18 +1,26 @@
 using System;
 using System.Collections.Generic;
-using DLS.Description;
-using DLS.DigitalLogicSimEvoMod;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
+using DLS.Graphics.UI;
+using DLS.Graphics.UI.Menus;
+using DLS.Seb.Helpers;
+using DLS.Seb.Helpers.Input;
+using DLS.Seb.SebVis;
+using DLS.Seb.SebVis.Internal;
+using DLS.Seb.SebVis.Internal.SebText.Renderer;
+using DLS.Seb.Types;
 using DLS.Simulation;
 using DLS.Simulation.Electrical;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Types;
-using Seb.Vis;
-using Seb.Vis.Text.Rendering;
 using static DLS.Graphics.DrawSettings;
-using ChipTypeHelper = DLS.Description.ChipTypeHelper;
+using ChipTypeHelper = DLS.Description.Helpers.ChipTypeHelper;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.World
 {
 	public static class DevSceneDrawer
 	{

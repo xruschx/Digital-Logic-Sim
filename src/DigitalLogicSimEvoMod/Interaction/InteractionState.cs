@@ -1,4 +1,7 @@
-namespace DLS.DigitalLogicSimEvoMod
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
+
+namespace DLS.DigitalLogicSimEvoMod.Interaction
 {
 	// Note: updated when drawing world
 	public static class InteractionState

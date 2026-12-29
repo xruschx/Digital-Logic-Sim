@@ -1,9 +1,8 @@
-using Seb.Engine;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.Engine;
+using DLS.Seb.SebVis;
 using static DLS.Graphics.DrawSettings;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	// Short message that is displayed for a moment above the bottom bar
 	public static class StatusMessageUI
@@ -32,11 +31,11 @@ namespace DLS.Graphics
 		{
 			if (string.IsNullOrEmpty(message) || Time.time > hideTime) return;
 
-			float textWidth = UI.CalculateTextSize(message, ActiveUITheme.FontSizeRegular, ActiveUITheme.FontBold).x;
-			Vector2 centre = new((UI.Width - SidebarUI.Width) / 2, BottomBarUI.Height + Pad + Height / 2);
+			float textWidth = Seb.SebVis.UI.UI.CalculateTextSize(message, ActiveUITheme.FontSizeRegular, ActiveUITheme.FontBold).x;
+			Vector2 centre = new((Seb.SebVis.UI.UI.Width - SidebarUI.Width) / 2, BottomBarUI.Height + Pad + Height / 2);
 
-			UI.DrawPanel(centre, new Vector2(textWidth + Pad * 2, Height), ActiveUITheme.InfoBarCol);
-			UI.DrawText(message, ActiveUITheme.FontBold, ActiveUITheme.FontSizeRegular, centre, Anchor.TextCentre, colour);
+			Seb.SebVis.UI.UI.DrawPanel(centre, new Vector2(textWidth + Pad * 2, Height), ActiveUITheme.InfoBarCol);
+			Seb.SebVis.UI.UI.DrawText(message, ActiveUITheme.FontBold, ActiveUITheme.FontSizeRegular, centre, Anchor.TextCentre, colour);
 		}
 
 		public static void Reset() => message = null;

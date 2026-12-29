@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DLS.Description;
+using DLS.Description.Types.SubTypes;
+using DLS.Engine;
 using DLS.Simulation.Electrical;
-using Seb.Engine;
 
-namespace DLS.Simulation
+namespace DLS.Simulation.BuiltinChips
 {
 	// List of all built-in chips
 	public static class BuiltinChipRegistry

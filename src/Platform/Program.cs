@@ -1,6 +1,7 @@
 using System;
 using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
+using DLS.DigitalLogicSimEvoMod.Main;
+using DLS.Engine;
 
 namespace DLS.Platform
 {

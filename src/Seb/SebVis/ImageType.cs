@@ -1,4 +1,4 @@
-namespace Seb.Vis
+namespace DLS.Seb.SebVis
 {
 	// Names must match the png files in Assets/Images
 	public enum ImageType

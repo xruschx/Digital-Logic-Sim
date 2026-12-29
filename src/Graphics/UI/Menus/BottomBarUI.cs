@@ -1,13 +1,15 @@
 using System;
-using DLS.Description;
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Types;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.Description.Types;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
+using DLS.Seb.Helpers;
+using DLS.Seb.Helpers.Input;
+using DLS.Seb.SebVis;
+using DLS.Seb.SebVis.UI;
+using DLS.Seb.Types;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	public static class BottomBarUI
 	{
@@ -98,28 +100,28 @@ namespace DLS.Graphics
 			if (SidebarUI.IsEnabled)
 			{
 				// Open to the left of the sidebar, starting at the height of the menu button
-				pos.x = UI.Width - SidebarUI.Width - buttonSpacing - menuWidth;
+				pos.x = Seb.SebVis.UI.UI.Width - SidebarUI.Width - buttonSpacing - menuWidth;
 				pos.y = menuButtonBounds.Top - buttonSpacing - buttonHeight * menuButtonNames.Length;
 			}
 
-			Draw.ID panelID = UI.ReservePanel();
+			Draw.ID panelID = Seb.SebVis.UI.UI.ReservePanel();
 
-			using (UI.BeginBoundsScope(true))
+			using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
 			{
 				for (int i = menuButtonNames.Length - 1; i >= 0; i--)
 				{
 					bool buttonEnabled = MenuButtonsAndShortcutsEnabled || i is QuitButtonIndex or OptionsButtonIndex or SaveStateButtonIndex or SidebarButtonIndex;
 					string text = menuButtonNames[i];
-					if (UI.Button(text, theme, pos, size, buttonEnabled, false, false, Anchor.BottomLeft, true, textPad))
+					if (Seb.SebVis.UI.UI.Button(text, theme, pos, size, buttonEnabled, false, false, Anchor.BottomLeft, true, textPad))
 					{
 						ButtonPressed(i);
 					}
 
-					pos = UI.PrevBounds.TopLeft;
+					pos = Seb.SebVis.UI.UI.PrevBounds.TopLeft;
 				}
 
-				Bounds2D uiBounds = UI.GetCurrentBoundsScope();
-				UI.ModifyPanel(panelID, uiBounds.Centre, uiBounds.Size + Vector2.one * (buttonSpacing * 2), Color.white);
+				Bounds2D uiBounds = Seb.SebVis.UI.UI.GetCurrentBoundsScope();
+				Seb.SebVis.UI.UI.ModifyPanel(panelID, uiBounds.Centre, uiBounds.Size + Vector2.one * (buttonSpacing * 2), Color.white);
 			}
 
 			// Close if clicked nothing or pressed esc
@@ -151,8 +153,8 @@ namespace DLS.Graphics
 
 		static void DrawBottomBar(Project project)
 		{
-			Bounds2D bounds_UISpace = new(Vector2.zero, new Vector2(UI.Width, Height));
-			barBounds_ScreenSpace = UI.UIToScreenSpace(bounds_UISpace);
+			Bounds2D bounds_UISpace = new(Vector2.zero, new Vector2(Seb.SebVis.UI.UI.Width, Height));
+			barBounds_ScreenSpace = Seb.SebVis.UI.UI.UIToScreenSpace(bounds_UISpace);
 
 			bool inOtherMenu = UIDrawer.ActiveMenu is not (UIDrawer.MenuType.BottomBarMenuPopup or UIDrawer.MenuType.None);
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
@@ -166,7 +168,7 @@ namespace DLS.Graphics
 				activeCollection = null;
 			}
 
-			UI.DrawPanel(bounds_UISpace, theme.StarredBarCol);
+			Seb.SebVis.UI.UI.DrawPanel(bounds_UISpace, theme.StarredBarCol);
 
 			// Menu toggle button
 			float buttonPosY = ScrollbarRegionHeight + padY;
@@ -174,13 +176,13 @@ namespace DLS.Graphics
 
 			// Chips
 			ButtonTheme buttonTheme = theme.ChipButton;
-			float chipButtonsRegionStartX = UI.PrevBounds.Right + buttonSpacing;
-			float chipButtonRegionWidth = UI.Width - chipButtonsRegionStartX;
+			float chipButtonsRegionStartX = Seb.SebVis.UI.UI.PrevBounds.Right + buttonSpacing;
+			float chipButtonRegionWidth = Seb.SebVis.UI.UI.Width - chipButtonsRegionStartX;
 
 			if (chipBarOverflows) DrawScrollbar(chipButtonRegionWidth, !inOtherMenu && !ContextMenu.HasFocus());
 			else isDraggingScrollbar = false;
 
-			using (UI.CreateMaskScopeMinMax(new Vector2(chipButtonsRegionStartX, 0), new Vector2(UI.Width, Height)))
+			using (Seb.SebVis.UI.UI.CreateMaskScopeMinMax(new Vector2(chipButtonsRegionStartX, 0), new Vector2(Seb.SebVis.UI.UI.Width, Height)))
 			{
 				bool chipButtonsEnabled = !inOtherMenu && project.CanEditViewedChip;
 
@@ -192,13 +194,13 @@ namespace DLS.Graphics
 					if (InputHelper.IsMouseDownThisFrame(MouseButton.Middle))
 					{
 						isDraggingChipBar = true;
-						mouseDragPrev = UI.ScreenToUISpace(InputHelper.MousePos).x;
+						mouseDragPrev = Seb.SebVis.UI.UI.ScreenToUISpace(InputHelper.MousePos).x;
 					}
 				}
 
 				if (isDraggingChipBar)
 				{
-					float mouseDragNew = UI.ScreenToUISpace(InputHelper.MousePos).x;
+					float mouseDragNew = Seb.SebVis.UI.UI.ScreenToUISpace(InputHelper.MousePos).x;
 					scrollX += mouseDragNew - mouseDragPrev;
 					mouseDragPrev = mouseDragNew;
 					if (InputHelper.IsMouseUpThisFrame(MouseButton.Middle))
@@ -231,7 +233,7 @@ namespace DLS.Graphics
 
 					bool canAdd = starred.IsCollection || project.ViewedChip.CanAddSubchip(buttonName);
 
-					if (UI.Button(buttonName, buttonTheme, buttonPos, buttonSize, chipButtonsEnabled && canAdd, true, false, Anchor.BottomLeft, textOffsetX: textOffsetX, ignoreInputs: ignoreInputs))
+					if (Seb.SebVis.UI.UI.Button(buttonName, buttonTheme, buttonPos, buttonSize, chipButtonsEnabled && canAdd, true, false, Anchor.BottomLeft, textOffsetX: textOffsetX, ignoreInputs: ignoreInputs))
 					{
 						if (starred.IsCollection)
 						{
@@ -245,7 +247,7 @@ namespace DLS.Graphics
 							// Open collection in popup
 							else
 							{
-								collectionPopupBottomLeft = new Vector2(UI.PrevBounds.Left, Height);
+								collectionPopupBottomLeft = new Vector2(Seb.SebVis.UI.UI.PrevBounds.Left, Height);
 								activeCollection = newActiveCollection == activeCollection ? null : newActiveCollection;
 								collectionInteractFrame = Time.frameCount;
 								closeActiveCollectionMultiModeExit = false;
@@ -257,16 +259,16 @@ namespace DLS.Graphics
 							activeCollection = null;
 						}
 					}
-					else if (isRightClick && UI.MouseInsideBounds(UI.PrevBounds))
+					else if (isRightClick && Seb.SebVis.UI.UI.MouseInsideBounds(Seb.SebVis.UI.UI.PrevBounds))
 					{
 						ContextMenu.OpenBottomBarContextMenu(starred.Name, starred.IsCollection, false);
 					}
-					else if (!starred.IsCollection && activeCollection == null && !ignoreInputs && UI.MouseInsideBounds(UI.PrevBounds) && Draw.IsPointInsideActiveMask(InputHelper.MousePos))
+					else if (!starred.IsCollection && activeCollection == null && !ignoreInputs && Seb.SebVis.UI.UI.MouseInsideBounds(Seb.SebVis.UI.UI.PrevBounds) && Draw.IsPointInsideActiveMask(InputHelper.MousePos))
 					{
-						ChipTooltipUI.Show(starred.Name, new Vector2(UI.PrevBounds.Centre.x, Height + tooltipSpacing), Anchor.CentreBottom);
+						ChipTooltipUI.Show(starred.Name, new Vector2(Seb.SebVis.UI.UI.PrevBounds.Centre.x, Height + tooltipSpacing), Anchor.CentreBottom);
 					}
 
-					buttonPosX += UI.PrevBounds.Width + buttonSpacing;
+					buttonPosX += Seb.SebVis.UI.UI.PrevBounds.Width + buttonSpacing;
 				}
 
 				// Record total width of all buttons to be used as scroll bounds for the next frame
@@ -281,31 +283,31 @@ namespace DLS.Graphics
 		// Button for opening/closing the popup menu (displayed in the bottom bar, or in the sidebar if that is enabled)
 		public static void DrawMenuButton(Vector2 pos, Anchor anchor, bool enabled, bool ignoreInputs)
 		{
-			if (UI.Button("MENU", DrawSettings.ActiveUITheme.MenuButtonTheme, pos, new Vector2(1.5f, buttonHeight), enabled, true, false, anchor, ignoreInputs: ignoreInputs))
+			if (Seb.SebVis.UI.UI.Button("MENU", DrawSettings.ActiveUITheme.MenuButtonTheme, pos, new Vector2(1.5f, buttonHeight), enabled, true, false, anchor, ignoreInputs: ignoreInputs))
 			{
 				UIDrawer.ToggleBottomPopupMenu();
 				toggleMenuFrame = Time.frameCount;
 			}
 
-			menuButtonBounds = UI.PrevBounds;
+			menuButtonBounds = Seb.SebVis.UI.UI.PrevBounds;
 		}
 
 		// Scrollbar for the chip buttons, displayed below them. Can be dragged, or clicked at any position to jump there.
 		static void DrawScrollbar(float visibleWidth, bool canInteract)
 		{
 			ScrollViewTheme theme = DrawSettings.ActiveUITheme.ScrollTheme;
-			Bounds2D bounds = new(new Vector2(buttonSpacing, padY), new Vector2(UI.Width - buttonSpacing, padY + scrollbarHeight));
+			Bounds2D bounds = new(new Vector2(buttonSpacing, padY), new Vector2(Seb.SebVis.UI.UI.Width - buttonSpacing, padY + scrollbarHeight));
 			float handleWidth = Mathf.Max(minScrollHandleWidth, bounds.Width * visibleWidth / chipBarTotalWidthLastFrame);
 			float handleRange = bounds.Width - handleWidth; // distance that the handle is able to move
 			float scrollRange = chipBarTotalWidthLastFrame - visibleWidth;
 
-			float mouseX = UI.ScreenToUISpace(InputHelper.MousePos).x;
+			float mouseX = Seb.SebVis.UI.UI.ScreenToUISpace(InputHelper.MousePos).x;
 			Bounds2D handleBounds = CalculateHandleBounds();
-			bool mouseOverHandle = canInteract && UI.MouseInsideBounds(handleBounds);
+			bool mouseOverHandle = canInteract && Seb.SebVis.UI.UI.MouseInsideBounds(handleBounds);
 
 			if (!canInteract || !InputHelper.IsMouseHeld(MouseButton.Left)) isDraggingScrollbar = false;
 
-			if (canInteract && InputHelper.IsMouseDownThisFrame(MouseButton.Left) && UI.MouseInsideBounds(bounds))
+			if (canInteract && InputHelper.IsMouseDownThisFrame(MouseButton.Left) && Seb.SebVis.UI.UI.MouseInsideBounds(bounds))
 			{
 				isDraggingScrollbar = true;
 				scrollbarDragOffset = mouseOverHandle ? mouseX - handleBounds.Centre.x : 0;
@@ -319,8 +321,8 @@ namespace DLS.Graphics
 			}
 
 			Color handleCol = isDraggingScrollbar ? theme.scrollBarColPressed : mouseOverHandle ? theme.scrollBarColHover : theme.scrollBarColNormal;
-			UI.DrawPanel(bounds, theme.scrollBarColBackground);
-			UI.DrawPanel(handleBounds, handleCol);
+			Seb.SebVis.UI.UI.DrawPanel(bounds, theme.scrollBarColBackground);
+			Seb.SebVis.UI.UI.DrawPanel(handleBounds, handleCol);
 
 			Bounds2D CalculateHandleBounds()
 			{
@@ -341,7 +343,7 @@ namespace DLS.Graphics
 			int firstButtonIndex = activeCollection.Chips.Count - 1;
 			int pressedIndex = -1;
 			Vector2 layoutOrigin = collectionPopupBottomLeft + new Vector2(0, 0);
-			bool expandLeft = layoutOrigin.x > UI.HalfWidth;
+			bool expandLeft = layoutOrigin.x > Seb.SebVis.UI.UI.HalfWidth;
 			bool isFirstPartial = true;
 			bool openedContextMenu = false;
 
@@ -351,20 +353,20 @@ namespace DLS.Graphics
 				int numButtonsToDraw = 0;
 
 				// Layout pass: calculate draw bounds (stop before going past top of screen)
-				using (UI.BeginBoundsScope(draw: false))
+				using (Seb.SebVis.UI.UI.BeginBoundsScope(draw: false))
 				{
 					Vector2 buttonLayoutPos = layoutOrigin;
 
 					for (int i = firstButtonIndex; i >= 0; i--)
 					{
 						string chipName = activeCollection.Chips[i];
-						UI.Button(chipName, DrawSettings.ActiveUITheme.ChipButton, buttonLayoutPos, new Vector2(0, buttonHeight), false, true, false, Anchor.BottomLeft);
-						buttonLayoutPos = UI.PrevBounds.TopLeft + Vector2.up * buttonSpacing;
+						Seb.SebVis.UI.UI.Button(chipName, DrawSettings.ActiveUITheme.ChipButton, buttonLayoutPos, new Vector2(0, buttonHeight), false, true, false, Anchor.BottomLeft);
+						buttonLayoutPos = Seb.SebVis.UI.UI.PrevBounds.TopLeft + Vector2.up * buttonSpacing;
 
 						// Stop if approaching top of screen (we'll draw the rest of the collection starting on a new line)
-						if (buttonLayoutPos.y > UI.Height - 0.1f) break;
+						if (buttonLayoutPos.y > Seb.SebVis.UI.UI.Height - 0.1f) break;
 
-						collectionBounds = UI.GetCurrentBoundsScope();
+						collectionBounds = Seb.SebVis.UI.UI.GetCurrentBoundsScope();
 						numButtonsToDraw++;
 					}
 				}
@@ -377,7 +379,7 @@ namespace DLS.Graphics
 				// Draw the collections (or as much as fit vertically), as well as a background panel
 				Bounds2D panelBounds = Bounds2D.Grow(collectionBounds, buttonSpacing * 2);
 				panelBounds = new Bounds2D(new Vector2(panelBounds.Min.x, Height), panelBounds.Max);
-				UI.DrawPanel(panelBounds, theme.StarredBarCol);
+				Seb.SebVis.UI.UI.DrawPanel(panelBounds, theme.StarredBarCol);
 				int buttonIndex = DrawCollectionsPopupPartial(collectionBounds.BottomLeft, collectionBounds.Width, firstButtonIndex, numButtonsToDraw, ref openedContextMenu);
 				if (buttonIndex != -1) pressedIndex = buttonIndex;
 
@@ -422,24 +424,24 @@ namespace DLS.Graphics
 				const float offsetX = 0.55f;
 				string chipName = activeCollection.Chips[i];
 				bool enabled = viewedChip.CanAddSubchip(chipName);
-				if (UI.Button(chipName, theme, bottomLeftCurr, new Vector2(maxWidth, buttonHeight), enabled, false, false, Anchor.BottomLeft, true, offsetX, ignoreInputs))
+				if (Seb.SebVis.UI.UI.Button(chipName, theme, bottomLeftCurr, new Vector2(maxWidth, buttonHeight), enabled, false, false, Anchor.BottomLeft, true, offsetX, ignoreInputs))
 				{
 					pressedIndex = i;
 				}
-				else if (InputHelper.IsMouseDownThisFrame(MouseButton.Right) && UI.MouseInsideBounds(UI.PrevBounds))
+				else if (InputHelper.IsMouseDownThisFrame(MouseButton.Right) && Seb.SebVis.UI.UI.MouseInsideBounds(Seb.SebVis.UI.UI.PrevBounds))
 				{
 					ContextMenu.OpenBottomBarContextMenu(chipName, false, true);
 					openedContextMenu = true;
 				}
-				else if (!ignoreInputs && UI.MouseInsideBounds(UI.PrevBounds))
+				else if (!ignoreInputs && Seb.SebVis.UI.UI.MouseInsideBounds(Seb.SebVis.UI.UI.PrevBounds))
 				{
 					// Display to the side, so that the other chips in the collection aren't covered
-					bool showOnLeft = UI.PrevBounds.Centre.x > UI.HalfWidth;
-					Vector2 tooltipPos = showOnLeft ? UI.PrevBounds.CentreLeft + Vector2.left * (buttonSpacing + tooltipSpacing) : UI.PrevBounds.CentreRight + Vector2.right * (buttonSpacing + tooltipSpacing);
+					bool showOnLeft = Seb.SebVis.UI.UI.PrevBounds.Centre.x > Seb.SebVis.UI.UI.HalfWidth;
+					Vector2 tooltipPos = showOnLeft ? Seb.SebVis.UI.UI.PrevBounds.CentreLeft + Vector2.left * (buttonSpacing + tooltipSpacing) : Seb.SebVis.UI.UI.PrevBounds.CentreRight + Vector2.right * (buttonSpacing + tooltipSpacing);
 					ChipTooltipUI.Show(chipName, tooltipPos, showOnLeft ? Anchor.CentreRight : Anchor.CentreLeft);
 				}
 
-				bottomLeftCurr = UI.PrevBounds.TopLeft + Vector2.up * buttonSpacing;
+				bottomLeftCurr = Seb.SebVis.UI.UI.PrevBounds.TopLeft + Vector2.up * buttonSpacing;
 			}
 
 			return pressedIndex;

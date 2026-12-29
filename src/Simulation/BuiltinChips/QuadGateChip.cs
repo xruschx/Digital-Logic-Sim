@@ -1,7 +1,8 @@
-using DLS.Description;
-using static DLS.DigitalLogicSimEvoMod.BuiltinChipCreator;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
+using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
 
-namespace DLS.Simulation
+namespace DLS.Simulation.BuiltinChips
 {
 	// Base class for integrated circuits containing four independent 2-input gates.
 	// These all have the same pinout, and only differ in the logic function of their gates.

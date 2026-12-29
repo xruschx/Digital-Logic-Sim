@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
-using DLS.Description;
+using DLS.Description.Helpers;
+using DLS.Description.Types;
+using DLS.Description.Types.SubTypes;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Project
 {
 	public static class BuiltinCollectionCreator
 	{

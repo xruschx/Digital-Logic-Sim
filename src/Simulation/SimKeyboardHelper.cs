@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using Seb.Engine;
-using Seb.Helpers;
+using DLS.Engine;
+using DLS.Seb.Helpers.Input;
 
 namespace DLS.Simulation
 {

@@ -1,11 +1,12 @@
 using System;
 using System.Globalization;
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
+using DLS.Seb.SebVis;
+using DLS.Seb.SebVis.UI;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	public static class PulseEditMenu
 	{
@@ -18,25 +19,25 @@ namespace DLS.Graphics
 		public static void DrawMenu()
 		{
 			MenuHelper.DrawBackgroundOverlay();
-			Draw.ID panelID = UI.ReservePanel();
+			Draw.ID panelID = Seb.SebVis.UI.UI.ReservePanel();
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 
-			Vector2 pos = UI.Centre + Vector2.up * (UI.HalfHeight * 0.25f);
+			Vector2 pos = Seb.SebVis.UI.UI.Centre + Vector2.up * (Seb.SebVis.UI.UI.HalfHeight * 0.25f);
 
-			using (UI.BeginBoundsScope(true))
+			using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
 			{
-				UI.DrawText("Pulse Width [ticks]", theme.FontBold, theme.FontSizeRegular, pos, Anchor.TextCentre, Color.white * 0.8f);
+				Seb.SebVis.UI.UI.DrawText("Pulse Width [ticks]", theme.FontBold, theme.FontSizeRegular, pos, Anchor.TextCentre, Color.white * 0.8f);
 
 				InputFieldTheme inputFieldTheme = DrawSettings.ActiveUITheme.ChipNameInputField;
 				inputFieldTheme.fontSize = DrawSettings.ActiveUITheme.FontSizeRegular;
 
 				Vector2 size = new(5.6f, DrawSettings.SelectorWheelHeight);
-				Vector2 inputPos = UI.PrevBounds.CentreBottom + Vector2.down * DrawSettings.VerticalButtonSpacing;
-				InputFieldState state = UI.InputField(ID_PulseWidthInput, inputFieldTheme, inputPos, size, string.Empty, Anchor.CentreTop, 1, integerInputValidator, forceFocus: true);
+				Vector2 inputPos = Seb.SebVis.UI.UI.PrevBounds.CentreBottom + Vector2.down * DrawSettings.VerticalButtonSpacing;
+				InputFieldState state = Seb.SebVis.UI.UI.InputField(ID_PulseWidthInput, inputFieldTheme, inputPos, size, string.Empty, Anchor.CentreTop, 1, integerInputValidator, forceFocus: true);
 				if (!uint.TryParse(state.text, out pulseWidth)) pulseWidth = 0;
 
-				MenuHelper.CancelConfirmResult result = MenuHelper.DrawCancelConfirmButtons(UI.GetCurrentBoundsScope().BottomLeft, UI.GetCurrentBoundsScope().Width, true);
-				MenuHelper.DrawReservedMenuPanel(panelID, UI.GetCurrentBoundsScope());
+				MenuHelper.CancelConfirmResult result = MenuHelper.DrawCancelConfirmButtons(Seb.SebVis.UI.UI.GetCurrentBoundsScope().BottomLeft, Seb.SebVis.UI.UI.GetCurrentBoundsScope().Width, true);
+				MenuHelper.DrawReservedMenuPanel(panelID, Seb.SebVis.UI.UI.GetCurrentBoundsScope());
 
 				if (result == MenuHelper.CancelConfirmResult.Cancel)
 				{
@@ -54,7 +55,7 @@ namespace DLS.Graphics
 		{
 			pulseChip = (SubChipInstance)ContextMenu.interactionContext;
 			pulseWidth = pulseChip.InternalData[0];
-			UI.GetInputFieldState(ID_PulseWidthInput).SetText(pulseWidth.ToString(CultureInfo.InvariantCulture));
+			Seb.SebVis.UI.UI.GetInputFieldState(ID_PulseWidthInput).SetText(pulseWidth.ToString(CultureInfo.InvariantCulture));
 		}
 
 		public static bool ValidatePulseWidthInput(string s)

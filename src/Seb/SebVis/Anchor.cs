@@ -1,4 +1,4 @@
-namespace Seb.Vis
+namespace DLS.Seb.SebVis
 {
 	public enum Anchor
 	{

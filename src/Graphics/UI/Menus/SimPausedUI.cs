@@ -1,11 +1,10 @@
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Types;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
+using DLS.Seb.SebVis;
+using DLS.Seb.Types;
 using static DLS.Graphics.DrawSettings;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	public static class SimPausedUI
 	{
@@ -14,10 +13,10 @@ namespace DLS.Graphics
 
 		public static void DrawPausedBanner()
 		{
-			UI.DrawPanel(UI.TopLeft, new Vector2(UI.Width, InfoBarHeight), ActiveUITheme.InfoBarCol, Anchor.TopLeft);
-			Bounds2D panelBounds = UI.PrevBounds;
+			Seb.SebVis.UI.UI.DrawPanel(Seb.SebVis.UI.UI.TopLeft, new Vector2(Seb.SebVis.UI.UI.Width, InfoBarHeight), ActiveUITheme.InfoBarCol, Anchor.TopLeft);
+			Bounds2D panelBounds = Seb.SebVis.UI.UI.PrevBounds;
 
-			UI.DrawText("Simulation Paused <color=#886600ff>(press space to advance one step)", MenuHelper.Theme.FontBold, MenuHelper.Theme.FontSizeRegular, panelBounds.Centre, Anchor.TextCentre, Color.yellow);
+			Seb.SebVis.UI.UI.DrawText("Simulation Paused <color=#886600ff>(press space to advance one step)", MenuHelper.Theme.FontBold, MenuHelper.Theme.FontSizeRegular, panelBounds.Centre, Anchor.TextCentre, Color.yellow);
 
 			if (stepCountPrev != Project.ActiveProject.simPausedSingleStepCounter || string.IsNullOrEmpty(stepString))
 			{
@@ -26,7 +25,7 @@ namespace DLS.Graphics
 			}
 
 			Vector2 frameLabelPos = panelBounds.CentreRight + Vector2.left * 1;
-			UI.DrawText(stepString, ActiveUITheme.FontBold, ActiveUITheme.FontSizeRegular, frameLabelPos, Anchor.TextCentreRight, Color.white * 0.8f);
+			Seb.SebVis.UI.UI.DrawText(stepString, ActiveUITheme.FontBold, ActiveUITheme.FontSizeRegular, frameLabelPos, Anchor.TextCentreRight, Color.white * 0.8f);
 		}
 	}
 }

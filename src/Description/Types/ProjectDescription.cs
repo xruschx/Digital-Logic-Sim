@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
-namespace DLS.Description
+namespace DLS.Description.Types
 {
 	public struct ProjectDescription
 	{

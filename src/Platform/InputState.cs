@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
+using DLS.Engine;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
-using Seb.Engine;
-using Vector2 = Seb.Engine.Vector2;
+using Vector2 = DLS.Engine.Vector2;
 
 namespace DLS.Platform
 {

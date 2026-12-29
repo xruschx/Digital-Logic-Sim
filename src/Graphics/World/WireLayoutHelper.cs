@@ -1,8 +1,8 @@
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Helpers;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.Engine;
+using DLS.Seb.Helpers;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.World
 {
 	public static class WireLayoutHelper
 	{

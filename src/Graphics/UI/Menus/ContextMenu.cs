@@ -1,14 +1,19 @@
 using System;
 using System.Linq;
-using DLS.Description;
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Engine;
-using Seb.Helpers;
-using Seb.Types;
-using Seb.Vis;
-using Seb.Vis.UI;
+using DLS.Description.Helpers;
+using DLS.Description.Types.SubTypes;
+using DLS.DigitalLogicSimEvoMod.Elements;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Engine;
+using DLS.Seb.Helpers;
+using DLS.Seb.Helpers.Input;
+using DLS.Seb.SebVis;
+using DLS.Seb.SebVis.UI;
+using DLS.Seb.Types;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI.Menus
 {
 	public static class ContextMenu
 	{
@@ -295,7 +300,7 @@ namespace DLS.Graphics
 
 		static void SetContextMenuOpen(string header)
 		{
-			mouseOpenMenuPos = UI.ScreenToUISpace(InputHelper.MousePos);
+			mouseOpenMenuPos = Seb.SebVis.UI.UI.ScreenToUISpace(InputHelper.MousePos);
 			contextMenuHeader = header.PadRight(pad);
 			IsOpen = true;
 		}
@@ -317,21 +322,21 @@ namespace DLS.Graphics
 				menuWidth = Mathf.Max(menuWidth, Draw.CalculateTextBoundsSize(entry.Text, theme.fontSize, theme.font).x + 1);
 			}
 
-			Draw.ID panelID = UI.ReservePanel();
+			Draw.ID panelID = Seb.SebVis.UI.UI.ReservePanel();
 			Vector2 buttonSize = new(menuWidth, 2);
 
 
 			Vector2 pos = mouseOpenMenuPos;
-			if (pos.x + menuWidth > UI.Width)
+			if (pos.x + menuWidth > Seb.SebVis.UI.UI.Width)
 			{
-				pos.x = UI.Width - menuWidth;
+				pos.x = Seb.SebVis.UI.UI.Width - menuWidth;
 			}
 
-			bool expandDown = pos.y >= UI.Height * 0.35f;
+			bool expandDown = pos.y >= Seb.SebVis.UI.UI.Height * 0.35f;
 			float dirY = expandDown ? -1 : 1;
 			Anchor anchor = expandDown ? Anchor.TopLeft : Anchor.BottomLeft;
 
-			using (UI.BeginBoundsScope(true))
+			using (Seb.SebVis.UI.UI.BeginBoundsScope(true))
 			{
 				for (int i = 0; i < menuEntries.Length; i++)
 				{
@@ -343,12 +348,12 @@ namespace DLS.Graphics
 					if (entry.Text == menuDividerString)
 					{
 						pos.y += 0.5f * dirY;
-						UI.DrawPanel(pos, new Vector2(menuWidth, 0.15f), ColHelper.MakeCol(0.6f), Anchor.CentreLeft);
+						Seb.SebVis.UI.UI.DrawPanel(pos, new Vector2(menuWidth, 0.15f), ColHelper.MakeCol(0.6f), Anchor.CentreLeft);
 						pos.y += 0.5f * dirY;
 					}
 					else
 					{
-						if (UI.Button(entry.Text, theme, pos, buttonSize, entry.IsEnabled(), false, false, anchor, true, textOffsetX))
+						if (Seb.SebVis.UI.UI.Button(entry.Text, theme, pos, buttonSize, entry.IsEnabled(), false, false, anchor, true, textOffsetX))
 						{
 							entry.OnPress();
 						}
@@ -359,16 +364,16 @@ namespace DLS.Graphics
 					if (index == 0 && !expandDown) DrawHeader();
 				}
 
-				Bounds2D bounds = UI.GetCurrentBoundsScope();
+				Bounds2D bounds = Seb.SebVis.UI.UI.GetCurrentBoundsScope();
 				Vector2 menuSize = new(menuWidth, bounds.Height);
-				UI.ModifyPanel(panelID, bounds.Centre, menuSize + Vector2.one * 0.5f, ColHelper.MakeCol(0.91f));
+				Seb.SebVis.UI.UI.ModifyPanel(panelID, bounds.Centre, menuSize + Vector2.one * 0.5f, ColHelper.MakeCol(0.91f));
 			}
 
-			wasMouseOverMenu = UI.MouseInsideBounds(UI.PrevBounds);
+			wasMouseOverMenu = Seb.SebVis.UI.UI.MouseInsideBounds(Seb.SebVis.UI.UI.PrevBounds);
 
 			void DrawHeader()
 			{
-				UI.Button(contextMenuHeader, headerTheme, pos, buttonSize, false, false, false, anchor, true, textOffsetX);
+				Seb.SebVis.UI.UI.Button(contextMenuHeader, headerTheme, pos, buttonSize, false, false, false, anchor, true, textOffsetX);
 				pos.y += buttonSize.y * dirY;
 			}
 		}

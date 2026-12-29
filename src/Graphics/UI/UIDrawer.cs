@@ -1,7 +1,9 @@
-using DLS.DigitalLogicSimEvoMod;
-using Seb.Vis.UI;
+using DLS.DigitalLogicSimEvoMod.Interaction;
+using DLS.DigitalLogicSimEvoMod.Project;
+using DLS.Graphics.UI.Menus;
+using DLS.Graphics.World;
 
-namespace DLS.Graphics
+namespace DLS.Graphics.UI
 {
 	public static class UIDrawer
 	{
@@ -33,7 +35,7 @@ namespace DLS.Graphics
 		{
 			NotifyIfActiveMenuChanged();
 
-			using (UI.CreateFullWidthUIScope())
+			using (Seb.SebVis.UI.UI.CreateFullWidthUIScope())
 			{
 				if (ActiveMenu is MenuType.MainMenu)
 				{
@@ -45,7 +47,7 @@ namespace DLS.Graphics
 				}
 			}
 
-			InteractionState.MouseIsOverUI = UI.IsMouseOverUIThisFrame;
+			InteractionState.MouseIsOverUI = Seb.SebVis.UI.UI.IsMouseOverUIThisFrame;
 		}
 
 		static void DrawAppMenus()
@@ -72,7 +74,7 @@ namespace DLS.Graphics
 			if (SidebarUI.IsEnabled && menuToDraw != MenuType.ChipCustomization && !IsLargeMenu(menuToDraw))
 			{
 				int numBanners = (showSimPausedBanner ? 1 : 0) + (showViewedChipsBanner ? 1 : 0);
-				SidebarUI.Draw(UI.Height - numBanners * DrawSettings.InfoBarHeight);
+				SidebarUI.Draw(Seb.SebVis.UI.UI.Height - numBanners * DrawSettings.InfoBarHeight);
 			}
 
 			if (menuToDraw != MenuType.ChipCustomization) BottomBarUI.DrawUI(project);
@@ -150,7 +152,7 @@ namespace DLS.Graphics
 			activeMenuOld = MenuType.None;
 			ExitConfirmationPopup.Reset();
 			ContextMenu.Reset();
-			UI.ResetAllStates();
+			Seb.SebVis.UI.UI.ResetAllStates();
 			BottomBarUI.Reset();
 			SidebarUI.Reset();
 			ChipSaveMenu.Reset();

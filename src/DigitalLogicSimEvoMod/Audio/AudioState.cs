@@ -1,7 +1,7 @@
 using System;
 using DLS.Simulation;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Audio
 {
 	public class AudioState
 	{

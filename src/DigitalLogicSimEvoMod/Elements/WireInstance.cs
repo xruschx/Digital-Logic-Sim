@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
-using DLS.Description;
+using DLS.Description.Types.SubTypes;
+using DLS.DigitalLogicSimEvoMod.Helpers;
+using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DLS.Engine;
 using DLS.Graphics;
-using Seb.Engine;
+using DLS.Graphics.World;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Elements
 {
 	public class WireInstance : IInteractable
 	{
@@ -218,8 +221,8 @@ namespace DLS.DigitalLogicSimEvoMod
 
 		public void SetWirePointWithSnapping(Vector2 p, int i, Vector2 straightLineRefPoint)
 		{
-			if (Project.ActiveProject.ShouldSnapToGrid) p = GridHelper.SnapToGrid(p, true, true);
-			if (Project.ActiveProject.ForceStraightWires) p = GridHelper.ForceStraightLine(straightLineRefPoint, p);
+			if (Project.Project.ActiveProject.ShouldSnapToGrid) p = GridHelper.SnapToGrid(p, true, true);
+			if (Project.Project.ActiveProject.ForceStraightWires) p = GridHelper.ForceStraightLine(straightLineRefPoint, p);
 
 			SetWirePoint(p, i);
 		}
@@ -239,7 +242,7 @@ namespace DLS.DigitalLogicSimEvoMod
 		public void InsertPoint(Vector2 p, int segmentIndex)
 		{
 			float insertionT = PointOnSegmentT(GetWirePoint(segmentIndex), GetWirePoint(segmentIndex + 1), p);
-			Project.ActiveProject.ViewedChip.NotifyConnectedWiresPointsInserted(this, segmentIndex, insertionT, 1);
+			Project.Project.ActiveProject.ViewedChip.NotifyConnectedWiresPointsInserted(this, segmentIndex, insertionT, 1);
 			WirePoints.Insert(segmentIndex + 1, p);
 		}
 
@@ -310,7 +313,7 @@ namespace DLS.DigitalLogicSimEvoMod
 				WirePoints.InsertRange(0, pointsToCopy);
 
 				// if some other wire connects to this wire, it needs to know how many points have been inserted here so that it can still connect in the correct place
-				Project.ActiveProject.ViewedChip.NotifyConnectedWiresPointsInserted(this, -1, 0, pointsToCopy.Count);
+				Project.Project.ActiveProject.ViewedChip.NotifyConnectedWiresPointsInserted(this, -1, 0, pointsToCopy.Count);
 				originalWireConnectionPoint = dependency.originalWireConnectionPoint;
 				SourceConnectionInfo = dependency.SourceConnectionInfo;
 			}

@@ -1,6 +1,6 @@
 using System;
 
-namespace Seb.Engine
+namespace DLS.Engine
 {
 	// Note: values are saved in the app settings file
 	public enum FullScreenMode

@@ -1,7 +1,8 @@
-using Seb.Engine;
+using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DLS.Engine;
 using static DLS.Graphics.DrawSettings;
 
-namespace DLS.DigitalLogicSimEvoMod
+namespace DLS.DigitalLogicSimEvoMod.Helpers
 {
 	public static class GridHelper
 	{
