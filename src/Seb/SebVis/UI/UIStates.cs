@@ -16,12 +16,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 		public float scrollY;
 	}
 
-	public struct SliderState
-	{
-		public float progressT;
-		public bool handleSelected;
-	}
-
 	public class ColourPickerState
 	{
 		public float hue;
@@ -38,26 +32,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 		}
 	}
 
-
-	public class ButtonState
-	{
-		public bool isDown;
-
-		public void NotifyPressed()
-		{
-			isDown = true;
-		}
-
-		public void NotifyReleased()
-		{
-			isDown = false;
-		}
-
-		public void NotifyCancelled()
-		{
-			isDown = false;
-		}
-	}
 
 	public class InputFieldState
 	{

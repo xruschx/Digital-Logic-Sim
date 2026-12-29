@@ -29,11 +29,9 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 
 		// -- State lookups --
 		static readonly Dictionary<UIHandle, InputFieldState> inputFieldStates = [];
-		static readonly Dictionary<UIHandle, ButtonState> buttonStates = [];
 		static readonly Dictionary<UIHandle, ColourPickerState> colPickerStates = [];
 		static readonly Dictionary<UIHandle, ScrollBarState> scrollbarStates = [];
 		static readonly Dictionary<UIHandle, WheelSelectorState> wheelSelectorStates = [];
-		static readonly Dictionary<UIHandle, bool> checkBoxStates = [];
 
 
 		// Scroll draw state
@@ -970,8 +968,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 
 		public static InputFieldState GetInputFieldState(UIHandle id) => GetOrCreateState(id, inputFieldStates);
 
-		public static ButtonState GetButtonState(UIHandle id) => GetOrCreateState(id, buttonStates);
-
 		public static ScrollBarState GetScrollbarState(UIHandle id) => GetOrCreateState(id, scrollbarStates);
 
 		public static WheelSelectorState GetWheelSelectorState(UIHandle id) => GetOrCreateState(id, wheelSelectorStates);
@@ -980,7 +976,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 		{
 			inputFieldStates.Clear();
 			colPickerStates.Clear();
-			buttonStates.Clear();
 			scrollbarStates.Clear();
 			wheelSelectorStates.Clear();
 		}
