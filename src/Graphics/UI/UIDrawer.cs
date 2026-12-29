@@ -33,7 +33,7 @@ namespace DLS.Graphics
 		{
 			NotifyIfActiveMenuChanged();
 
-			using (UI.CreateFixedAspectUIScope(drawLetterbox: true))
+			using (UI.CreateFullWidthUIScope())
 			{
 				if (ActiveMenu is MenuType.MainMenu)
 				{

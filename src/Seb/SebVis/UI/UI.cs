@@ -17,8 +17,9 @@ namespace Seb.Vis.UI
 
 		const string MString = "M";
 
-		public const float Width = 100;
-		public const float HalfWidth = Width / 2;
+		// Aspect ratio for which the UI is designed. On a wider screen, the UI becomes wider as well (without affecting the size of its elements)
+		const float MinAspect = 16 / 9f;
+		const float MinWidth = 100;
 
 		static readonly Scope<BoundsScope> boundsScopes = new();
 		static readonly Scope<UIScope> uiScopes = new();
@@ -44,6 +45,8 @@ namespace Seb.Vis.UI
 
 		static UIScope currUIScope => uiScopes.CurrentScope;
 		static Vector2 canvasBottomLeft => currUIScope.canvasBottomLeft;
+		public static float Width => MinWidth * Mathf.Max(1, Screen.width / (Screen.height * MinAspect));
+		public static float HalfWidth => Width / 2;
 		public static float Height => Width * currUIScope.aspect;
 		public static float HalfHeight => Height * 0.5f;
 		public static Vector2 Centre => new Vector2(Width, Height) * 0.5f;
@@ -72,30 +75,12 @@ namespace Seb.Vis.UI
 		// Begin drawing full-screen UI
 		public static UIScope CreateUIScope() => CreateUIScope(Vector2.zero, new Vector2(Screen.width, Screen.height), false);
 
-		// Begin drawing UI with fixed aspect ratio. If aspect doesn't match screen aspect, letterboxes can optionally be displayed.
-		public static UIScope CreateFixedAspectUIScope(int aspectX = 16, int aspectY = 9, bool drawLetterbox = true)
+		// Begin drawing UI which covers the full width of the screen. If the screen is too narrow for the UI, letterboxes can optionally be displayed at the top and bottom.
+		public static UIScope CreateFullWidthUIScope(bool drawLetterbox = true)
 		{
-			Vector2 screenSize = new(Screen.width, Screen.height);
-			// Display size is narrower than desired aspect, must add top/bottom bars
-			if (Screen.width * aspectY < Screen.height * aspectX)
-			{
-				float canvasWidth = Screen.width;
-				float canvasHeight = canvasWidth * aspectY / aspectX;
-				float bottomY = (Screen.height - canvasHeight) / 2f;
-				return CreateUIScope(new Vector2(0, bottomY), new Vector2(canvasWidth, canvasHeight), drawLetterbox);
-			}
-			// Display size is wider than desired aspect, must add left/right bars
-
-			if (Screen.width * aspectY > Screen.height * aspectX)
-			{
-				float canvasHeight = Screen.height;
-				float canvasWidth = canvasHeight * aspectX / aspectY;
-				float leftX = (Screen.width - canvasWidth) / 2f;
-				return CreateUIScope(new Vector2(leftX, 0), new Vector2(canvasWidth, canvasHeight), drawLetterbox);
-			}
-			// Display size has desired aspect ratio, no bars required
-
-			return CreateUIScope(Vector2.zero, screenSize, false);
+			float canvasHeight = Mathf.Min(Screen.height, Screen.width / MinAspect);
+			float bottomY = (Screen.height - canvasHeight) / 2f;
+			return CreateUIScope(new Vector2(0, bottomY), new Vector2(Screen.width, canvasHeight), drawLetterbox);
 		}
 
 		// Begin drawing UI with custom size and position on the screen
@@ -105,7 +90,7 @@ namespace Seb.Vis.UI
 			scope.canvasBottomLeft = bottomLeft;
 			scope.canvasSize = size;
 			scope.screenSize = new Vector2(Screen.width, Screen.height);
-			scope.scale = size.x / 100f;
+			scope.scale = size.x / Width;
 			scope.invScale = 1f / scope.scale;
 			scope.drawLetterboxes = drawLetterboxes;
 			scope.aspect = size.y / size.x;
@@ -983,19 +968,6 @@ namespace Seb.Vis.UI
 		{
 			Vector2 canvasTopRight = canvasBottomLeft + canvasSize;
 			Color col = Color.black;
-			// ---- Left/right letterbox ----
-			if (canvasBottomLeft.x > 0)
-			{
-				Vector2 size = new(canvasBottomLeft.x, screenSize.y);
-				Draw.Quad(CalculateCentre(Vector2.zero, size, Anchor.BottomLeft), size, col);
-			}
-
-			if (canvasTopRight.x < screenSize.x)
-			{
-				Vector2 size = new(screenSize.x - canvasTopRight.x, screenSize.y);
-				Draw.Quad(CalculateCentre(Vector2.right * canvasTopRight.x, size, Anchor.BottomLeft), size, col);
-			}
-
 			// ---- Top/bottom letterbox ----
 			if (canvasBottomLeft.y > 0)
 			{
