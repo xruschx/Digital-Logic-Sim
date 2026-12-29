@@ -25,7 +25,7 @@ namespace DigitalLogicSimEvoMod.Simulation.BuiltinChips
 
 		public void Process(SimChip chip)
 		{
-			PinState.Set(ref chip.OutputPins[0].State, chip.InputPins[0].State);
+			PinState.Set(out chip.OutputPins[0].State, chip.InputPins[0].State);
 		}
 
 		public static string GetName(PinBitCount bitCount) => $"BUS-{(int)bitCount}";

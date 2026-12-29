@@ -11,7 +11,7 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader
 		readonly Dictionary<uint, Glyph> glyphLookup;
 		public readonly bool IsMonospaced;
 		public readonly float MonospacedAdvanceWidth;
-		public Glyph MissingGlyph;
+		readonly Glyph MissingGlyph;
 
 
 		public FontData(FontParser.GlyphRaw[] rawGlyphs, int unitsPerEm, bool isMono)
@@ -43,7 +43,7 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader
 			if (MissingGlyph == null) throw new InvalidOperationException("No missing character glyph provided!");
 		}
 
-		public Glyph[] Glyphs { get; }
+		Glyph[] Glyphs { get; }
 
 		static Glyph CreateFromRawGlyph(FontParser.GlyphRaw raw, float emScale)
 		{
@@ -55,23 +55,15 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader
 				UnicodeValue = raw.UnicodeValue,
 				GlyphIndex = raw.GlyphIndex,
 				AdvanceWidth = raw.AdvanceWidth * emScale,
-				LeftSideBearing = raw.LeftSideBearing * emScale,
 				Contours = GlyphHelper.ProcessContours(raw.ContourEndIndices, raw.Points, emScale),
 				// Bounds
-				BottomLeft = bottomLeft,
-				TopRight = topRight,
 				Centre = (bottomLeft + topRight) * 0.5f,
 				Size = topRight - bottomLeft
 			};
 			return glyph;
 		}
 
-		public bool TryGetGlyph(uint unicode, out Glyph glyph)
-		{
-			bool found = glyphLookup.TryGetValue(unicode, out glyph);
-			if (!found) glyph = MissingGlyph;
-			return found;
-		}
+		public Glyph GetGlyphOrMissing(uint unicode) => glyphLookup.GetValueOrDefault(unicode, MissingGlyph);
 	}
 
 	// Glyph data
@@ -81,15 +73,10 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader
 		public float AdvanceWidth;
 
 		// Bounds and advance info (in Em units)
-		public Vector2 BottomLeft;
 		public Vector2 Centre;
 		public Vector2[][] Contours;
 		public uint GlyphIndex;
-		public float LeftSideBearing;
 		public Vector2 Size;
-		public Vector2 TopRight;
 		public uint UnicodeValue;
-
-		public int NumContours => Contours.Length;
 	}
 }

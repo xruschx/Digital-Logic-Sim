@@ -35,7 +35,7 @@ namespace DigitalLogicSimEvoMod.Elements
 
 		// For wires that connect to/from another wire, this is the original connection point (plus move offsets)
 		// This allows the wire to keep its connection as close to this original point as possible when things are moved around.
-		public Vector2 originalWireConnectionPoint;
+		Vector2 originalWireConnectionPoint;
 
 		public ConnectionInfo SourceConnectionInfo;
 		public ConnectionInfo TargetConnectionInfo;
@@ -259,7 +259,7 @@ namespace DigitalLogicSimEvoMod.Elements
 		}
 
 		// Connection info for the end of this wire that connects to another wire
-		public ref ConnectionInfo GetWireConnectionInfo()
+		ref ConnectionInfo GetWireConnectionInfo()
 		{
 			Debug.Assert(ConnectedWire != null, "No connected wire?");
 			return ref SourceConnectionInfo.IsConnectedAtWire ? ref SourceConnectionInfo : ref TargetConnectionInfo;
@@ -340,7 +340,7 @@ namespace DigitalLogicSimEvoMod.Elements
 			return col;
 		}
 
-		public static Vector2 ClosestPointOnLineSegment(Vector2 p, Vector2 a1, Vector2 a2)
+		static Vector2 ClosestPointOnLineSegment(Vector2 p, Vector2 a1, Vector2 a2)
 		{
 			Vector2 lineDelta = a2 - a1;
 			Vector2 pointDelta = p - a1;

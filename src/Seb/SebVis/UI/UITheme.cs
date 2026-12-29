@@ -4,33 +4,6 @@ using DigitalLogicSimEvoMod.Seb.SebVis.Internal;
 
 namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 {
-	public struct UITheme
-	{
-		public float fontSizeSmall;
-		public float fontSizeMedium;
-		public float fontSizeLarge;
-		public Color colBG;
-
-		public ButtonTheme buttonTheme;
-		public InputFieldTheme inputFieldTheme;
-	}
-
-	public class UIThemeCLASS
-	{
-		public readonly UIThemeLibrary.ThemeName ThemeName;
-
-		public ButtonTheme buttonTheme;
-		public CheckboxTheme checkboxTheme;
-		public InputFieldTheme inputFieldTheme;
-		public WheelSelectorTheme wheelSelector;
-
-		public UIThemeCLASS(UIThemeLibrary.ThemeName themeName)
-		{
-			ThemeName = themeName;
-		}
-	}
-
-
 	public struct ScrollViewTheme
 	{
 		public Color backgroundCol;
@@ -46,7 +19,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 
 	public struct CheckboxTheme
 	{
-		public Color boxCol;
 		public Color tickCol;
 	}
 
@@ -56,22 +28,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 		public Color backgroundCol;
 		public Color textCol;
 		public Color inactiveTextCol;
-
-		public void OverrideFont(FontType font)
-		{
-			buttonTheme.font = font;
-		}
-
-		public void OverrideFontSize(float size)
-		{
-			buttonTheme.fontSize = size;
-		}
-
-		public void OverrideFontAndSize(FontType font, float size)
-		{
-			buttonTheme.font = font;
-			buttonTheme.fontSize = size;
-		}
 	}
 
 	[Serializable]

@@ -57,7 +57,7 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Renderer.Helpers
 				else if (!char.IsControl(c))
 				{
 					info.type = ChunkType.Glyph;
-					fontData.TryGetGlyph(c, out info.glyph);
+					info.glyph = fontData.GetGlyphOrMissing(c);
 					info.advance.x += info.glyph.AdvanceWidth * settings.LetterSpacing;
 				}
 			}
@@ -133,7 +133,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Renderer.Helpers
 					{
 						info.tagType = RichTextTagType.HalfSpace;
 						info.indexJump = halfSpaceString.Length - 1;
-						return info;
 					}
 				}
 			}

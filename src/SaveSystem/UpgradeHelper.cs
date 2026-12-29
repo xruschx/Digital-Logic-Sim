@@ -1,4 +1,3 @@
-using DigitalLogicSimEvoMod.Description;
 using DigitalLogicSimEvoMod.Description.Helpers;
 using DigitalLogicSimEvoMod.Description.Types;
 using DigitalLogicSimEvoMod.Description.Types.SubTypes;

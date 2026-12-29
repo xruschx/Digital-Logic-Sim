@@ -22,7 +22,7 @@ public enum FontType
 	Born2bSporty //
 }
 
-public class FontMap
+public static class FontMap
 {
 	public const string FontFolderPath = "Fonts";
 

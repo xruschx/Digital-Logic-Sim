@@ -61,15 +61,6 @@ namespace DigitalLogicSimEvoMod.Seb.Types
 			return new Bounds2D(bounds.Min + delta, bounds.Max - delta);
 		}
 
-		public static (Bounds2D left, Bounds2D right) SplitVertical(Bounds2D bounds, float splitT)
-		{
-			float widthLeft = bounds.Width * splitT;
-			float widthRight = bounds.Width * (1 - splitT);
-			Bounds2D left = CreateFromTopLeftAndSize(bounds.TopLeft, new Vector2(widthLeft, bounds.Height));
-			Bounds2D right = CreateFromTopLeftAndSize(left.TopRight, new Vector2(widthRight, bounds.Height));
-			return (left, right);
-		}
-
 		public bool EntirelyInside(Bounds2D parent) => Min.x >= parent.Min.x && Max.x <= parent.Max.x && Min.y >= parent.Min.y && Max.y <= parent.Max.y;
 
 		public bool Overlaps(Bounds2D other) => !(other.Min.x > Max.x || other.Max.x < Min.x || other.Min.y > Max.y || other.Max.y < Min.y);
@@ -84,7 +75,5 @@ namespace DigitalLogicSimEvoMod.Seb.Types
 			float edgeOffsetY = Mathf.Abs(Size.y / 2 - centreOffsetY);
 			return Mathf.Sqrt(edgeOffsetX * edgeOffsetX + edgeOffsetY * edgeOffsetY);
 		}
-
-		public float Area => Size.x * Size.y;
 	}
 }

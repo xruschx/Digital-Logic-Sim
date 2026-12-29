@@ -13,7 +13,7 @@ namespace DigitalLogicSimEvoMod.Simulation.Electrical
 		public const double MaxPower = 0.5; // Ptot
 
 		// ---- Characteristics ----
-		public const double ThermalVoltage = 0.02569; // kT/q
+		const double ThermalVoltage = 0.02569; // kT/q
 		const double VBE = 0.66; // at IC = 2 mA
 		const double SaturationCurrentReference = 2e-3;
 
@@ -22,7 +22,7 @@ namespace DigitalLogicSimEvoMod.Simulation.Electrical
 		const double ReverseGain = 1.2;
 
 		// Leakage of the junctions (well below the specified maximum of ICBO = 15 nA)
-		public const double LeakageConductance = 1e-10;
+		const double LeakageConductance = 1e-10;
 
 		static readonly double saturationCurrent = SaturationCurrentReference / Math.Exp(VBE / ThermalVoltage);
 		static readonly double criticalVoltage = ThermalVoltage * Math.Log(ThermalVoltage / (Math.Sqrt(2) * saturationCurrent));

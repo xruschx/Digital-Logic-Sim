@@ -72,7 +72,6 @@ namespace DigitalLogicSimEvoMod.Interaction
 		// In "Multi-mode", placed chips will be duplicated once placed to allow placing again; selecting a chip will add it to the current selection; etc.
 		public static bool MultiModeHeld => InputHelper.AltIsHeld || InputHelper.ShiftIsHeld;
 		public static bool StraightLineModeHeld => InputHelper.ShiftIsHeld;
-		public static bool StraightLineModeTriggered => InputHelper.IsKeyDownThisFrame(KeyCode.LeftShift);
 		public static bool CameraActionKeyHeld => InputHelper.AltIsHeld;
 		public static bool TakeFirstFromCollectionModifierHeld => InputHelper.ShortcutModifierIsHeld || InputHelper.AltIsHeld || InputHelper.ShiftIsHeld;
 

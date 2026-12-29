@@ -93,7 +93,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 			scope.canvasSize = size;
 			scope.screenSize = new Vector2(Screen.width, Screen.height);
 			scope.scale = size.x / Width;
-			scope.invScale = 1f / scope.scale;
 			scope.drawLetterboxes = drawLetterboxes;
 			scope.aspect = size.y / size.x;
 			Draw.StartLayer(Vector2.zero, 1, true);
@@ -1160,7 +1159,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 			public Vector2 canvasBottomLeft;
 			public Vector2 canvasSize;
 			public bool drawLetterboxes;
-			public float invScale;
 			public float scale;
 			public Vector2 screenSize;
 
@@ -1174,7 +1172,7 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 		public sealed class BoundsScope : IDisposable
 		{
 			public bool DrawUI; //
-			public bool IsEmpty;
+			bool IsEmpty;
 			public Vector2 Max;
 			public Vector2 Min;
 

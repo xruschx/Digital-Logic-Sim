@@ -11,7 +11,7 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 	{
 		static BlockedInputSource blockedInput;
 
-		public static bool IsOpen { get; private set; }
+		static bool IsOpen { get; set; }
 
 		public static void Open()
 		{

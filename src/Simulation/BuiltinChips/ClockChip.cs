@@ -24,7 +24,7 @@ namespace DigitalLogicSimEvoMod.Simulation.BuiltinChips
 		public void Process(SimChip chip)
 		{
 			bool high = Simulator.stepsPerClockTransition != 0 && ((Simulator.simulationFrame / Simulator.stepsPerClockTransition) & 1) == 0;
-			PinState.Set(ref chip.OutputPins[0].State, high ? PinState.LogicHigh : PinState.LogicLow);
+			PinState.Set(out chip.OutputPins[0].State, high ? PinState.LogicHigh : PinState.LogicLow);
 		}
 	}
 }

@@ -2,12 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using DigitalLogicSimEvoMod.Description;
 using DigitalLogicSimEvoMod.Description.Serialization;
 using DigitalLogicSimEvoMod.Description.Types;
 using DigitalLogicSimEvoMod.Projects;
 using DigitalLogicSimEvoMod.Engine;
-using DigitalLogicSimEvoMod.Graphics;
 using DigitalLogicSimEvoMod.Graphics.UI.Menus;
 
 namespace DigitalLogicSimEvoMod.SaveSystem
@@ -157,7 +155,7 @@ namespace DigitalLogicSimEvoMod.SaveSystem
 			string chipDirectoryPath = SavePaths.GetChipsPath(projectDescription.ProjectName);
 			ChipDescription[] loadedChips = new ChipDescription[projectDescription.AllCustomChipNames.Length];
 
-			if (!Directory.Exists(chipDirectoryPath) && loadedChips.Length > 0) throw new DirectoryNotFoundException(chipDirectoryPath);
+			if (loadedChips.Length > 0 && !Directory.Exists(chipDirectoryPath)) throw new DirectoryNotFoundException(chipDirectoryPath);
 
 			ChipDescription[] builtinChips = BuiltinChipCreator.CreateAllBuiltinChipDescriptions();
 			HashSet<string> customChipNameHashset = new(ChipDescription.NameComparer);

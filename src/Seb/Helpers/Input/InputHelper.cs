@@ -16,7 +16,6 @@ namespace DigitalLogicSimEvoMod.Seb.Helpers.Input
 	public static class InputHelper
 	{
 		public static IInputSource InputSource = new DigitalLogicSimEvoModInputSource();
-		static Vector2 prevWorldMousePos;
 		static int prevWorldMouseFrame = -1;
 		static int leftMouseDownConsumeFrame = -1;
 		static int rightMouseDownConsumeFrame = -1;
@@ -35,11 +34,11 @@ namespace DigitalLogicSimEvoMod.Seb.Helpers.Input
 			{
 				if (Time.frameCount != prevWorldMouseFrame)
 				{
-					prevWorldMousePos = WorldCam.ScreenToWorldPoint(MousePos);
+					field = WorldCam.ScreenToWorldPoint(MousePos);
 					prevWorldMouseFrame = Time.frameCount;
 				}
 
-				return prevWorldMousePos;
+				return field;
 			}
 		}
 
@@ -53,7 +52,6 @@ namespace DigitalLogicSimEvoMod.Seb.Helpers.Input
 		public static readonly string ShortcutModifierName = OperatingSystem.IsMacOS() ? "Cmd" : "Ctrl";
 
 		public static bool IsKeyDownThisFrame(KeyCode key) => InputSource.IsKeyDownThisFrame(key);
-		public static bool IsKeyUpThisFrame(KeyCode key) => InputSource.IsKeyUpThisFrame(key);
 		public static bool IsKeyHeld(KeyCode key) => InputSource.IsKeyHeld(key);
 
 		public static bool IsMouseInDigitalLogicSimEvoModWindow()

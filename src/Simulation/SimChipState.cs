@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using DigitalLogicSimEvoMod.Description;
 using DigitalLogicSimEvoMod.Description.Types.SubTypes;
 
 namespace DigitalLogicSimEvoMod.Simulation

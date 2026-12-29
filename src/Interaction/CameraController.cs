@@ -18,13 +18,13 @@ namespace DigitalLogicSimEvoMod.Interaction
 {
 	public static class CameraController
 	{
-		public const float StartupOrthoSize = 5;
+		const float StartupOrthoSize = 5;
 
 		static readonly float zoomSpeed = 1f;
 		static readonly bool zoomToMouse = true;
 		const float keyboardPanSpeed = 1.5f; // in multiples of half the screen height per second (so independent of zoom level)
 		const float keyboardZoomSpeed = 1.5f;
-		public static readonly Vector2 zoomRange = new(0.2f, 64);
+		static readonly Vector2 zoomRange = new(0.2f, 64);
 		static Camera camera;
 		static bool isMovingCamera;
 		static bool isDragZoomingCamera;
@@ -34,7 +34,7 @@ namespace DigitalLogicSimEvoMod.Interaction
 
 		static ViewState customizeView = new();
 		static ViewState mainMenuView = new();
-		public static ViewState activeView;
+		static ViewState activeView;
 		static Dictionary<string, ViewState> chipViewStateLookup = [];
 
 		static bool CanMove => UIDrawer.ActiveMenu is UIDrawer.MenuType.None or UIDrawer.MenuType.BottomBarMenuPopup or UIDrawer.MenuType.ChipCustomization;
@@ -255,7 +255,7 @@ namespace DigitalLogicSimEvoMod.Interaction
 		}
 
 		// Calculate view params to fit given chip into screen (or as much as possible within max zoom setting)
-		public static ViewState GetViewForChip(DevChipInstance viewedChip)
+		static ViewState GetViewForChip(DevChipInstance viewedChip)
 		{
 			Bounds2D bounds = Bounds2D.CreateEmpty();
 			foreach (IMoveable element in viewedChip.Elements)
@@ -309,7 +309,7 @@ namespace DigitalLogicSimEvoMod.Interaction
 			chipViewStateLookup[nameNew] = activeView;
 		}
 
-		public class ViewState
+		sealed class ViewState
 		{
 			public float OrthoSize = StartupOrthoSize;
 			public Vector2 Pos = Vector2.zero;

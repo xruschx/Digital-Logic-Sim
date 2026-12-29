@@ -11,7 +11,7 @@ namespace DigitalLogicSimEvoMod.Simulation
 		public SimPin[] ConnectedTargetPins = [];
 
 		// Simulation frame index on which pin last received an input
-		public int lastUpdatedFrameIndex;
+		int lastUpdatedFrameIndex;
 
 		// Address of pin from where this pin last received its input
 		public int latestSourceID;
@@ -20,7 +20,7 @@ namespace DigitalLogicSimEvoMod.Simulation
 		// Number of wires that input their signal to this pin.
 		// (In the case of conflicting signals, the pin chooses randomly)
 		public int numInputConnections;
-		public int numInputsReceivedThisFrame;
+		int numInputsReceivedThisFrame;
 
 		// ---- Only used for pins that are connected to an electrical component (see Circuit) ----
 		public bool IsSolved; // state is determined by the circuit, rather than by the received inputs

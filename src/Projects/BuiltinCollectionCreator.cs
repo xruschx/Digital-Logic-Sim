@@ -8,13 +8,13 @@ namespace DigitalLogicSimEvoMod.Projects
 {
 	public static class BuiltinCollectionCreator
 	{
-		public const string BasicCollectionName = "BASIC";
+		const string BasicCollectionName = "BASIC";
 
-		public const string IntegratedCircuitsCollectionName = "74LS";
+		const string IntegratedCircuitsCollectionName = "74LS";
 
-		public const string ElectricalComponentsCollectionName = "ELECTRICAL";
+		const string ElectricalComponentsCollectionName = "ELECTRICAL";
 
-		public const string DisplayCollectionName = "DISPLAY";
+		const string DisplayCollectionName = "DISPLAY";
 
 		static readonly ChipType[] electricalComponents =
 		[

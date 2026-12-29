@@ -1,11 +1,10 @@
 using System;
 using System.Globalization;
 using DigitalLogicSimEvoMod.Engine;
-using Random = System.Random;
 
 namespace DigitalLogicSimEvoMod.Seb.Helpers
 {
-	public class ColHelper
+	public static class ColHelper
 	{
 		public static Color WithAlpha(Color col, float a) => new(col.r, col.g, col.b, a);
 
@@ -57,15 +56,7 @@ namespace DigitalLogicSimEvoMod.Seb.Helpers
 
 		public static bool ShouldUseBlackText(Color backgroundCol) => Luminance(backgroundCol) > 0.57f;
 
-		public static Color GenerateRandomColour(Random rng)
-		{
-			float hue = (float)rng.NextDouble();
-			float sat = Mathf.Lerp(0.2f, 1, (float)rng.NextDouble());
-			float val = Mathf.Lerp(0.2f, 1, (float)rng.NextDouble());
-			return Color.HSVToRGB(hue, sat, val);
-		}
-
-		public static float Luminance(Color col) => 0.2126f * col.r + 0.7152f * col.g + 0.0722f * col.b;
+		static float Luminance(Color col) => 0.2126f * col.r + 0.7152f * col.g + 0.0722f * col.b;
 
 		public static float Saturation(Color col)
 		{
@@ -85,7 +76,7 @@ namespace DigitalLogicSimEvoMod.Seb.Helpers
 
 		public static float GetValue_HSV(Color col) => Math.Max(col.r, Math.Max(col.g, col.b));
 
-		public static Color TweakHSV(Color col, float deltaH, float deltaS, float deltaV)
+		static Color TweakHSV(Color col, float deltaH, float deltaS, float deltaV)
 		{
 			Color.RGBToHSV(col, out float h, out float s, out float v);
 			h = (h + deltaH + 1) % 1;

@@ -63,7 +63,7 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis
 			}
 		}
 
-		public static void Release()
+		static void Release()
 		{
 			shapeDrawer?.Release();
 			imageDrawer?.Release();

@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
 using System.IO;
-using DigitalLogicSimEvoMod.Description;
 using DigitalLogicSimEvoMod.Description.Serialization;
 using DigitalLogicSimEvoMod.Description.Types;
 using DigitalLogicSimEvoMod.App;
@@ -72,7 +71,7 @@ namespace DigitalLogicSimEvoMod.SaveSystem
 		}
 
 
-		public static string CreateSerializedChipDescription(ChipDescription chipDescription) => Serializer.SerializeChipDescription(chipDescription);
+		static string CreateSerializedChipDescription(ChipDescription chipDescription) => Serializer.SerializeChipDescription(chipDescription);
 
 
 		// Delete chip save file, with option to keep backup in a DeletedChips folder.
@@ -115,7 +114,7 @@ namespace DigitalLogicSimEvoMod.SaveSystem
 
 		static void WriteToFile(string data, string path)
 		{
-			Directory.CreateDirectory(Path.GetDirectoryName(path));
+			if (Path.GetDirectoryName(path) is { Length: > 0 } directoryPath) Directory.CreateDirectory(directoryPath);
 			using StreamWriter writer = new(path);
 			writer.Write(data);
 		}

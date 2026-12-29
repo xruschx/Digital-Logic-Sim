@@ -14,7 +14,7 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	public static class ChipSaveMenu
 	{
-		public const string MaxLengthChipName = "MY VERY LONG CHIP NAME";
+		const string MaxLengthChipName = "MY VERY LONG CHIP NAME";
 
 		const int CancelButtonIndex = 0;
 		const int CustomizeButtonIndex = 1;

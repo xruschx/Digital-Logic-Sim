@@ -28,10 +28,10 @@ namespace DigitalLogicSimEvoMod.App
 		// The save folder from the settings, if it could not be used on startup (otherwise null)
 		public static string UnavailableSaveFolder { get; private set; }
 
-		public static Project ActiveProject { get; private set; }
+		static Project ActiveProject { get; set; }
 
 		public static Vector2Int FullScreenResolution => DigitalLogicSimEvoModHost.DisplayResolution;
-		public static AudioState audioState;
+		static AudioState audioState;
 
 		public static void Init(AudioState audioState)
 		{
@@ -181,7 +181,7 @@ namespace DigitalLogicSimEvoMod.App
 			return LoadProject(projectName);
 		}
 
-		public static void OpenSaveDataFolderInFileBrowser()
+		static void OpenSaveDataFolderInFileBrowser()
 		{
 			try
 			{
@@ -220,9 +220,9 @@ namespace DigitalLogicSimEvoMod.App
 
 		public class Version
 		{
-			public readonly int Major;
-			public readonly int Minor;
-			public readonly int Patch;
+			readonly int Major;
+			readonly int Minor;
+			readonly int Patch;
 
 			public Version(int major, int minor, int patch)
 			{

@@ -13,13 +13,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader
 			return Parse(reader);
 		}
 
-		// Parse font from path to ttf file
-		public static FontData Parse(string pathToFont)
-		{
-			using FontReader reader = new(pathToFont);
-			return Parse(reader);
-		}
-
 		// Parse font
 		static FontData Parse(FontReader reader)
 		{
@@ -101,7 +94,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader
 			foreach (GlyphRaw c in glyphs)
 			{
 				c.AdvanceWidth = layoutData[c.GlyphIndex].advance;
-				c.LeftSideBearing = layoutData[c.GlyphIndex].left;
 			}
 		}
 
@@ -568,7 +560,7 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader
 		static bool FlagBitIsSet(byte flag, int bitIndex) => ((flag >> bitIndex) & 1) == 1;
 		static bool FlagBitIsSet(uint flag, int bitIndex) => ((flag >> bitIndex) & 1) == 1;
 
-		public readonly struct GlyphMap
+		readonly struct GlyphMap
 		{
 			public readonly uint GlyphIndex;
 			public readonly uint Unicode;
@@ -585,7 +577,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader
 			public int AdvanceWidth;
 			public int[] ContourEndIndices;
 			public uint GlyphIndex;
-			public int LeftSideBearing;
 			public int MaxX;
 			public int MaxY;
 
@@ -593,9 +584,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader
 			public int MinY;
 			public Point[] Points;
 			public uint UnicodeValue;
-
-			public int Width => MaxX - MinX;
-			public int Height => MaxY - MinY;
 		}
 
 		public struct Point
@@ -603,22 +591,9 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader
 			public int X;
 			public int Y;
 			public bool OnCurve;
-
-			public Point(int x, int y) : this()
-			{
-				X = x;
-				Y = y;
-			}
-
-			public Point(int x, int y, bool onCurve)
-			{
-				X = x;
-				Y = y;
-				OnCurve = onCurve;
-			}
 		}
 
-		public readonly struct TableMap
+		readonly struct TableMap
 		{
 			public readonly uint Cmap;
 			public readonly uint Head;

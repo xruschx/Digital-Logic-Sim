@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using DigitalLogicSimEvoMod.Description;
 using DigitalLogicSimEvoMod.Description.Helpers;
 using DigitalLogicSimEvoMod.Description.Types;
 using DigitalLogicSimEvoMod.Description.Types.SubTypes;
@@ -9,7 +8,6 @@ using DigitalLogicSimEvoMod.Interaction.Interfaces;
 using DigitalLogicSimEvoMod.App;
 using DigitalLogicSimEvoMod.Projects;
 using DigitalLogicSimEvoMod.Engine;
-using DigitalLogicSimEvoMod.Simulation;
 using DigitalLogicSimEvoMod.Simulation.BuiltinChips;
 using Random = System.Random;
 

@@ -8,7 +8,7 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	public static class RebindKeyChipMenu
 	{
-		public const string allowedChars = "1234567890QWERTYUIOPASDFGHJKLZXCVBNM";
+		const string allowedChars = "1234567890QWERTYUIOPASDFGHJKLZXCVBNM";
 		static SubChipInstance keyChip;
 		static string chosenKey;
 

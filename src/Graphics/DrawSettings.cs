@@ -10,14 +10,14 @@ namespace DigitalLogicSimEvoMod.Graphics
 	{
 		// ---- World draw settings ----
 		public const float GridSize = 0.125f;
-		public const float PinHeight1Bit = 0.185f;
+		const float PinHeight1Bit = 0.185f;
 		public const float PinHeight4Bit = 0.3f;
 		public const float PinHeight8Bit = 0.43f;
 		public const float PinRadius = PinHeight1Bit / 2;
 		public const float SmallPinRadius = PinRadius * 0.7f; // displayed radius of pins which are at the end of a lead
 
 		public const FontType FontBold = FontType.JetbrainsMonoBold;
-		public const FontType FontRegular = FontType.JetbrainsMonoRegular;
+		const FontType FontRegular = FontType.JetbrainsMonoRegular;
 
 		public const float FontSizeChipName = 0.25f;
 		public const float FontSizePinLabel = 0.2f;
@@ -35,7 +35,7 @@ namespace DigitalLogicSimEvoMod.Graphics
 
 		// ---- UI draw settings ----
 		public const float PanelUIPadding = 1.15f * 2;
-		public const float SpacingUnitUI = 0.5f;
+		const float SpacingUnitUI = 0.5f;
 		public const float ChipNameLineSpacing = 0.75f;
 		public const float VerticalButtonSpacing = 1f;
 		public const float HorizontalButtonSpacing = 0.5f;
@@ -182,11 +182,6 @@ namespace DigitalLogicSimEvoMod.Graphics
 					scrollBarColPressed = Darken(scrollBarCol, 0.05f, 0.025f),
 					scrollBarWidth = 1
 				},
-				CheckBoxTheme = new CheckboxTheme
-				{
-					boxCol = Color.white,
-					tickCol = Color.black
-				},
 				InfoBarCol = new Color(0, 0, 0, 0.9f),
 				StarredBarCol = MakeCol(29 / 255f)
 			};
@@ -241,7 +236,6 @@ namespace DigitalLogicSimEvoMod.Graphics
 		public class UIThemeDLS
 		{
 			public ButtonTheme ButtonTheme;
-			public CheckboxTheme CheckBoxTheme;
 
 			public ButtonTheme ChipButton; // Bottom bar -> chip buttons
 			public ButtonTheme ChipLibraryChipToggleOff;

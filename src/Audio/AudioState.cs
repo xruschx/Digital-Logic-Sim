@@ -5,7 +5,7 @@ namespace DigitalLogicSimEvoMod.Audio
 {
 	public class AudioState
 	{
-		public enum WaveType
+		enum WaveType
 		{
 			Sin,
 			Square,

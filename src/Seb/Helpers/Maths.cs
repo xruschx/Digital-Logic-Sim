@@ -18,17 +18,6 @@ namespace DigitalLogicSimEvoMod.Seb.Helpers
 			_ => v
 		};
 
-		#region #Structures
-
-		public struct RaySphereResult
-		{
-			public bool intersects;
-			public float dstToSphere;
-			public float dstThroughSphere;
-		}
-
-		#endregion
-
 		/* OVERVIEW:
 		 * #Constants
 		 * #Easing
@@ -252,42 +241,6 @@ namespace DigitalLogicSimEvoMod.Seb.Helpers
 		#endregion
 
 		#region #LineAndRayIntersections
-
-		public static RaySphereResult RayIntersectsSphere(Vector3 rayOrigin, Vector3 rayDir, Vector3 centre, float radius)
-		{
-			Vector3 offset = rayOrigin - centre;
-			const float a = 1;
-			float b = 2 * Vector3.Dot(offset, rayDir);
-			float c = Vector3.Dot(offset, offset) - radius * radius;
-			float d = b * b - 4 * c; // Discriminant from quadratic formula
-
-			// Number of intersections: 0 when d < 0; 1 when d = 0; 2 when d > 0
-			if (d > 0)
-			{
-				float s = Mathf.Sqrt(d);
-				float dstToSphereNear = Mathf.Max(0, -b - s) / (2 * a);
-				float dstToSphereFar = (-b + s) / (2 * a);
-
-				// Ignore intersections that occur behind the ray
-				if (dstToSphereFar >= 0)
-				{
-					return new RaySphereResult
-					{
-						intersects = true,
-						dstToSphere = dstToSphereNear,
-						dstThroughSphere = dstToSphereFar - dstToSphereNear
-					};
-				}
-			}
-
-			// Ray did not intersect sphere
-			return new RaySphereResult
-			{
-				intersects = false,
-				dstToSphere = Mathf.Infinity,
-				dstThroughSphere = 0
-			};
-		}
 
 		/// <summary> Get point on the line segment (a1, a2) that's closest to the given point (p) </summary>
 		public static Vector3 ClosestPointOnLineSegment(Vector3 p, Vector3 a1, Vector3 a2)

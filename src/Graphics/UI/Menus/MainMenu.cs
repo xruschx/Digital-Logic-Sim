@@ -16,7 +16,7 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	public static class MainMenu
 	{
-		public const int MaxProjectNameLength = 20;
+		const int MaxProjectNameLength = 20;
 		static readonly bool capitalize = true;
 
 		static MenuScreen activeMenuScreen = MenuScreen.Main;

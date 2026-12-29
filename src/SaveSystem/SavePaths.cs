@@ -109,7 +109,6 @@ namespace DigitalLogicSimEvoMod.SaveSystem
 
 		// ---- Path to save folder for a specific project ----
 		public static string GetProjectPath(string projectName) => Path.Combine(ProjectsPath, projectName);
-		public static string GetDeletedProjectPath(string projectName) => Path.Combine(DeletedProjectsPath, projectName);
 		public static string GetChipsPath(string projectName) => Path.Combine(GetProjectPath(projectName), "Chips");
 		public static string GetDeletedChipsPath(string projectName) => Path.Combine(GetProjectPath(projectName), "Deleted Chips");
 		public static string GetProjectDescriptionPath(string projectName) => Path.Combine(GetProjectPath(projectName), ProjectFileName);

@@ -108,7 +108,7 @@ namespace DigitalLogicSimEvoMod.Description.Serialization
 		{
 			public override void WriteJson(JsonWriter writer, Color? value, JsonSerializer serializer)
 			{
-				if (value is not Color col)
+				if (value is not { } col)
 				{
 					writer.WriteNull();
 					return;
@@ -133,7 +133,7 @@ namespace DigitalLogicSimEvoMod.Description.Serialization
 			}
 		}
 
-		public class DateTimeConverter : JsonConverter<DateTime>
+		sealed class DateTimeConverter : JsonConverter<DateTime>
 		{
 			const string DateFormat = "yyyy-MM-ddTHH:mm:ss.fffK"; // ISO 8601
 
@@ -143,7 +143,10 @@ namespace DigitalLogicSimEvoMod.Description.Serialization
 				writer.WriteValue(formattedDate);
 			}
 
-			public override DateTime ReadJson(JsonReader reader, Type objectType, DateTime existingValue, bool hasExistingValue, JsonSerializer serializer) => (DateTime)reader.Value;
+			public override DateTime ReadJson(JsonReader reader, Type objectType, DateTime existingValue, bool hasExistingValue, JsonSerializer serializer)
+			{
+				return reader.Value is DateTime value ? value : throw new JsonSerializationException("Expected a date at " + reader.Path);
+			}
 		}
 
 		sealed class CustomJsonTextWriter : JsonTextWriter

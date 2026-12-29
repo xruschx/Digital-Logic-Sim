@@ -58,7 +58,7 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 			Seb.SebVis.UI.UI.GetInputFieldState(ID_PulseWidthInput).SetText(pulseWidth.ToString(CultureInfo.InvariantCulture));
 		}
 
-		public static bool ValidatePulseWidthInput(string s)
+		static bool ValidatePulseWidthInput(string s)
 		{
 			if (s.Length > 4) return false;
 			if (string.IsNullOrEmpty(s)) return true;

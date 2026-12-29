@@ -19,7 +19,7 @@ namespace DigitalLogicSimEvoMod.Interaction
 {
 	public class ChipInteractionController
 	{
-		public readonly Project project;
+		readonly Project project;
 
 		// ---- Selection and placement state ----
 		public readonly List<IMoveable> SelectedElements = [];
@@ -30,7 +30,7 @@ namespace DigitalLogicSimEvoMod.Interaction
 		bool newElementsAreDuplicatedElements;
 		Vector2 moveElementMouseStartPos;
 		IMoveable[] Obstacles; // Obstacles are the non-selected items when a group of elements is being moved
-		public Vector2 SelectionBoxStartPos;
+		Vector2 SelectionBoxStartPos;
 		StraightLineMoveState straightLineMoveState;
 		bool hasExittedMultiModeSincePlacementStart;
 
@@ -39,7 +39,7 @@ namespace DigitalLogicSimEvoMod.Interaction
 		public int wireEditPointIndex = -1;
 		public bool wireEditCanInsertPoint;
 		Vector2 wireEditPointOld;
-		public int wireEditPointSelectedIndex;
+		int wireEditPointSelectedIndex;
 		public bool isMovingWireEditPoint;
 
 		public DevChipInstance ActiveDevChip => project.ViewedChip;
@@ -54,7 +54,7 @@ namespace DigitalLogicSimEvoMod.Interaction
 		bool CanInteract => !IsMovingSelection && !UIDrawer.InInputBlockingMenu() && !IsCreatingSelectionBox && !InteractionState.MouseIsOverUI;
 		public bool IsCreatingWire => WireToPlace != null;
 		public bool IsPlacingElements => isPlacingNewElements;
-		public bool IsPlacingElementOrCreatingWire => isPlacingNewElements || IsCreatingWire;
+		bool IsPlacingElementOrCreatingWire => isPlacingNewElements || IsCreatingWire;
 		public bool IsPlacingOrMovingElementOrCreatingWire => isPlacingNewElements || IsMovingSelection || IsCreatingWire || isMovingWireEditPoint;
 		public bool CanInteractWithPin => CanInteract;
 		public bool CanInteractWithPinStateDisplay => CanInteract && !IsCreatingWire && Project.ActiveProject.CanEditViewedChip;
@@ -142,7 +142,7 @@ namespace DigitalLogicSimEvoMod.Interaction
 			return true;
 		}
 
-		public static bool IsSelected(IMoveable element) => element.IsSelected;
+		static bool IsSelected(IMoveable element) => element.IsSelected;
 
 		public void Delete(IMoveable element)
 		{
@@ -152,7 +152,7 @@ namespace DigitalLogicSimEvoMod.Interaction
 		void DeleteElements(List<IMoveable> elements, bool clearSelection = true)
 		{
 			if (!HasControl) return;
-			List<IMoveable> elementsToDelete = elements.Concat(GetNonIncludedLinkedBusElements(elements)).ToList();
+			List<IMoveable> elementsToDelete = [.. elements, .. GetNonIncludedLinkedBusElements(elements)];
 			ActiveDevChip.UndoController.RecordDeleteElements(elementsToDelete);
 
 			foreach (IMoveable element in elementsToDelete)
@@ -199,7 +199,7 @@ namespace DigitalLogicSimEvoMod.Interaction
 		}
 
 		// Elements can be rotated when selected, and while they are being placed
-		public bool CanRotateSelection => HasControl && (isPlacingNewElements || !IsPlacingOrMovingElementOrCreatingWire) && GetRotatableElements(SelectedElements).Any();
+		bool CanRotateSelection => HasControl && (isPlacingNewElements || !IsPlacingOrMovingElementOrCreatingWire) && GetRotatableElements(SelectedElements).Any();
 
 		static IEnumerable<IRotatable> GetRotatableElements(IEnumerable<IMoveable> elements) => elements.OfType<IRotatable>().Where(e => e.CanRotate);
 
@@ -324,8 +324,7 @@ namespace DigitalLogicSimEvoMod.Interaction
 				{
 					if (!elementIDs.Contains(subChip.LinkedBusPairID))
 					{
-						ActiveDevChip.TryGetSubChipByID(subChip.LinkedBusPairID, out SubChipInstance pairedBus);
-						nonIncludedBusPairs.Add(pairedBus);
+						if (ActiveDevChip.TryGetSubChipByID(subChip.LinkedBusPairID, out SubChipInstance pairedBus)) nonIncludedBusPairs.Add(pairedBus);
 					}
 				}
 			}
@@ -371,7 +370,7 @@ namespace DigitalLogicSimEvoMod.Interaction
 		void DuplicateElements(List<IMoveable> elements)
 		{
 			if (elements.Count == 0) return;
-			IMoveable[] elementsToDuplicate = elements.Concat(GetNonIncludedLinkedBusElements(elements)).ToArray();
+			IMoveable[] elementsToDuplicate = [.. elements, .. GetNonIncludedLinkedBusElements(elements)];
 
 			StartPlacingDuplicates(elementsToDuplicate, ActiveDevChip.Wires);
 
@@ -475,7 +474,7 @@ namespace DigitalLogicSimEvoMod.Interaction
 		void CopySelectedElements()
 		{
 			if (SelectedElements.Count == 0) return;
-			IMoveable[] elementsToCopy = SelectedElements.Concat(GetNonIncludedLinkedBusElements(SelectedElements)).ToArray();
+			IMoveable[] elementsToCopy = [.. SelectedElements, .. GetNonIncludedLinkedBusElements(SelectedElements)];
 
 			// IDs are left unchanged, since new ones are assigned when pasting
 			List<IMoveable> copiedElements = elementsToCopy.Select(e => CreateElementFromDuplicationSource(e, e.ID)).ToList();
@@ -979,7 +978,7 @@ namespace DigitalLogicSimEvoMod.Interaction
 			StartPlacing(chipDescription, InputHelper.MousePosWorld, false);
 		}
 
-		public IMoveable StartPlacing(ChipDescription chipDescription, Vector2 position, bool isDuplicating)
+		IMoveable StartPlacing(ChipDescription chipDescription, Vector2 position, bool isDuplicating)
 		{
 			IMoveable elementToPlace = CreateElementFromChipDescription(chipDescription);
 			StartPlacing(elementToPlace, position, isDuplicating);

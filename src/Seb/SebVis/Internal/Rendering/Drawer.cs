@@ -35,13 +35,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.Rendering
 			allDrawData.Add(drawData);
 		}
 
-		public void AddToLayer(T[] drawData)
-		{
-			if (layers.Count == 0) throw new InvalidOperationException("Layer has not yet been started.");
-			layerSizes[^1] += drawData.Length;
-			allDrawData.AddRange(drawData);
-		}
-
 		// Go back to first layer
 		public void BeginRender()
 		{

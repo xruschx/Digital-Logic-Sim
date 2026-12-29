@@ -4,6 +4,7 @@ namespace DigitalLogicSimEvoMod.Interaction.Interfaces
 	public interface IPinLabelled : IMoveable
 	{
 		// Subchips of all types share the same class, but only some of the types have this option
+		// ReSharper disable once UnusedMemberInSuper.Global
 		bool CanTogglePinLabels { get; }
 
 		// Hidden by default

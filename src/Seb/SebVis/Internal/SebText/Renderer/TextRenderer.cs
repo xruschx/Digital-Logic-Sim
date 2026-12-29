@@ -16,7 +16,7 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Renderer
 			return CalculateWorldOffset(localBounds, fontData, pos, anchor, settings);
 		}
 
-		public static BoundingBox CalculateLocalBounds(ReadOnlySpan<char> text, FontData fontData, LayoutSettings settings) => CreateTextLayout(text, fontData, settings);
+		static BoundingBox CalculateLocalBounds(ReadOnlySpan<char> text, FontData fontData, LayoutSettings settings) => CreateTextLayout(text, fontData, settings);
 
 		// Note: bounding box does not respect layer offset or scale
 		public static BoundingBox CalculateWorldBounds(ReadOnlySpan<char> text, FontData fontData, LayoutSettings settings, Vector2 pos, Anchor anchor)

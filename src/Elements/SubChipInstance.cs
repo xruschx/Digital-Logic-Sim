@@ -4,7 +4,6 @@ using System.Linq;
 using DigitalLogicSimEvoMod.Description.Helpers;
 using DigitalLogicSimEvoMod.Description.Types;
 using DigitalLogicSimEvoMod.Description.Types.SubTypes;
-using DigitalLogicSimEvoMod.Elements;
 using DigitalLogicSimEvoMod.Interaction.Interfaces;
 using DigitalLogicSimEvoMod.Projects;
 using DigitalLogicSimEvoMod.Engine;
@@ -26,7 +25,6 @@ namespace DigitalLogicSimEvoMod.Elements
 		public readonly ChipDescription Description;
 
 		public readonly List<DisplayInstance> Displays;
-		public readonly SubChipDescription InitialSubChipDesc;
 		public readonly PinInstance[] InputPins;
 
 		public readonly bool IsBus;
@@ -48,7 +46,6 @@ namespace DigitalLogicSimEvoMod.Elements
 
 		protected SubChipInstance(ChipDescription description, SubChipDescription subChipDesc)
 		{
-			InitialSubChipDesc = subChipDesc;
 			ChipType = description.ChipType;
 			Description = description;
 			Position = subChipDesc.Position;
@@ -61,7 +58,7 @@ namespace DigitalLogicSimEvoMod.Elements
 
 			InputPins = CreatePinInstances(description.InputPins, true);
 			OutputPins = CreatePinInstances(description.OutputPins, false);
-			AllPins = InputPins.Concat(OutputPins).ToArray();
+			AllPins = [.. InputPins, .. OutputPins];
 			LoadOutputPinColours(subChipDesc.OutputPinColourInfo);
 
 			// Displays
@@ -112,7 +109,7 @@ namespace DigitalLogicSimEvoMod.Elements
 		}
 
 		public int LinkedBusPairID => IsBus ? (int)InternalData[0] : -1;
-		public bool BusIsFlipped => IsBus && InternalData.Length > 1 && InternalData[1] == 1;
+		bool BusIsFlipped => IsBus && InternalData.Length > 1 && InternalData[1] == 1;
 		public uint[] InternalData { get; private set; }
 
 		// Elements drawn as a circuit symbol have the colour of the symbol, instead of the colour from the description
@@ -247,14 +244,14 @@ namespace DigitalLogicSimEvoMod.Elements
 		// Min chip height based on input and output pins
 		public static float MinChipHeightForPins(PinDescription[] inputs, PinDescription[] outputs) => Mathf.Max(MinChipHeightForPins(inputs), MinChipHeightForPins(outputs));
 
-		public static float MinChipHeightForPins(PinDescription[] pins)
+		static float MinChipHeightForPins(PinDescription[] pins)
 		{
 			if (pins == null || pins.Length == 0) return 0;
 			return CalculateDefaultPinLayout(pins.Select(p => p.BitCount).ToArray()).chipHeight;
 		}
 
 		// Calculate minimal height of chip to fit the given pins, and calculate their y positions (in grid space)
-		public static (float chipHeight, float[] pinGridY) CalculateDefaultPinLayout(PinBitCount[] pins)
+		static (float chipHeight, float[] pinGridY) CalculateDefaultPinLayout(PinBitCount[] pins)
 		{
 			int gridY = 0; // top
 			float[] pinGridYVals = new float[pins.Length];

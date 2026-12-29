@@ -11,7 +11,7 @@ namespace DigitalLogicSimEvoMod.Simulation.Electrical
 		const double minPivot = 1e-15;
 
 		public readonly double[] Values;
-		public readonly int Size;
+		readonly int Size;
 
 		readonly Dictionary<long, int> slots = [];
 		readonly int[] order; // unknowns in the order in which they're eliminated

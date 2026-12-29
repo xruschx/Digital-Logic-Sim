@@ -15,10 +15,9 @@ namespace DigitalLogicSimEvoMod.Elements
 		public readonly char[] decimalDisplayCharBuffer = new char[16];
 
 		// Size/Layout info
-		public readonly Vector2 faceDir;
+		readonly Vector2 faceDir;
 
 		public readonly bool IsInputPin;
-		public readonly string Name;
 		public readonly PinInstance Pin;
 		public readonly Vector2Int StateGridDimensions;
 		public readonly Vector2 StateGridSize;
@@ -27,7 +26,6 @@ namespace DigitalLogicSimEvoMod.Elements
 
 		public DevPinInstance(PinDescription pinDescription, bool isInput)
 		{
-			Name = pinDescription.Name;
 			ID = pinDescription.ID;
 			IsInputPin = isInput;
 			Position = pinDescription.Position;
@@ -112,9 +110,9 @@ namespace DigitalLogicSimEvoMod.Elements
 			return Bounds2D.CreateFromCentreAndSize(centre, size);
 		}
 
-		public Bounds2D HandleBounds() => Bounds2D.CreateFromCentreAndSize(HandlePosition, GetHandleSize());
+		Bounds2D HandleBounds() => Bounds2D.CreateFromCentreAndSize(HandlePosition, GetHandleSize());
 
-		public float BoundsHeight() => StateGridSize.y;
+		float BoundsHeight() => StateGridSize.y;
 
 		public Vector2 GetHandleSize() => new(DevPinHandleWidth, BoundsHeight());
 
@@ -123,10 +121,6 @@ namespace DigitalLogicSimEvoMod.Elements
 			PinState.Toggle(ref Pin.PlayerInputState, bitIndex);
 		}
 
-		public bool PointIsInInteractionBounds(Vector2 point) => PointIsInHandleBounds(point) || PointIsInStateIndicatorBounds(point);
-
 		public bool PointIsInStateIndicatorBounds(Vector2 point) => Maths.PointInCircle2D(point, StateDisplayPosition, DevPinStateDisplayRadius);
-
-		public bool PointIsInHandleBounds(Vector2 point) => HandleBounds().PointInBounds(point);
 	}
 }

@@ -4,21 +4,14 @@ using System.IO;
 namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader
 {
 	// BinaryReader wrapper for more convient reading of ttf files.
-	public class FontReader : IDisposable
+	public sealed class FontReader : IDisposable
 	{
 		const byte ByteMask = 0b11111111;
 		readonly bool convertToLittleEndian;
-		public readonly BinaryReader reader;
-		public readonly Stream stream;
+		readonly BinaryReader reader;
+		readonly Stream stream;
 
 		bool _isDisposed;
-
-		public FontReader(string pathToFont)
-		{
-			stream = File.Open(pathToFont, FileMode.Open);
-			reader = new BinaryReader(stream);
-			convertToLittleEndian = BitConverter.IsLittleEndian;
-		}
 
 		public FontReader(byte[] bytes)
 		{
@@ -30,21 +23,16 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader
 
 		public void Dispose()
 		{
-			Dispose(true);
-			GC.SuppressFinalize(this);
+			if (_isDisposed) return;
+
+			stream.Dispose();
+			reader.Dispose();
+			_isDisposed = true;
 		}
 
 
 		public void Skip16BitEntries(int num) => SkipBytes(num * 2);
-		public void Skip32BitEntries(int num) => SkipBytes(num * 4);
 		public void SkipBytes(int numBytes) => reader.BaseStream.Seek(numBytes, SeekOrigin.Current);
-		public void SkipBytes(uint numBytes) => reader.BaseStream.Seek(numBytes, SeekOrigin.Current);
-
-		public void GoTo(uint byteOffsetFromOrigin, out uint prev)
-		{
-			prev = GetLocation();
-			reader.BaseStream.Seek(byteOffsetFromOrigin, SeekOrigin.Begin);
-		}
 
 		public void GoTo(uint byteOffsetFromOrigin) => reader.BaseStream.Seek(byteOffsetFromOrigin, SeekOrigin.Begin);
 		public void GoTo(int byteOffsetFromOrigin) => reader.BaseStream.Seek(byteOffsetFromOrigin, SeekOrigin.Begin);
@@ -61,17 +49,13 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader
 			return tag.ToString();
 		}
 
-		public string ReadTag() => ReadString(4);
-
 		public double ReadFixedPoint2Dot14() => UInt16ToFixedPoint2Dot14(ReadUInt16());
 
-		public static double UInt16ToFixedPoint2Dot14(UInt16 raw) => (Int16)raw / (double)(1 << 14);
+		static double UInt16ToFixedPoint2Dot14(UInt16 raw) => (Int16)raw / (double)(1 << 14);
 
 		public byte ReadByte() => reader.ReadByte();
 
 		public sbyte ReadSByte() => reader.ReadSByte();
-
-		public Int32 ReadInt32() => (Int32)ReadUInt32();
 
 		public Int32 ReadInt16() => (Int16)ReadUInt16();
 
@@ -107,19 +91,5 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader
 		}
 
 		static UInt16 ToLittleEndian(UInt16 bigEndianValue) => (UInt16)((bigEndianValue >> 8) | (bigEndianValue << 8));
-
-		protected virtual void Dispose(bool disposing)
-		{
-			if (!_isDisposed)
-			{
-				if (disposing)
-				{
-					stream.Dispose();
-					reader.Dispose();
-				}
-
-				_isDisposed = true;
-			}
-		}
 	}
 }

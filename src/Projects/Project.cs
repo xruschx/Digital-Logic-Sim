@@ -196,7 +196,7 @@ namespace DigitalLogicSimEvoMod.Projects
 				UpdateAndSaveAffectedChips(ViewedChip.LastSavedDescription, saveChipDescription, false);
 			}
 
-			if (saveMode is SaveMode.Rename)
+			if (saveMode is SaveMode.Rename && ViewedChip.LastSavedDescription != null)
 			{
 				string nameOld = ViewedChip.LastSavedDescription.Name;
 				Saver.DeleteChip(nameOld, description.ProjectName, false);

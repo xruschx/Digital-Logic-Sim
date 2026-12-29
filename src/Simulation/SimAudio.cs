@@ -5,7 +5,7 @@ namespace DigitalLogicSimEvoMod.Simulation
 {
 	public class SimAudio
 	{
-		public const int freqCount = 256;
+		const int freqCount = 256;
 
 		public readonly float[] freqsAll = new float[freqCount];
 		readonly double[] targetAmplitudesPerFreq_temp = new double[freqCount];
@@ -73,7 +73,7 @@ namespace DigitalLogicSimEvoMod.Simulation
 		}
 
 
-		public static float CalculateFrequency(double numAboveA0)
+		static float CalculateFrequency(double numAboveA0)
 		{
 			const double A0Frequency = 27.5;
 			return (float)(A0Frequency * Math.Pow(1.059463094359, numAboveA0));

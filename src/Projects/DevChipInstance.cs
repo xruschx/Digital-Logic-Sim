@@ -22,7 +22,7 @@ namespace DigitalLogicSimEvoMod.Projects
 		public readonly UndoController UndoController;
 
 		// Names of all the chips which contain this chip (either directly, or inside some other subchip)
-		public readonly HashSet<string> AllParentChipNames = new(ChipDescription.NameComparer);
+		readonly HashSet<string> AllParentChipNames = new(ChipDescription.NameComparer);
 
 		public ChipDescription LastSavedDescription;
 		DevPinInstance[] inputPins_cached = [];
@@ -353,7 +353,7 @@ namespace DigitalLogicSimEvoMod.Projects
 			}
 		}
 
-		public void DeleteWiresAttachedToElement(int elementID)
+		void DeleteWiresAttachedToElement(int elementID)
 		{
 			for (int i = Wires.Count - 1; i >= 0; i--)
 			{
@@ -451,7 +451,7 @@ namespace DigitalLogicSimEvoMod.Projects
 							SimChip simSubChip = simChip.TryGetSubChipFromID(subChip.ID).chip;
 							subChip.IsDamaged = simSubChip != null && ElectricalState.IsDamaged(simSubChip);
 							if (simSubChip != null && subChip is LedInstance led) led.Brightness = ElectricalState.GetLedBrightness(simSubChip);
-							subChip.HasBaseResistorWarning = simSubChip != null && simSubChip.HasBaseResistorWarning;
+							subChip.HasBaseResistorWarning = simSubChip is { HasBaseResistorWarning: true };
 
 							// Input pins can be the source of a wire as well, since they're bidirectional
 							foreach (PinInstance pin in subChip.InputPins)
@@ -499,7 +499,7 @@ namespace DigitalLogicSimEvoMod.Projects
 			throw new InvalidOperationException($"Failed to find colour source: pinID: {srcAddress.PinID}  pinOwnerID: {srcAddress.PinOwnerID}");
 		}
 
-		public bool TryFindPin(PinAddress address, out PinInstance pinInstance) => TryFindPin(Elements, address, out pinInstance);
+		bool TryFindPin(PinAddress address, out PinInstance pinInstance) => TryFindPin(Elements, address, out pinInstance);
 
 		public static bool TryFindPin(List<IMoveable> elements, PinAddress address, out PinInstance pinInstance)
 		{

@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using DigitalLogicSimEvoMod.Description;
 using DigitalLogicSimEvoMod.Description.Types;
 using DigitalLogicSimEvoMod.Description.Types.SubTypes;
 using DigitalLogicSimEvoMod.Simulation.BuiltinChips;
@@ -28,7 +27,7 @@ namespace DigitalLogicSimEvoMod.Simulation
 		public readonly IBuiltinChip BuiltinChip;
 
 		public SimPin[] InputPins = [];
-		public int numConnectedInputs;
+		int numConnectedInputs;
 
 		public int numInputsReady;
 		public SimPin[] OutputPins = [];
@@ -127,7 +126,7 @@ namespace DigitalLogicSimEvoMod.Simulation
 			throw new InvalidOperationException("Failed to find subchip with id " + id);
 		}
 
-		public (SimPin pin, SimChip chip) GetSimPinFromAddressWithChip(PinAddress address)
+		(SimPin pin, SimChip chip) GetSimPinFromAddressWithChip(PinAddress address)
 		{
 			foreach (SimChip s in SubChips)
 			{

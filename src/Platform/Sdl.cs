@@ -74,7 +74,7 @@ namespace DigitalLogicSimEvoMod.Platform
 			if ((SDL_GetWindowFlags(window) & WindowMinimizedFlag) != 0) SDL_RestoreWindow(window);
 		}
 
-		public static void SetClipboardText(string text) => SDL_SetClipboardText(text ?? string.Empty);
+		public static void SetClipboardText(string text) => _ = SDL_SetClipboardText(text ?? string.Empty);
 
 		// Must be called before any of the functions above
 		public static void Init()

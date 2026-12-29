@@ -6,7 +6,7 @@ namespace DigitalLogicSimEvoMod.Simulation
 {
 	public static class SimKeyboardHelper
 	{
-		public static readonly KeyCode[] ValidInputKeys =
+		static readonly KeyCode[] ValidInputKeys =
 		[
 			KeyCode.A, KeyCode.B, KeyCode.C, KeyCode.D, KeyCode.E, KeyCode.F, KeyCode.G,
 			KeyCode.H, KeyCode.I, KeyCode.J, KeyCode.K, KeyCode.L, KeyCode.M, KeyCode.N,

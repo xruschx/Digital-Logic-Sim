@@ -26,7 +26,7 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.ShapeTypes
 		public readonly Vector2 maskMin;
 		public readonly Vector2 maskMax;
 
-		public ShapeData(ShapeType type, Vector2 a, Vector2 b, float c, Color col)
+		ShapeData(ShapeType type, Vector2 a, Vector2 b, float c, Color col)
 		{
 			this.type = (int)type;
 			this.a = a;
@@ -38,7 +38,7 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.ShapeTypes
 			maskMax = Vector2.one * float.MaxValue;
 		}
 
-		public ShapeData(ShapeType type, Vector2 a, Vector2 b, float c, Color col, Vector2 maskMin, Vector2 maskMax)
+		ShapeData(ShapeType type, Vector2 a, Vector2 b, float c, Color col, Vector2 maskMin, Vector2 maskMax)
 		{
 			this.type = (int)type;
 			this.a = a;
@@ -53,14 +53,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.ShapeTypes
 		public static ShapeData CreateLine(Vector2 a, Vector2 b, float thickness, Color col, Vector2 maskMin, Vector2 maskMax) => new(ShapeType.Line, a, b, thickness, col, maskMin, maskMax);
 
 		public static ShapeData CreatePoint(Vector2 centre, Vector2 size, Color col, Vector2 maskMin, Vector2 maskMax) => new(ShapeType.Point, centre, size, 0, col, maskMin, maskMax);
-
-		public static ShapeData CreatePointOutline(Vector2 centre, float radius, float thickness, Color col, Vector2 maskMin, Vector2 maskMax)
-		{
-			float radiusOuter = radius + thickness / 2;
-			float radiusInner = radius - thickness / 2;
-			float radiusInnerT = radiusInner / radiusOuter;
-			return new ShapeData(ShapeType.PointOutline, centre, Vector2.one * radiusOuter, radiusInnerT, col, maskMin, maskMax);
-		}
 
 		public static ShapeData CreateQuad(Vector2 centre, Vector2 size, Color col, Vector2 maskMin, Vector2 maskMax) => new(ShapeType.Quad, centre, size, 0, col, maskMin, maskMax);
 

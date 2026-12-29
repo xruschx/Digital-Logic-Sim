@@ -14,12 +14,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 			return (new Vector2(elementWidth, size.y), new Vector2(posX, centre.y));
 		}
 
-		public static (Vector2 size, Vector2 centre) HorizontalLayout(int numElements, int elementIndex, Vector2 pos, Vector2 size, Anchor anchor, float spacing = DefaultSpacing)
-		{
-			Vector2 centre = CalculateCentre(pos, size, anchor);
-			return HorizontalLayout(numElements, elementIndex, centre, size, spacing);
-		}
-
 		public static Vector2 CalculateCentre(Vector2 pos, Vector2 size, Anchor anchor)
 		{
 			return pos + anchor switch

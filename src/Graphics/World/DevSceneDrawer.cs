@@ -24,9 +24,9 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 {
 	public static class DevSceneDrawer
 	{
-		public const int DisplayOffState = 0;
-		public const int DisplayOnState = 1;
-		public const int DisplayHighlightState = 2;
+		const int DisplayOffState = 0;
+		const int DisplayOnState = 1;
+		const int DisplayHighlightState = 2;
 
 		static readonly List<WireInstance> orderedWires = [];
 		static readonly Comparison<WireInstance> WireComparison = WireOrderCompare;
@@ -253,7 +253,7 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 			}
 		}
 
-		public static void DrawSubChipLabel(SubChipInstance chip)
+		static void DrawSubChipLabel(SubChipInstance chip)
 		{
 			string text = chip.Label;
 			if (string.IsNullOrWhiteSpace(text)) return;
@@ -306,7 +306,7 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 			}
 		}
 
-		public static void DrawPinDecValue(DevPinInstance pin)
+		static void DrawPinDecValue(DevPinInstance pin)
 		{
 			if (pin.pinValueDisplayMode == PinValueDisplayMode.Off) return;
 
@@ -615,7 +615,7 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 			return bounds;
 		}
 
-		public static Bounds2D DrawDisplay(DisplayInstance display, Vector2 posParent, float parentScale, SubChipInstance rootChip, SimChip sim = null)
+		static Bounds2D DrawDisplay(DisplayInstance display, Vector2 posParent, float parentScale, SubChipInstance rootChip, SimChip sim = null)
 		{
 			Bounds2D bounds = Bounds2D.CreateEmpty();
 
@@ -683,7 +683,7 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 
 		public static Vector2 CalculateChipNameBounds(string name) => Draw.CalculateTextBoundsSize(name, FontSizeChipName, FontBold, ChipNameLineSpacing);
 
-		public static Bounds2D DrawDisplay_RGB(Vector2 centre, float scale, SimChip simSource)
+		static Bounds2D DrawDisplay_RGB(Vector2 centre, float scale, SimChip simSource)
 		{
 			const int pixelsPerRow = 16;
 			const float borderFrac = 0.95f;
@@ -726,7 +726,7 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 			}
 		}
 
-		public static Bounds2D DrawDisplay_Dot(Vector2 centre, float scale, SimChip simSource)
+		static Bounds2D DrawDisplay_Dot(Vector2 centre, float scale, SimChip simSource)
 		{
 			const int pixelsPerRow = 16;
 			const float borderFrac = 0.95f;
@@ -762,7 +762,7 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 			return Bounds2D.CreateFromCentreAndSize(centre, Vector2.one * scale);
 		}
 
-		public static Bounds2D DrawDisplay_SevenSegment(Vector2 centre, float scale, int A, int B, int C, int D, int E, int F, int G)
+		static Bounds2D DrawDisplay_SevenSegment(Vector2 centre, float scale, int A, int B, int C, int D, int E, int F, int G)
 		{
 			const float targetHeightAspect = 1.75f;
 			const float segmentThicknessFac = 0.165f;
@@ -805,7 +805,7 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 			return Bounds2D.CreateFromCentreAndSize(centre, boundsSize);
 		}
 
-		public static Bounds2D DrawDisplay_LED(Vector2 centre, float scale, Color col)
+		static Bounds2D DrawDisplay_LED(Vector2 centre, float scale, Color col)
 		{
 			const float pixelSizeT = 0.975f;
 			Vector2 pixelDrawSize = Vector2.one * (scale * pixelSizeT);
@@ -816,7 +816,7 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 			return Bounds2D.CreateFromCentreAndSize(centre, Vector2.one * scale);
 		}
 
-		public static void DrawDevPin(DevPinInstance devPin)
+		static void DrawDevPin(DevPinInstance devPin)
 		{
 			if (devPin.BitCount == PinBitCount.Bit1)
 			{
@@ -828,7 +828,7 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 			}
 		}
 
-		public static void Draw1BitDevPin(DevPinInstance devPin)
+		static void Draw1BitDevPin(DevPinInstance devPin)
 		{
 			if (HoverGlow.IsHighlighted(devPin) || MouseIsOverStateDisplay(devPin.PointIsInStateIndicatorBounds(InputHelper.MousePosWorld)))
 			{
@@ -865,7 +865,7 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 		// Not registered as the element under the mouse, since clicking on the state display doesn't select the pin
 		static bool MouseIsOverStateDisplay(bool mouseInBounds) => mouseInBounds && CanHighlightElements();
 
-		public static void DrawMultiBitDevPin(DevPinInstance devPin)
+		static void DrawMultiBitDevPin(DevPinInstance devPin)
 		{
 			if (HoverGlow.IsHighlighted(devPin) || MouseIsOverStateDisplay(InputHelper.MouseInsideBounds_World(devPin.StateDisplayPosition, devPin.StateGridSize)))
 			{
@@ -941,7 +941,7 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 			}
 		}
 
-		public static void DrawWire(WireInstance wire)
+		static void DrawWire(WireInstance wire)
 		{
 			if (wire.bitCount == PinBitCount.Bit1)
 			{

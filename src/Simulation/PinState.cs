@@ -16,12 +16,12 @@ namespace DigitalLogicSimEvoMod.Simulation
 		public static ushort GetBitStates(uint state) => (ushort)state;
 		public static ushort GetTristateFlags(uint state) => (ushort)(state >> 16);
 
-		public static void Set(ref uint state, ushort bitStates, ushort tristateFlags)
+		static void Set(out uint state, ushort bitStates, ushort tristateFlags)
 		{
 			state = (uint)(bitStates | (tristateFlags << 16));
 		}
 
-		public static void Set(ref uint state, uint other) => state = other;
+		public static void Set(out uint state, uint other) => state = other;
 
 		public static ushort GetBitTristatedValue(uint state, int bitIndex)
 		{
@@ -40,12 +40,12 @@ namespace DigitalLogicSimEvoMod.Simulation
 			if (firstNibble)
 			{
 				const ushort mask = 0b1111;
-				Set(ref state, (ushort)(sourceBitStates & mask), (ushort)(sourceTristateFlags & mask));
+				Set(out state, (ushort)(sourceBitStates & mask), (ushort)(sourceTristateFlags & mask));
 			}
 			else
 			{
 				const uint mask = 0b11110000;
-				Set(ref state, (ushort)((sourceBitStates & mask) >> 4), (ushort)((sourceTristateFlags & mask) >> 4));
+				Set(out state, (ushort)((sourceBitStates & mask) >> 4), (ushort)((sourceTristateFlags & mask) >> 4));
 			}
 		}
 
@@ -53,7 +53,7 @@ namespace DigitalLogicSimEvoMod.Simulation
 		{
 			ushort bitStates = (ushort)(GetBitStates(a) | (GetBitStates(b) << 4));
 			ushort tristateFlags = (ushort)((GetTristateFlags(a) & 0b1111) | ((GetTristateFlags(b) & 0b1111) << 4));
-			Set(ref state, bitStates, tristateFlags);
+			Set(out state, bitStates, tristateFlags);
 		}
 
 
@@ -63,9 +63,9 @@ namespace DigitalLogicSimEvoMod.Simulation
 			bitStates ^= (ushort)(1u << bitIndex);
 
 			// Clear tristate flags (can't be disconnected if toggling as only input dev pins are allowed)
-			Set(ref state, bitStates, 0);
+			Set(out state, bitStates, 0);
 		}
 
-		public static void SetAllDisconnected(ref uint state) => Set(ref state, 0, ushort.MaxValue);
+		public static void SetAllDisconnected(ref uint state) => Set(out state, 0, ushort.MaxValue);
 	}
 }

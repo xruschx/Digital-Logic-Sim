@@ -264,13 +264,13 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 
 		static void DrawClosestCornerDisplayBoundsIndicator(Bounds2D bounds, Vector2 point, Color col)
 		{
-			Span<Vector2> corners = stackalloc Vector2[4]
-			{
+			Span<Vector2> corners =
+			[
 				bounds.TopLeft,
 				bounds.TopRight,
 				bounds.BottomLeft,
 				bounds.BottomRight
-			};
+			];
 
 			int cornerIndex = 0;
 			for (int i = 1; i < corners.Length; i++)

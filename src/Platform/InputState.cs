@@ -55,7 +55,7 @@ namespace DigitalLogicSimEvoMod.Platform
 			Sdl.SDL_AddEventWatch(&OnSdlEvent, IntPtr.Zero);
 		}
 
-		[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+		[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 		static int OnSdlEvent(IntPtr userData, Sdl.Event* e)
 		{
 			if (e->type is Sdl.EventMouseButtonDown or Sdl.EventMouseButtonUp)

@@ -41,24 +41,16 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 
 	public class ButtonState
 	{
-		int buttonPressFrame;
-		int buttonReleaseFrame;
 		public bool isDown;
-		public bool toggleState;
-
-		public bool ButtonPressedThisFrame => buttonPressFrame == Time.frameCount;
-		public bool ButtonReleasedThisFrame => buttonReleaseFrame == Time.frameCount;
 
 		public void NotifyPressed()
 		{
 			isDown = true;
-			buttonPressFrame = Time.frameCount;
 		}
 
 		public void NotifyReleased()
 		{
 			isDown = false;
-			buttonReleaseFrame = Time.frameCount;
 		}
 
 		public void NotifyCancelled()
@@ -169,7 +161,7 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 			}
 		}
 
-		public void UpdateLastInputTime()
+		void UpdateLastInputTime()
 		{
 			lastInputTime = Time.time;
 		}

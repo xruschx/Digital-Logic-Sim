@@ -68,7 +68,7 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 		];
 
 		static readonly Vector2 entrySize = new(menuWidth, DrawSettings.SelectorWheelHeight);
-		public static readonly Vector2 settingFieldSize = new(entrySize.x / 3, entrySize.y);
+		static readonly Vector2 settingFieldSize = new(entrySize.x / 3, entrySize.y);
 
 		// ---- State ----
 		static readonly UIHandle ID_MainPinNames = new("PREFS_MainPinNames");
@@ -351,14 +351,14 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 			}
 		}
 
-		public static bool ValidateIntegerInput(string s)
+		static bool ValidateIntegerInput(string s)
 		{
 			if (string.IsNullOrEmpty(s)) return true;
 			if (s.Contains(' ')) return false;
 			return int.TryParse(s, out _);
 		}
 
-		public static Color GetSimFrequencyErrorCol()
+		static Color GetSimFrequencyErrorCol()
 		{
 			Color frequencyErrorCol = new(0.3f, 0.92f, 0.32f);
 

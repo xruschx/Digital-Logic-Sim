@@ -58,7 +58,7 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 			deleteEntry
 		];
 
-		static readonly MenuEntry[] entries_builtinLED = entries_builtinSubchip.Concat(new[] { dividerMenuEntry }).Concat(pinColEntries).ToArray();
+		static readonly MenuEntry[] entries_builtinLED = [.. entries_builtinSubchip, dividerMenuEntry, .. pinColEntries];
 
 		static readonly MenuEntry[] entries_builtinBus =
 		[
@@ -112,12 +112,13 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 
 		static readonly MenuEntry[] entries_subChipOutput = pinColEntries;
 
-		static readonly MenuEntry[] entries_inputDevPin = new[]
-		{
+		static readonly MenuEntry[] entries_inputDevPin =
+		[
 			new(Format("EDIT"), OpenPinEditMenu, CanEditCurrentChip),
 			new(Format("DELETE"), Delete, CanDelete),
-			dividerMenuEntry
-		}.Concat(pinColEntries).ToArray();
+			dividerMenuEntry,
+			.. pinColEntries
+		];
 
 		static readonly MenuEntry[] entries_outputDevPin =
 		[
@@ -429,7 +430,7 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 
 		static void OpenChipColourMenu() => UIDrawer.SetActiveMenu(UIDrawer.MenuType.ChipColour);
 
-		public static void EditWire()
+		static void EditWire()
 		{
 			Project.ActiveProject.controller.EnterWireEditMode((WireInstance)interactionContext);
 		}
@@ -508,12 +509,12 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 
 		public static bool HasFocus() => IsOpen && wasMouseOverMenu;
 
-		public static void UnstarBottomBarEntry()
+		static void UnstarBottomBarEntry()
 		{
 			Project.ActiveProject.SetStarred(interactionContextName, false, bottomBarItemIsCollection);
 		}
 
-		public readonly struct MenuEntry
+		readonly struct MenuEntry
 		{
 			public readonly string Text;
 			public readonly Action OnPress;

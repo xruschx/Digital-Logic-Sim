@@ -7,7 +7,7 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.Rendering
 	// Transforms from the space in which a layer's shapes and text are defined to world-space (or screen-space), and from there to clip-space
 	public readonly struct LayerTransform
 	{
-		public readonly Vector2 Offset;
+		readonly Vector2 Offset;
 		public readonly float Scale;
 		// Size of a pixel in world units. For layers in screen-space, coordinates are given directly in pixels, so this is just 1.
 		public readonly float TexelSize;

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using DigitalLogicSimEvoMod.Description;
 using DigitalLogicSimEvoMod.Description.Helpers;
 using DigitalLogicSimEvoMod.Description.Types.SubTypes;
 using DigitalLogicSimEvoMod.Simulation.BuiltinChips;

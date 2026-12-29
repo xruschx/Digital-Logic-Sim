@@ -7,12 +7,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 {
 	public static class UIThemeLibrary
 	{
-		public enum ThemeName
-		{
-			RedTest,
-			BlueTest
-		}
-
 		public const float FontSizeSmall = 1;
 		public const float FontSizeMedium = 1.5f;
 		public const float FontSizeLarge = 2;
@@ -29,51 +23,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 
 		public static readonly ButtonTheme RedTheme_Button = CreateButtonTheme(red);
 
-		public static UIThemeCLASS CreateTheme(ThemeName themeName)
-		{
-			return themeName switch
-			{
-				ThemeName.RedTest => CreateRedTheme(),
-				ThemeName.BlueTest => CreateBlueTheme(),
-				_ => throw new NotSupportedException(themeName + " not implemented")
-			};
-		}
-
-		static UIThemeCLASS CreateRedTheme() => CreateTheme(ThemeName.RedTest, red);
-
-		static UIThemeCLASS CreateBlueTheme() => CreateTheme(ThemeName.BlueTest, blue);
-
-		static UIThemeCLASS CreateTheme(ThemeName themeName, ThemeCols cols)
-		{
-			ButtonTheme buttonTheme = CreateButtonTheme(cols);
-
-			return new UIThemeCLASS(themeName)
-			{
-				buttonTheme = buttonTheme,
-				wheelSelector = CreateWheelSelectorTheme(buttonTheme),
-				checkboxTheme = CreateCheckboxTheme(),
-				inputFieldTheme = CreateInputFieldTheme(cols)
-			};
-		}
-
-		static CheckboxTheme CreateCheckboxTheme() =>
-			new()
-			{
-				boxCol = Color.white,
-				tickCol = Color.black
-			};
-
-		static InputFieldTheme CreateInputFieldTheme(ThemeCols cols) =>
-			new()
-			{
-				bgCol = Color.white,
-				defaultTextCol = Color.gray,
-				font = DefaultFont,
-				fontSize = FontSizeDefault,
-				focusBorderCol = cols.AccentBright,
-				textCol = Color.black
-			};
-
 		static ButtonTheme CreateButtonTheme(ThemeCols cols) =>
 			new()
 			{
@@ -82,14 +31,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 				textCols = new ButtonTheme.StateCols(Color.white, Color.white, Color.white, ColHelper.Brighten(cols.Inactive, 0.1f)),
 				buttonCols = new ButtonTheme.StateCols(cols.Base, cols.AccentBright, cols.AccentDark, cols.Inactive),
 				paddingScale = PaddingScaleButton
-			};
-
-		static WheelSelectorTheme CreateWheelSelectorTheme(ButtonTheme buttonTheme) =>
-			new()
-			{
-				buttonTheme = buttonTheme,
-				backgroundCol = Color.white,
-				textCol = Color.black
 			};
 
 		static Color MakeCol(int r, int g, int b)

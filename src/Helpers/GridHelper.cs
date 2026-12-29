@@ -43,8 +43,6 @@ namespace DigitalLogicSimEvoMod.Helpers
 			return intV * GridSize;
 		}
 
-		public static Vector2 SnapToGridForceEven(Vector2 v) => new(SnapToGridForceEven(v.x), SnapToGridForceEven(v.y));
-
 		public static Vector2 ForceStraightLine(Vector2 prev, Vector2 curr)
 		{
 			Vector2 offset = curr - prev;

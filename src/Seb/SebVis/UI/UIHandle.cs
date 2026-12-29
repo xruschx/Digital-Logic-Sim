@@ -4,8 +4,8 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 {
 	public readonly struct UIHandle : IEquatable<UIHandle>
 	{
-		public readonly string stringID;
-		public readonly int intID;
+		readonly string stringID;
+		readonly int intID;
 		readonly int hashCode;
 
 		public UIHandle(string stringID, int intID = 0)

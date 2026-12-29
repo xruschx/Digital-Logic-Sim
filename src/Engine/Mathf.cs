@@ -6,8 +6,6 @@ namespace DigitalLogicSimEvoMod.Engine
 	{
 		public const float PI = MathF.PI;
 		public const float Deg2Rad = MathF.PI / 180f;
-		public const float Rad2Deg = 180f / MathF.PI;
-		public const float Infinity = float.PositiveInfinity;
 
 		public static float Abs(float v) => MathF.Abs(v);
 		public static int Abs(int v) => Math.Abs(v);
@@ -33,11 +31,8 @@ namespace DigitalLogicSimEvoMod.Engine
 		public static float Sin(float v) => MathF.Sin(v);
 		public static float Cos(float v) => MathF.Cos(v);
 		public static float Asin(float v) => MathF.Asin(v);
-		public static float Acos(float v) => MathF.Acos(v);
 		public static float Atan2(float y, float x) => MathF.Atan2(y, x);
 
 		public static int RoundToInt(float v) => (int)Math.Round(v);
-		public static int CeilToInt(float v) => (int)Math.Ceiling(v);
-		public static int FloorToInt(float v) => (int)Math.Floor(v);
 	}
 }

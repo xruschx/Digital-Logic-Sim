@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using DigitalLogicSimEvoMod.Description;
 using DigitalLogicSimEvoMod.Description.Helpers;
 using DigitalLogicSimEvoMod.Description.Types;
 using DigitalLogicSimEvoMod.Description.Types.SubTypes;
@@ -21,7 +20,7 @@ namespace DigitalLogicSimEvoMod.Simulation
 		static uint pcg_rngState;
 
 		// When sim is first built, or whenever modified, it needs to run a less efficient pass in which the traversal order of the chips is determined
-		public static bool needsOrderPass;
+		static bool needsOrderPass;
 
 		// Every n frames the simulation permits some random modifications to traversal order of sequential chips (to randomize outcome of race conditions)
 		public static bool canDynamicReorderThisFrame;
@@ -73,7 +72,7 @@ namespace DigitalLogicSimEvoMod.Simulation
 				try
 				{
 					SimPin simPin = rootSimChip.GetSimPinFromAddress(input.Pin.Address);
-					PinState.Set(ref simPin.State, input.Pin.PlayerInputState);
+					PinState.Set(out simPin.State, input.Pin.PlayerInputState);
 
 					input.Pin.State = input.Pin.PlayerInputState;
 				}
@@ -234,16 +233,7 @@ namespace DigitalLogicSimEvoMod.Simulation
 			return result < uint.MaxValue / 2;
 		}
 
-		public static SimChip BuildSimChip(ChipDescription chipDesc, ChipLibrary library)
-		{
-			return BuildSimChip(chipDesc, library, -1, null);
-		}
-
-		public static SimChip BuildSimChip(ChipDescription chipDesc, ChipLibrary library, int subChipID, uint[] internalState)
-		{
-			SimChip simChip = BuildSimChipRecursive(chipDesc, library, subChipID, internalState);
-			return simChip;
-		}
+		public static SimChip BuildSimChip(ChipDescription chipDesc, ChipLibrary library) => BuildSimChipRecursive(chipDesc, library, -1, null);
 
 		// Recursively build full representation of chip from its description for simulation.
 		static SimChip BuildSimChipRecursive(ChipDescription chipDesc, ChipLibrary library, int subChipID, uint[] internalState)
@@ -354,7 +344,7 @@ namespace DigitalLogicSimEvoMod.Simulation
 				{
 					if (cmd.type == SimModifyCommand.ModificationType.AddSubchip)
 					{
-						SimChip newSubChip = BuildSimChip(cmd.chipDesc, cmd.lib, cmd.subChipID, cmd.subChipInternalData);
+						SimChip newSubChip = BuildSimChipRecursive(cmd.chipDesc, cmd.lib, cmd.subChipID, cmd.subChipInternalData);
 						cmd.modifyTarget.AddSubChip(newSubChip);
 					}
 					else if (cmd.type == SimModifyCommand.ModificationType.RemoveSubChip)

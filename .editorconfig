@@ -57,3 +57,10 @@ resharper_convert_if_statement_to_conditional_ternary_expression_highlighting = 
 resharper_parameter_hides_member_highlighting = none
 resharper_local_variable_hides_member_highlighting = none
 resharper_member_hides_static_from_outer_class_highlighting = none
+
+# These types are saved as JSON: their fields must be public and writable to be loaded, and values that look unused may occur in save files.
+[{src/Description/Types/**.cs,src/Simulation/SimChipState.cs}]
+resharper_member_can_be_private_global_highlighting = none
+resharper_field_can_be_made_read_only_global_highlighting = none
+resharper_not_accessed_field_global_highlighting = none
+resharper_unused_member_global_highlighting = none
