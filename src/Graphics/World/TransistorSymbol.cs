@@ -14,7 +14,7 @@ namespace DLS.Graphics
 	public static class TransistorSymbol
 	{
 		// Pins are a whole number of grid units apart, so that straight wires can be drawn between them
-		const float pinDst = GridSize * 4;
+		const float pinDst = GridSize * 5;
 		const float leadX = GridSize; // x position of collector and emitter
 		const float radius = GridSize * 2.5f;
 		const float outlineThickness = 0.02f;

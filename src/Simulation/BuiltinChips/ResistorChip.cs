@@ -25,7 +25,7 @@ namespace DLS.Simulation
 		public ChipDescription CreateDescription()
 		{
 			Color col = new(0.76f, 0.62f, 0.42f);
-			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 8), GridSize * 2);
+			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 10), GridSize * 2);
 
 			PinDescription[] inputPins = [CreatePinDescription("A", 0)];
 			PinDescription[] outputPins = [CreatePinDescription("B", 1)];
