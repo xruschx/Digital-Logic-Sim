@@ -78,6 +78,8 @@ namespace DLS.Simulation.Electrical
 			return (gainValues[^1], 0);
 		}
 
+		public static double Power(double vbe, double vce, double baseCurrent, double collectorCurrent) => baseCurrent * vbe + collectorCurrent * vce;
+
 		// Restrict the change of a junction voltage between two iterations. (Because of the exponential characteristic of the
 		// junction, the iteration would otherwise overshoot by orders of magnitude)
 		public static double LimitJunctionVoltage(double vNew, double vOld, ref bool limited)

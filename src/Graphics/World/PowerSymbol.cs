@@ -1,5 +1,6 @@
 using DLS.Description;
 using DLS.DigitalLogicSim;
+using DLS.Simulation.Electrical;
 using Seb.Engine;
 using Seb.Vis;
 using static DLS.Graphics.DrawSettings;
@@ -20,11 +21,13 @@ namespace DLS.Graphics
 		const float textDst = 0.36f;
 		const float textDstSideways = 0.29f;
 		const float textHeight = 0.2f;
+		const float textLineSpacing = 0.2f;
 
 		// Bars (GND)
 		const float firstBarY = -0.02f;
 		const float barSpacing = 0.085f;
 
+		static readonly string supplyVoltageText = $"+{Net.SupplyVoltage}V";
 		static readonly float[] barHalfWidths = [0.17f, 0.11f, 0.05f];
 		public static readonly Color DefaultColour = new(0.95f, 0.97f, 0.98f);
 
@@ -54,7 +57,7 @@ namespace DLS.Graphics
 			DrawLine(chip, left, tip);
 			DrawLine(chip, right, tip);
 
-			// Text always stays upright, next to the tip of the triangle
+			// Two lines of text, which always stay upright, next to the tip of the triangle
 			Vector2 tipDir = chip.ApplyRotation(Vector2.up);
 			Anchor anchor = chip.Rotation switch
 			{
@@ -62,8 +65,10 @@ namespace DLS.Graphics
 				3 => Anchor.TextCentreRight,
 				_ => Anchor.TextCentre
 			};
-			Vector2 textPos = chip.Position + tipDir * (chip.IsSideways ? textDstSideways : textDst);
-			Draw.Text(FontBold, "Vcc", textHeight, textPos, anchor, Color.white);
+			Vector2 textPos = chip.Position + tipDir * (chip.IsSideways ? textDstSideways : textDst + textLineSpacing / 2);
+			Vector2 lineOffset = Vector2.up * (textLineSpacing / 2);
+			Draw.Text(FontBold, "Vcc", textHeight, textPos + lineOffset, anchor, Color.white);
+			Draw.Text(FontBold, supplyVoltageText, textHeight, textPos - lineOffset, anchor, Color.white);
 		}
 
 		static void DrawGND(SubChipInstance chip)

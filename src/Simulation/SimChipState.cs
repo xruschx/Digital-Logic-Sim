@@ -30,7 +30,8 @@ namespace DLS.Simulation
 		public void ApplyTo(SimChip chip)
 		{
 			int numPlayerSetValues = NumPlayerSetValues(chip);
-			if (InternalState.Length == chip.InternalState.Length - numPlayerSetValues)
+			// (may be shorter if saved by an older version, in which case the values that have been added since are left as they are)
+			if (InternalState.Length <= chip.InternalState.Length - numPlayerSetValues)
 			{
 				InternalState.CopyTo(chip.InternalState, numPlayerSetValues);
 			}

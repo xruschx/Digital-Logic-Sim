@@ -16,8 +16,15 @@ namespace DLS.Simulation
 		// Layout of internal state
 		public const int VoltagesIndex = 0; // base, collector, emitter
 		public const int CurrentsIndex = 3; // base, collector
-		public const int DamagedIndex = 5;
-		const int internalStateLength = 6;
+		public const int DamagedIndex = 5; // zero, or otherwise a combination of the flags below
+		public const int DamageVoltagesIndex = 6; // VBE, VCE at the moment it was damaged
+		public const int DamageCurrentsIndex = 8; // base, collector at the moment it was damaged
+		const int internalStateLength = 10;
+
+		// Limiting values which have been exceeded. (Note: a value of 1 can occur in older save states, where the cause wasn't stored)
+		public const uint CollectorCurrentExceeded = 2;
+		public const uint BaseCurrentExceeded = 4;
+		public const uint PowerExceeded = 8;
 
 		public ChipType ChipType => ChipType.BC547;
 		public string Name => "BC547";

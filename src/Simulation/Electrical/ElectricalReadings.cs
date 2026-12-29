@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 
 namespace DLS.Simulation.Electrical
@@ -29,10 +30,7 @@ namespace DLS.Simulation.Electrical
 				return [$"{FormatVoltage(voltage)}  {FormatCurrent(current)}"];
 			}
 
-			if (state[BC547Chip.DamagedIndex] != 0)
-			{
-				return ["DAMAGED: exceeded max. IC (100 mA), IB (200 mA) or power (500 mW)", "Resets when the base is no longer powered"];
-			}
+			if (state[BC547Chip.DamagedIndex] != 0) return GetDamageText(state);
 
 			float vb = ElectricalState.Read(state, BC547Chip.VoltagesIndex);
 			float vc = ElectricalState.Read(state, BC547Chip.VoltagesIndex + 1);
@@ -46,6 +44,35 @@ namespace DLS.Simulation.Electrical
 				$"IB {FormatCurrent(ib)}  IC {FormatCurrent(ic)}"
 			];
 		}
+
+		// Describes which of the limiting values have been exceeded, along with the voltages and currents at that moment
+		static string[] GetDamageText(uint[] state)
+		{
+			const string resetText = "Resets when the base is no longer powered";
+			uint cause = state[BC547Chip.DamagedIndex];
+			float vbe = ElectricalState.Read(state, BC547Chip.DamageVoltagesIndex);
+			float vce = ElectricalState.Read(state, BC547Chip.DamageVoltagesIndex + 1);
+			float ib = ElectricalState.Read(state, BC547Chip.DamageCurrentsIndex);
+			float ic = ElectricalState.Read(state, BC547Chip.DamageCurrentsIndex + 1);
+
+			List<string> lines = [];
+			AddIfExceeded(BC547Chip.CollectorCurrentExceeded, "COLLECTOR CURRENT", "IC", Math.Abs(ic), BC547Model.MaxCollectorCurrent, "A");
+			AddIfExceeded(BC547Chip.BaseCurrentExceeded, "BASE CURRENT", "IB", Math.Abs(ib), BC547Model.MaxBaseCurrent, "A");
+			AddIfExceeded(BC547Chip.PowerExceeded, "POWER", "P", BC547Model.Power(vbe, vce, ib, ic), BC547Model.MaxPower, "W");
+			if (lines.Count == 0) return ["DAMAGED", resetText];
+
+			lines.Add($"When damaged: VCE {FormatVoltage(vce)}  VBE {FormatVoltage(vbe)}  IC {FormatAmps(ic)}  IB {FormatAmps(ib)}");
+			lines.Add(resetText);
+			return [.. lines];
+
+			void AddIfExceeded(uint flag, string name, string symbol, double value, double max, string unit)
+			{
+				if ((cause & flag) == 0) return;
+				lines.Add($"DAMAGED: MAX. {name} EXCEEDED: {symbol} = {Format((float)value, "0.000")} {unit} (max. {Format((float)max, "0.0")} {unit})");
+			}
+		}
+
+		static string FormatAmps(float amps) => Format(amps, "0.000") + " A";
 
 		static string FormatVoltage(float volts) => Format(volts, "0.00") + " V";
 

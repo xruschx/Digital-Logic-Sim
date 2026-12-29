@@ -121,7 +121,7 @@ namespace DLS.Simulation.Electrical
 		public double Vbe, Vbc;
 		public double IterationVbe, IterationVbc;
 
-		bool isOverloaded;
+		uint exceededLimits; // see BC547Chip for the flags
 		int numOverloadedSteps;
 
 		// Resistance between emitter and ground, if the emitter is currently being pulled high by the base alone (otherwise zero)
@@ -137,8 +137,10 @@ namespace DLS.Simulation.Electrical
 
 			UpdateLeak(ve, ib, ic);
 
-			double power = ib * (vb - ve) + ic * (vc - ve);
-			isOverloaded = Math.Abs(ic) > BC547Model.MaxCollectorCurrent || Math.Abs(ib) > BC547Model.MaxBaseCurrent || power > BC547Model.MaxPower;
+			exceededLimits = 0;
+			if (Math.Abs(ic) > BC547Model.MaxCollectorCurrent) exceededLimits |= BC547Chip.CollectorCurrentExceeded;
+			if (Math.Abs(ib) > BC547Model.MaxBaseCurrent) exceededLimits |= BC547Chip.BaseCurrentExceeded;
+			if (BC547Model.Power(vb - ve, vc - ve, ib, ic) > BC547Model.MaxPower) exceededLimits |= BC547Chip.PowerExceeded;
 		}
 
 		// The base-emitter junction is a diode, so a signal at the base also reaches the emitter when the collector isn't supplying any current
@@ -175,11 +177,18 @@ namespace DLS.Simulation.Electrical
 		// Returns true if the transistor has just been damaged
 		public bool UpdateOverload()
 		{
-			numOverloadedSteps = isOverloaded ? numOverloadedSteps + 1 : 0;
+			numOverloadedSteps = exceededLimits != 0 ? numOverloadedSteps + 1 : 0;
 			if (numOverloadedSteps <= maxOverloadedSteps || IsDamaged) return false;
 
-			chip.InternalState[BC547Chip.DamagedIndex] = 1;
-			isOverloaded = false;
+			uint[] state = chip.InternalState;
+			double ve = ElectricalState.Read(state, BC547Chip.VoltagesIndex + 2);
+			double vbe = ElectricalState.Read(state, BC547Chip.VoltagesIndex) - ve;
+			double vce = ElectricalState.Read(state, BC547Chip.VoltagesIndex + 1) - ve;
+			ElectricalState.Store(state, BC547Chip.DamageVoltagesIndex, vbe, vce);
+			Array.Copy(state, BC547Chip.CurrentsIndex, state, BC547Chip.DamageCurrentsIndex, 2);
+
+			state[BC547Chip.DamagedIndex] = exceededLimits;
+			exceededLimits = 0;
 			return true;
 		}
 
@@ -195,7 +204,7 @@ namespace DLS.Simulation.Electrical
 		public void Repair()
 		{
 			chip.InternalState[BC547Chip.DamagedIndex] = 0;
-			isOverloaded = false;
+			exceededLimits = 0;
 			numOverloadedSteps = 0;
 		}
 	}
