@@ -20,6 +20,7 @@ namespace DLS.Graphics
 		static MenuScreen activeMenuScreen = MenuScreen.Main;
 		static PopupKind activePopup = PopupKind.None;
 		static AppSettings EditedAppSettings;
+		static int appliedResolutionIndex; // resolution option which was selected when settings were opened, or last applied
 
 		static readonly UIHandle ID_ProjectNameInput = new("MainMenu_ProjectNameInputField");
 		static readonly UIHandle ID_DisplayResolutionWheel = new("MainMenu_DisplayResolutionWheel");
@@ -332,6 +333,8 @@ namespace DLS.Graphics
 				}
 			}
 
+			appliedResolutionIndex = resolutionWheelState.index;
+
 			// Automatically set curr fullscreen mode
 			WheelSelectorState fullscreenWheelState = UI.GetWheelSelectorState(ID_FullscreenWheel);
 			for (int i = 0; i < FullScreenModes.Length; i++)
@@ -354,6 +357,7 @@ namespace DLS.Graphics
 			Vector2 wheelSize = new(16, 2.5f);
 			Vector2 pos = new(labelOriginLeft, UI.Centre.y + 4);
 			Bounds2D saveFolderPathBounds;
+			int selectedResolutionIndex;
 
 			using (UI.BeginDisabledScope(activePopup != PopupKind.None))
 			using (UI.BeginBoundsScope(true))
@@ -364,9 +368,9 @@ namespace DLS.Graphics
 				bool resEnabled = EditedAppSettings.fullscreenMode == FullScreenMode.Windowed;
 				UI.DrawText("Resolution", theme.FontRegular, theme.FontSizeRegular, pos, Anchor.CentreLeft, Color.white);
 				string[] resNames = resEnabled ? ResolutionNames : FullScreenResName;
-				int resIndex = UI.WheelSelector(ID_DisplayResolutionWheel, resNames, new Vector2(elementOriginRight, pos.y), wheelSize, theme.OptionsWheel, Anchor.CentreRight, enabled: resEnabled);
-				EditedAppSettings.ResolutionX = Resolutions[resIndex].x;
-				EditedAppSettings.ResolutionY = Resolutions[resIndex].y;
+				selectedResolutionIndex = UI.WheelSelector(ID_DisplayResolutionWheel, resNames, new Vector2(elementOriginRight, pos.y), wheelSize, theme.OptionsWheel, Anchor.CentreRight, enabled: resEnabled);
+				EditedAppSettings.ResolutionX = Resolutions[selectedResolutionIndex].x;
+				EditedAppSettings.ResolutionY = Resolutions[selectedResolutionIndex].y;
 
 				// -- Full screen --
 				pos += Vector2.down * 4;
@@ -416,7 +420,11 @@ namespace DLS.Graphics
 			}
 			else if (buttonIndex == 1)
 			{
-				Main.SaveAndApplyAppSettings(EditedAppSettings);
+				bool resolutionChanged = selectedResolutionIndex != appliedResolutionIndex && EditedAppSettings.fullscreenMode == FullScreenMode.Windowed;
+				bool modeChanged = EditedAppSettings.fullscreenMode != Screen.fullScreenMode;
+				bool isMaximizedMode = EditedAppSettings.fullscreenMode == FullScreenMode.MaximizedWindow; // maximize again if window was restored by user
+				Main.SaveAndApplyAppSettings(EditedAppSettings, resolutionChanged || modeChanged || isMaximizedMode);
+				appliedResolutionIndex = selectedResolutionIndex;
 			}
 		}
 

@@ -19,7 +19,6 @@ namespace DLS.DigitalLogicSim
 		readonly string startupProject;
 		readonly string startupChip;
 		AudioPlayer audioPlayer;
-		bool isMaximized;
 
 		public static Vector2Int DisplayResolution
 		{
@@ -51,7 +50,12 @@ namespace DLS.DigitalLogicSim
 			Window.Title = "Digital Logic Sim Evolution Mod";
 		}
 
-		public static void SetVSync(bool enabled) => instance.graphics.SynchronizeWithVerticalRetrace = enabled;
+		public static void SetVSync(bool enabled)
+		{
+			instance.graphics.SynchronizeWithVerticalRetrace = enabled;
+			// The above only takes effect once the display settings are applied, which would also reset the size of the window
+			_ = Sdl.SDL_GL_SetSwapInterval(enabled ? 1 : 0);
+		}
 
 		protected override void LoadContent()
 		{
@@ -133,10 +137,13 @@ namespace DLS.DigitalLogicSim
 
 		void ApplyResolution(int width, int height, FullScreenMode mode)
 		{
-			if (isMaximized && mode != FullScreenMode.MaximizedWindow)
+			// (note: the user can maximize or restore the window at any time)
+			if (Sdl.IsWindowMaximized(Window.Handle))
 			{
+				if (mode is FullScreenMode.MaximizedWindow && !graphics.IsFullScreen) return;
+
+				// Changing the size of a maximized window would leave it in a broken state (smaller, but still regarded as maximized)
 				Sdl.SDL_RestoreWindow(Window.Handle);
-				isMaximized = false;
 			}
 
 			// Make sure that window fits on the display (while preserving the aspect ratio)
@@ -160,7 +167,6 @@ namespace DLS.DigitalLogicSim
 			if (mode is FullScreenMode.MaximizedWindow)
 			{
 				Sdl.SDL_MaximizeWindow(Window.Handle);
-				isMaximized = true;
 			}
 
 			UpdateScreenSize();

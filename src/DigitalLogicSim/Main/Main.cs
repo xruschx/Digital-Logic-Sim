@@ -51,16 +51,19 @@ namespace DLS.DigitalLogicSim
 		}
 
 
-		public static void SaveAndApplyAppSettings(AppSettings newSettings)
+		// The window can be left as it is if the display settings haven't been changed (since the user may have resized it)
+		public static void SaveAndApplyAppSettings(AppSettings newSettings, bool updateWindow = true)
 		{
 			newSettings.PanKeys = newSettings.PanKeys.ValidOrDefault();
 			// Save new settings
 			ActiveAppSettings = newSettings;
 			Saver.SaveAppSettings(newSettings);
 			// Apply settings to app
+			DigitalLogicSimHost.SetVSync(newSettings.VSyncEnabled);
+			if (!updateWindow) return;
+
 			int width = newSettings.fullscreenMode is FullScreenMode.Windowed ? newSettings.ResolutionX : FullScreenResolution.x;
 			int height = newSettings.fullscreenMode is FullScreenMode.Windowed ? newSettings.ResolutionY : FullScreenResolution.y;
-			DigitalLogicSimHost.SetVSync(newSettings.VSyncEnabled);
 			Screen.SetResolution(width, height, newSettings.fullscreenMode);
 		}
 

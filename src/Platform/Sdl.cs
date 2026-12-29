@@ -14,6 +14,8 @@ namespace DLS.Platform
 		public const uint EventMouseButtonUp = 0x402;
 		public const uint EventMouseWheel = 0x403;
 
+		const uint WindowMaximizedFlag = 0x80;
+
 		[StructLayout(LayoutKind.Explicit, Size = 56)]
 		public struct Event
 		{
@@ -47,6 +49,8 @@ namespace DLS.Platform
 		[LibraryImport(Lib)] public static partial void SDL_GetWindowSize(IntPtr window, out int width, out int height);
 		[LibraryImport(Lib)] public static partial int SDL_GetWindowDisplayIndex(IntPtr window);
 		[LibraryImport(Lib)] public static partial int SDL_GetDisplayUsableBounds(int displayIndex, out Rect rect);
+		[LibraryImport(Lib)] private static partial uint SDL_GetWindowFlags(IntPtr window);
+		[LibraryImport(Lib)] public static partial int SDL_GL_SetSwapInterval(int interval);
 		[LibraryImport(Lib)] public static partial void SDL_MaximizeWindow(IntPtr window);
 		[LibraryImport(Lib)] public static partial void SDL_RestoreWindow(IntPtr window);
 		[LibraryImport(Lib)] public static partial void SDL_GetVersion(SysWMInfo* version);
@@ -61,6 +65,8 @@ namespace DLS.Platform
 			SDL_free(ptr);
 			return text;
 		}
+
+		public static bool IsWindowMaximized(IntPtr window) => (SDL_GetWindowFlags(window) & WindowMaximizedFlag) != 0;
 
 		public static void SetClipboardText(string text) => SDL_SetClipboardText(text ?? string.Empty);
 
