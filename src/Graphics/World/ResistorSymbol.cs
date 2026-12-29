@@ -33,9 +33,27 @@ namespace DLS.Graphics
 				pointsWorld[i] = resistor.Position + resistor.ApplyRotation(zigzag[i]);
 			}
 
-			Draw.Line(resistor.InputPins[0].GetWorldPos(), pointsWorld[0], lineThickness, resistor.Colour);
-			Draw.LinePath(pointsWorld, lineThickness, resistor.Colour);
-			Draw.Line(pointsWorld[^1], resistor.OutputPins[0].GetWorldPos(), lineThickness, resistor.Colour);
+			Vector2 start = resistor.InputPins[0].GetWorldPos();
+			Vector2 end = resistor.OutputPins[0].GetWorldPos();
+
+			if (HoverGlow.IsHighlighted(resistor))
+			{
+				// (ends before the pins, so that it doesn't cover the wires connected to them)
+				Vector2 inset = (end - start).normalized * HoverGlow.Size;
+				for (int i = 0; i < HoverGlow.NumSteps; i++)
+				{
+					DrawLines(start + inset, end - inset, lineThickness + HoverGlow.StepSize(i), HoverGlow.OpaqueStepColour(i));
+				}
+			}
+
+			DrawLines(start, end, lineThickness, HoverGlow.BodyColour(resistor, resistor.Colour));
+		}
+
+		static void DrawLines(Vector2 start, Vector2 end, float thickness, Color col)
+		{
+			Draw.Line(start, pointsWorld[0], thickness, col);
+			Draw.LinePath(pointsWorld, thickness, col);
+			Draw.Line(pointsWorld[^1], end, thickness, col);
 		}
 
 		public static void DrawValue(SubChipInstance resistor)

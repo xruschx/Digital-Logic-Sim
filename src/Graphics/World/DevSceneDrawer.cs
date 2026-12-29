@@ -34,6 +34,8 @@ namespace DLS.Graphics
 			controller = Project.ActiveProject.controller;
 			canEditViewedChip = Project.ActiveProject.CanEditViewedChip;
 
+			HoverGlow.SetHighlightedElement(GetElementToHighlight());
+
 			DrawWires();
 			DrawWireEditPoints(controller.wireToEdit);
 
@@ -58,6 +60,21 @@ namespace DLS.Graphics
 			{
 				Draw.Quad(controller.SelectionBoxCentre, controller.SelectionBoxSize, ActiveTheme.SelectionBoxCol);
 			}
+
+			HoverGlow.SetHighlightedElement(null); // (chips are also drawn in the customization menu)
+		}
+
+		// Chip or dev pin under the mouse. This is only known once everything has been drawn, so the element from the previous frame is used.
+		// (wires, and the pins of chips, have their own highlighting)
+		static IInteractable GetElementToHighlight()
+		{
+			return CanHighlightElements() ? InteractionState.ElementUnderMousePrevFrame as IMoveable : null;
+		}
+
+		static bool CanHighlightElements()
+		{
+			bool busy = controller.IsPlacingOrMovingElementOrCreatingWire || controller.IsCreatingSelectionBox;
+			return !busy && !InteractionState.MouseIsOverUI && !UIDrawer.InInputBlockingMenu();
 		}
 
 		static void DrawWires()
@@ -317,6 +334,7 @@ namespace DLS.Graphics
 
 		static void DrawTransistor(SubChipInstance transistor)
 		{
+			if (HoverGlow.IsHighlighted(transistor)) TransistorSymbol.DrawGlow(transistor.Position);
 			TransistorSymbol.DrawLeads(transistor.Position);
 
 			foreach (PinInstance pin in transistor.AllPins)
@@ -324,7 +342,7 @@ namespace DLS.Graphics
 				DrawPin(pin);
 			}
 
-			TransistorSymbol.DrawBody(transistor.Position, transistor.Colour);
+			TransistorSymbol.DrawBody(transistor);
 			if (transistor.HasBaseResistorWarning) TransistorSymbol.DrawWarning(transistor.Position);
 			if (transistor.IsDamaged) Draw.Image(ImageType.DamageIcon, transistor.Position + TransistorSymbol.DamageIconOffset, TransistorSymbol.DamageIconSize);
 
@@ -368,6 +386,7 @@ namespace DLS.Graphics
 
 		static void DrawLed(LedInstance led)
 		{
+			if (HoverGlow.IsHighlighted(led)) LedSymbol.DrawGlow(led);
 			LedSymbol.DrawLeads(led);
 
 			foreach (PinInstance pin in led.AllPins)
@@ -387,6 +406,7 @@ namespace DLS.Graphics
 
 		static void DrawLogicGate(SubChipInstance gate)
 		{
+			if (HoverGlow.IsHighlighted(gate)) LogicGateSymbol.DrawGlow(gate);
 			LogicGateSymbol.DrawLeads(gate);
 
 			foreach (PinInstance pin in gate.AllPins)
@@ -478,6 +498,7 @@ namespace DLS.Graphics
 			Color textColLowSat = useBlackText ? ColHelper.Darken(chipCol, 0.5f) : ColHelper.Brighten(chipCol, 0.25f);
 			nameTextCol = Color.Lerp(textColLowSat, nameTextCol, Mathf.InverseLerp(0, 0.1f, sat));
 
+			if (HoverGlow.IsHighlighted(subchip)) HoverGlow.DrawAroundBox(pos, desc.Size + Vector2.one * ChipOutlineWidth);
 
 			// Draw pins
 			for (int i = 0; i < subchip.AllPins.Length; i++)
@@ -491,7 +512,7 @@ namespace DLS.Graphics
 
 			// Draw outline and body
 			Draw.Quad(pos, desc.Size + Vector2.one * ChipOutlineWidth, outlineCol);
-			Draw.Quad(pos, desc.Size, chipCol);
+			Draw.Quad(pos, desc.Size, HoverGlow.BodyColour(subchip, chipCol));
 
 			// Mouse over detection
 			if (InputHelper.MouseInsideBounds_World(pos, desc.Size))
@@ -798,6 +819,11 @@ namespace DLS.Graphics
 
 		public static void Draw1BitDevPin(DevPinInstance devPin)
 		{
+			if (HoverGlow.IsHighlighted(devPin) || MouseIsOverStateDisplay(devPin.PointIsInStateIndicatorBounds(InputHelper.MousePosWorld)))
+			{
+				HoverGlow.DrawAroundCircle(devPin.StateDisplayPosition, DevPinStateDisplayRadius + DevPinStateDisplayOutline);
+			}
+
 			// Line between state display and pin
 			Draw.Line(devPin.StateDisplayPosition, devPin.PinPosition, 0.03f, Color.black);
 
@@ -825,8 +851,16 @@ namespace DLS.Graphics
 			DrawPinHandle(devPin, devPin.HandlePosition, devPin.GetHandleSize());
 		}
 
+		// Not registered as the element under the mouse, since clicking on the state display doesn't select the pin
+		static bool MouseIsOverStateDisplay(bool mouseInBounds) => mouseInBounds && CanHighlightElements();
+
 		public static void DrawMultiBitDevPin(DevPinInstance devPin)
 		{
+			if (HoverGlow.IsHighlighted(devPin) || MouseIsOverStateDisplay(InputHelper.MouseInsideBounds_World(devPin.StateDisplayPosition, devPin.StateGridSize)))
+			{
+				HoverGlow.DrawAroundBox(devPin.StateDisplayPosition, devPin.StateGridSize);
+			}
+
 			// Line between state display and pin
 			Draw.Line(devPin.StateDisplayPosition, devPin.PinPosition, 0.03f, Color.black);
 

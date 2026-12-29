@@ -46,6 +46,8 @@ namespace DLS.Graphics
 			Draw.Line(led.OutputPins[0].GetWorldPos(), ToWorld(led, new Vector2(radius, 0)), lineThickness, lineCol);
 		}
 
+		public static void DrawGlow(SubChipInstance led) => HoverGlow.DrawAroundCircle(led.Position, radius);
+
 		public static void DrawBody(LedInstance led)
 		{
 			float brightness = led.IsDamaged ? 0 : led.Brightness;
@@ -60,7 +62,7 @@ namespace DLS.Graphics
 			}
 
 			Draw.Point(led.Position, radius, lineCol);
-			Draw.Point(led.Position, radius - outlineThickness, bodyCol);
+			Draw.Point(led.Position, radius - outlineThickness, HoverGlow.BodyColour(led, bodyCol));
 
 			// Bright spot in the middle
 			Color centreCol = Color.Lerp(litCol, Color.white, 0.75f);

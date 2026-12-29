@@ -73,8 +73,9 @@ namespace DLS.Graphics
 		public static void DrawBoard(SubChipInstance module)
 		{
 			Vector2 pos = module.Position;
+			if (HoverGlow.IsHighlighted(module)) HoverGlow.DrawAroundBox(pos, module.Size + Vector2.one * ChipOutlineWidth);
 			DrawRoundedQuad(pos, module.Size + Vector2.one * ChipOutlineWidth, cornerRadius + ChipOutlineWidth / 2, outlineCol);
-			DrawRoundedQuad(pos, module.Size, cornerRadius, module.Colour);
+			DrawRoundedQuad(pos, module.Size, cornerRadius, HoverGlow.BodyColour(module, module.Colour));
 
 			for (int i = 0; i < 4; i++)
 			{

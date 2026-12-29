@@ -42,22 +42,54 @@ namespace DLS.Graphics
 
 		public static void DrawBody(SubChipInstance chip)
 		{
-			if (chip.ChipType == ChipType.VCC) DrawVCC(chip);
-			else DrawGND(chip);
+			if (HoverGlow.IsHighlighted(chip))
+			{
+				// (ends before the pin, so that it doesn't cover the wires connected to it)
+				for (int i = 0; i < HoverGlow.NumSteps; i++)
+				{
+					DrawLines(chip, pinDst - HoverGlow.Size, lineThickness + HoverGlow.StepSize(i), HoverGlow.OpaqueStepColour(i));
+				}
+			}
+
+			DrawLines(chip, pinDst, lineThickness, HoverGlow.BodyColour(chip, chip.Colour));
+			if (chip.ChipType == ChipType.VCC) DrawVCCText(chip);
 		}
 
-		static void DrawVCC(SubChipInstance chip)
+		static void DrawLines(SubChipInstance chip, float leadLength, float thickness, Color col)
 		{
-			Vector2 left = new(-triangleHalfWidth, triangleBaseY);
-			Vector2 right = new(triangleHalfWidth, triangleBaseY);
-			Vector2 tip = new(0, triangleTipY);
+			Vector2 leadEnd = PinDir(chip.ChipType) * leadLength;
 
-			DrawLine(chip, PinPos(ChipType.VCC), new Vector2(0, triangleBaseY));
-			DrawLine(chip, left, right);
-			DrawLine(chip, left, tip);
-			DrawLine(chip, right, tip);
+			if (chip.ChipType == ChipType.VCC)
+			{
+				Vector2 left = new(-triangleHalfWidth, triangleBaseY);
+				Vector2 right = new(triangleHalfWidth, triangleBaseY);
+				Vector2 tip = new(0, triangleTipY);
 
-			// Two lines of text, which always stay upright, next to the tip of the triangle
+				DrawLine(leadEnd, new Vector2(0, triangleBaseY));
+				DrawLine(left, right);
+				DrawLine(left, tip);
+				DrawLine(right, tip);
+			}
+			else
+			{
+				DrawLine(leadEnd, new Vector2(0, firstBarY));
+
+				for (int i = 0; i < barHalfWidths.Length; i++)
+				{
+					float y = firstBarY - barSpacing * i;
+					DrawLine(new Vector2(-barHalfWidths[i], y), new Vector2(barHalfWidths[i], y));
+				}
+			}
+
+			void DrawLine(Vector2 a, Vector2 b)
+			{
+				Draw.Line(chip.Position + chip.ApplyRotation(a), chip.Position + chip.ApplyRotation(b), thickness, col);
+			}
+		}
+
+		// Two lines of text, which always stay upright, next to the tip of the triangle
+		static void DrawVCCText(SubChipInstance chip)
+		{
 			Vector2 tipDir = chip.ApplyRotation(Vector2.up);
 			Anchor anchor = chip.Rotation switch
 			{
@@ -69,22 +101,6 @@ namespace DLS.Graphics
 			Vector2 lineOffset = Vector2.up * (textLineSpacing / 2);
 			Draw.Text(FontBold, "Vcc", textHeight, textPos + lineOffset, anchor, Color.white);
 			Draw.Text(FontBold, supplyVoltageText, textHeight, textPos - lineOffset, anchor, Color.white);
-		}
-
-		static void DrawGND(SubChipInstance chip)
-		{
-			DrawLine(chip, PinPos(ChipType.GND), new Vector2(0, firstBarY));
-
-			for (int i = 0; i < barHalfWidths.Length; i++)
-			{
-				float y = firstBarY - barSpacing * i;
-				DrawLine(chip, new Vector2(-barHalfWidths[i], y), new Vector2(barHalfWidths[i], y));
-			}
-		}
-
-		static void DrawLine(SubChipInstance chip, Vector2 a, Vector2 b)
-		{
-			Draw.Line(chip.Position + chip.ApplyRotation(a), chip.Position + chip.ApplyRotation(b), lineThickness, chip.Colour);
 		}
 	}
 }

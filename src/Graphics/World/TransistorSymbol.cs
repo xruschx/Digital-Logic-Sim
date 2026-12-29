@@ -64,12 +64,16 @@ namespace DLS.Graphics
 			DrawLine(centre, new Vector2(leadX, -pinDst), new Vector2(leadX, -bendY), lineCol);
 		}
 
-		public static void DrawBody(Vector2 centre, Color bodyCol)
+		public static void DrawGlow(Vector2 centre) => HoverGlow.DrawAroundCircle(centre, radius);
+
+		public static void DrawBody(SubChipInstance transistor)
 		{
+			Vector2 centre = transistor.Position;
+			Color bodyCol = transistor.Colour;
 			Color symbolCol = ColHelper.ShouldUseBlackText(bodyCol) ? lineCol : lineColOnDarkBody;
 
 			Draw.Point(centre, radius, lineCol);
-			Draw.Point(centre, radius - outlineThickness, bodyCol);
+			Draw.Point(centre, radius - outlineThickness, HoverGlow.BodyColour(transistor, bodyCol));
 
 			// Base
 			DrawLine(centre, new Vector2(-innerEndX, 0), new Vector2(barX, 0), symbolCol);

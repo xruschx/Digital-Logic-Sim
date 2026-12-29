@@ -30,6 +30,8 @@ namespace DLS.Graphics
 
 		static readonly Color lineCol = new(0.13f, 0.14f, 0.15f);
 
+		static readonly Vector2 bubblePos = new(right + bubbleRadius, 0);
+
 		// Outlines of the different bodies (all points must be visible from the centre)
 		static readonly Vector2[] andBody = CreateAndBody();
 		static readonly Vector2[] orBody = CreateOrBody();
@@ -50,40 +52,58 @@ namespace DLS.Graphics
 		public static void DrawBody(SubChipInstance gate)
 		{
 			Vector2 centre = gate.Position;
-			Vector2[] body = gate.ChipType switch
-			{
-				ChipType.And or ChipType.Nand => andBody,
-				ChipType.Not => notBody,
-				_ => orBody
-			};
+			Vector2[] body = GetBody(gate.ChipType);
+			Color bodyCol = HoverGlow.BodyColour(gate, gate.Colour);
 
 			for (int i = 0; i < body.Length; i++)
 			{
-				Draw.Triangle(centre, centre + body[i], centre + body[(i + 1) % body.Length], gate.Colour);
+				Draw.Triangle(centre, centre + body[i], centre + body[(i + 1) % body.Length], bodyCol);
 			}
 
+			DrawOutline(gate, lineThickness, lineCol);
+			if (HasBubble(gate.ChipType)) Draw.Point(centre + bubblePos, bubbleRadius - lineThickness, Color.white);
+
+			DrawLetters(gate);
+		}
+
+		public static void DrawGlow(SubChipInstance gate)
+		{
+			for (int i = 0; i < HoverGlow.NumSteps; i++)
+			{
+				DrawOutline(gate, lineThickness + HoverGlow.StepSize(i), HoverGlow.OpaqueStepColour(i));
+			}
+		}
+
+		// Outline of the body, as well as the additional curve and the bubble (if it has them)
+		static void DrawOutline(SubChipInstance gate, float thickness, Color col)
+		{
+			Vector2 centre = gate.Position;
+			Vector2[] body = GetBody(gate.ChipType);
+
 			for (int i = 0; i < body.Length; i++)
 			{
-				Draw.Line(centre + body[i], centre + body[(i + 1) % body.Length], lineThickness, lineCol);
+				Draw.Line(centre + body[i], centre + body[(i + 1) % body.Length], thickness, col);
 			}
 
 			if (IsXorType(gate.ChipType))
 			{
 				for (int i = 0; i < curveResolution; i++)
 				{
-					Draw.Line(centre + BackCurvePoint(i) + Vector2.left * xorGap, centre + BackCurvePoint(i + 1) + Vector2.left * xorGap, lineThickness, lineCol);
+					Draw.Line(centre + BackCurvePoint(i) + Vector2.left * xorGap, centre + BackCurvePoint(i + 1) + Vector2.left * xorGap, thickness, col);
 				}
 			}
 
-			if (gate.ChipType is ChipType.Nand or ChipType.Not or ChipType.Nor or ChipType.Xnor)
-			{
-				Vector2 bubbleCentre = centre + new Vector2(right + bubbleRadius, 0);
-				Draw.Point(bubbleCentre, bubbleRadius + lineThickness, lineCol);
-				Draw.Point(bubbleCentre, bubbleRadius - lineThickness, Color.white);
-			}
-
-			DrawLetters(gate);
+			if (HasBubble(gate.ChipType)) Draw.Point(centre + bubblePos, bubbleRadius + thickness, col);
 		}
+
+		static Vector2[] GetBody(ChipType type) => type switch
+		{
+			ChipType.And or ChipType.Nand => andBody,
+			ChipType.Not => notBody,
+			_ => orBody
+		};
+
+		static bool HasBubble(ChipType type) => type is ChipType.Nand or ChipType.Not or ChipType.Nor or ChipType.Xnor;
 
 		// Letters are above the leads, except for the bottom input (where it is below, so that there's enough space between them)
 		static void DrawLetters(SubChipInstance gate)
