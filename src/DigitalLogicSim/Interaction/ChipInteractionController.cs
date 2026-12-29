@@ -63,6 +63,22 @@ namespace DLS.DigitalLogicSim
 			HandleMouseInput();
 		}
 
+		// Is a wire connected to the given pin? (including wires of elements that are currently being duplicated)
+		public bool HasConnectedWire(PinInstance pin)
+		{
+			return IsConnected(ActiveDevChip.Wires) || IsConnected(DuplicatedWires);
+
+			bool IsConnected(List<WireInstance> wires)
+			{
+				foreach (WireInstance wire in wires)
+				{
+					if (wire.SourcePin == pin || wire.TargetPin == pin) return true;
+				}
+
+				return false;
+			}
+		}
+
 		// Don't allow interaction with wire that's currently being placed (this would allow it to try to connect to itself for example...)
 		public bool CanInteractWithWire(WireInstance wire) => CanInteract && wire != WireToPlace;
 

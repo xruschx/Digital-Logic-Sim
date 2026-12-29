@@ -999,7 +999,7 @@ namespace DLS.Graphics
 				pinCol = ActiveTheme.PinInvalidCol;
 			}
 
-			if (pin.IsLcdPin) LcdModule.DrawPin(pinPos, pinCol == ActiveTheme.PinCol ? Color.white : pinCol);
+			if (pin.IsLcdPin) LcdModule.DrawPin(pinPos, controller.HasConnectedWire(pin), mouseOverPin && canInteract ? pinCol : null);
 			else Draw.Point(pinPos, PinRadius, pinCol);
 		}
 

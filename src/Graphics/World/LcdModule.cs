@@ -23,7 +23,7 @@ namespace DLS.Graphics
 
 		// ---- Pins ----
 		const float pinSpacing = GridSize * 2;
-		const float pinInsetY = GridSize * 1.5f;
+		const float pinInsetY = PinRadius + 0.015f; // as close as possible to the edge of the board
 		const float firstInputX = GridSize * 5;
 		const float firstOutputX = GridSize * 43;
 		const int firstInputID = 3;
@@ -93,8 +93,10 @@ namespace DLS.Graphics
 			}
 		}
 
-		public static void DrawPin(Vector2 pos, Color holeCol)
+		// Hole is filled in if a wire is connected to the pin. (Highlight colour is null if the mouse is not over the pin)
+		public static void DrawPin(Vector2 pos, bool isConnected, Color? highlightCol)
 		{
+			Color holeCol = highlightCol ?? (isConnected ? Color.black : Color.white);
 			Draw.Point(pos, PinRadius, pinRingCol);
 			Draw.Point(pos, pinHoleRadius, holeCol);
 		}
