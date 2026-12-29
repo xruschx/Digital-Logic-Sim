@@ -19,7 +19,7 @@ namespace DLS.Simulation
 
 		public ChipType ChipType => ChipType.Resistor;
 		public string Name => "RESISTOR";
-		public string Summary => "Resistor (1 ohm to 10M)";
+		public string Summary => "Resistor (1 to 10M [ohm])";
 		public int NumPlayerSetValues => 1; // resistance
 
 		public ChipDescription CreateDescription()

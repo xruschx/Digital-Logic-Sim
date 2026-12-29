@@ -245,16 +245,36 @@ namespace DLS.Graphics
 			if (sim == null) return;
 
 			float top = chip.ChipType == ChipType.Resistor && !chip.IsSideways ? chip.Position.y + ResistorSymbol.ValueTop : chip.BoundingBox.Top;
-			Vector2 pos = new(chip.Position.x, top + 0.175f);
 			string[] lines = ElectricalReadings.GetText(sim);
+			Vector2[] sizes = new Vector2[lines.Length];
+			Vector2 totalSize = Vector2.zero;
 
-			// Draw from bottom to top
-			for (int i = lines.Length - 1; i >= 0; i--)
+			for (int i = 0; i < lines.Length; i++)
 			{
-				Vector2 size = Draw.CalculateTextBoundsSize(lines[i], FontSizePinLabel, FontBold) + LabelBackgroundPadding;
-				Draw.Quad(pos, size, ActiveTheme.PinLabelCol);
-				Draw.Text(FontBold, lines[i], FontSizePinLabel, pos, Anchor.TextFirstLineCentre, Color.white);
-				pos += Vector2.up * size.y;
+				sizes[i] = Draw.CalculateTextBoundsSize(lines[i], FontSizePinLabel, FontBold) + LabelBackgroundPadding;
+				totalSize = new Vector2(Mathf.Max(totalSize.x, sizes[i].x), totalSize.y + sizes[i].y);
+			}
+
+			// Shrink the text if it's too large for the visible region (when zoomed in)
+			const float distanceFromChip = 0.03f;
+			Bounds2D view = CameraController.GetVisibleWorldBounds();
+			float scale = Mathf.Min(1, Mathf.Min(view.Width / totalSize.x, view.Height / totalSize.y));
+			totalSize *= scale;
+
+			// Draw above the chip, or below it if there isn't enough space above
+			float textTop = top + distanceFromChip + totalSize.y;
+			float textTopBelowChip = chip.BoundingBox.Bottom - distanceFromChip;
+			if (textTop > view.Top && textTopBelowChip - totalSize.y >= view.Bottom) textTop = textTopBelowChip;
+			textTop = Mathf.Max(Mathf.Min(textTop, view.Top), view.Bottom + totalSize.y);
+
+			for (int i = 0; i < lines.Length; i++)
+			{
+				Vector2 size = sizes[i] * scale;
+				float centreX = Mathf.Max(Mathf.Min(chip.Position.x, view.Right - size.x / 2), view.Left + size.x / 2);
+				Vector2 centre = new(centreX, textTop - size.y / 2);
+				Draw.Quad(centre, size, ActiveTheme.PinLabelCol);
+				Draw.Text(FontBold, lines[i], FontSizePinLabel * scale, centre, Anchor.TextFirstLineCentre, Color.white);
+				textTop -= size.y;
 			}
 		}
 

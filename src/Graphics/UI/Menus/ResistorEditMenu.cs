@@ -27,7 +27,7 @@ namespace DLS.Graphics
 
 			using (UI.BeginBoundsScope(true))
 			{
-				UI.DrawText("Resistance (ohms)", theme.FontBold, theme.FontSizeRegular, pos, Anchor.TextCentre, Color.white * 0.8f);
+				UI.DrawText("Resistance [ohm]", theme.FontBold, theme.FontSizeRegular, pos, Anchor.TextCentre, Color.white * 0.8f);
 
 				InputFieldTheme inputFieldTheme = theme.ChipNameInputField;
 				inputFieldTheme.fontSize = theme.FontSizeRegular;

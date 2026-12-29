@@ -95,13 +95,13 @@ namespace DLS.Simulation.Electrical
 		}
 
 		static string FormatExceededLimit(string name, string symbol, double value, double max, string unit) =>
-			$"DAMAGED: MAX. {name} EXCEEDED: {symbol} = {Format((float)value, "0.000")} {unit} (max. {Format((float)max, "0.0#")} {unit})";
+			$"DAMAGED: MAX. {name} EXCEEDED: {symbol} = {Format((float)value, "0.000")} [{unit}] (max. {Format((float)max, "0.0#")} [{unit}])";
 
-		static string FormatAmps(float amps) => Format(amps, "0.000") + " A";
+		static string FormatAmps(float amps) => Format(amps, "0.000") + " [A]";
 
-		static string FormatVoltage(float volts) => Format(volts, "0.00") + " V";
+		static string FormatVoltage(float volts) => Format(volts, "0.00") + " [V]";
 
-		static string FormatCurrent(float amps) => Math.Abs(amps) < 1e-3f ? Format(amps * 1e6f, "0.0") + " uA" : Format(amps * 1e3f, "0.00") + " mA";
+		static string FormatCurrent(float amps) => Math.Abs(amps) < 1e-3f ? Format(amps * 1e6f, "0.0") + " [uA]" : Format(amps * 1e3f, "0.00") + " [mA]";
 
 		static string Format(float value, string format)
 		{

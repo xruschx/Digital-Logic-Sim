@@ -27,7 +27,7 @@ namespace DLS.Graphics
 		const float firstBarY = -0.02f;
 		const float barSpacing = 0.085f;
 
-		static readonly string supplyVoltageText = $"+{Net.SupplyVoltage}V";
+		static readonly string supplyVoltageText = $"+{Net.SupplyVoltage} [V]";
 		static readonly float[] barHalfWidths = [0.17f, 0.11f, 0.05f];
 		public static readonly Color DefaultColour = new(0.95f, 0.97f, 0.98f);
 

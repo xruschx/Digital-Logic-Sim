@@ -206,6 +206,16 @@ namespace DLS.DigitalLogicSim
 			camera.orthographicSize = activeView.OrthoSize;
 		}
 
+		// Region of the world which is currently visible (excluding the parts covered by the bottom bar and sidebar)
+		public static Bounds2D GetVisibleWorldBounds()
+		{
+			Vector2 halfSize = new(activeView.OrthoSize * Camera.aspect, activeView.OrthoSize);
+			float worldUnitsPerUIUnit = halfSize.x * 2 / UI.Width;
+			Vector2 min = activeView.Pos - halfSize + Vector2.up * (BottomBarUI.Height * worldUnitsPerUIUnit);
+			Vector2 max = activeView.Pos + halfSize + Vector2.left * (SidebarUI.Width * worldUnitsPerUIUnit);
+			return new Bounds2D(min, max);
+		}
+
 		static ViewState GetActiveViewState()
 		{
 			ViewState activeOld = activeView;
