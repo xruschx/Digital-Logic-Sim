@@ -27,14 +27,16 @@ namespace Seb.Vis.Internal
 			return quad;
 		}
 
-		public void Flush(Effect effect)
+		public void Flush(Effect effect) => Flush(effect, BlendState.NonPremultiplied, SamplerState.PointClamp);
+
+		public void Flush(Effect effect, BlendState blendState, SamplerState samplerState)
 		{
 			if (numVertices == 0) return;
 
-			device.BlendState = BlendState.NonPremultiplied;
+			device.BlendState = blendState;
 			device.DepthStencilState = DepthStencilState.None;
 			device.RasterizerState = RasterizerState.CullNone;
-			device.SamplerStates[0] = SamplerState.PointClamp;
+			device.SamplerStates[0] = samplerState;
 			effect.CurrentTechnique.Passes[0].Apply();
 
 			int numQuads = numVertices / 4;

@@ -326,7 +326,7 @@ namespace DLS.Graphics
 
 			TransistorSymbol.DrawBody(transistor.Position, transistor.Colour);
 			if (transistor.HasBaseResistorWarning) TransistorSymbol.DrawWarning(transistor.Position);
-			if (transistor.IsDamaged) DamageIcon.Draw(transistor.Position + TransistorSymbol.DamageIconOffset, TransistorSymbol.DamageIconSize);
+			if (transistor.IsDamaged) Draw.Image(ImageType.DamageIcon, transistor.Position + TransistorSymbol.DamageIconOffset, TransistorSymbol.DamageIconSize);
 
 			// Mouse over detection
 			bool mouseOver = !InteractionState.MouseIsOverUI && TransistorSymbol.ContainsPoint(transistor, InputHelper.MousePosWorld);
@@ -376,7 +376,7 @@ namespace DLS.Graphics
 			}
 
 			LedSymbol.DrawBody(led);
-			if (led.IsDamaged) DamageIcon.Draw(led.Position + LedSymbol.DamageIconOffset, LedSymbol.DamageIconSize);
+			if (led.IsDamaged) Draw.Image(ImageType.DamageIcon, led.Position + LedSymbol.DamageIconOffset, LedSymbol.DamageIconSize);
 
 			// Mouse over detection
 			if (InputHelper.MouseInsideBounds_World(led.Position, led.Size) && InteractionState.PinUnderMouse?.parent != led)

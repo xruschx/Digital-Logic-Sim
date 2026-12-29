@@ -13,6 +13,7 @@ namespace Seb.Vis
 	public static partial class Draw
 	{
 		static ShapeDrawer shapeDrawer;
+		static ImageDrawer imageDrawer;
 		static TextDrawer textDrawer;
 		static FontData[] defaultFontsData;
 
@@ -29,6 +30,7 @@ namespace Seb.Vis
 
 			defaultFontsData ??= LoadDefaultFonts();
 			shapeDrawer = new ShapeDrawer(device);
+			imageDrawer = new ImageDrawer(device);
 			textDrawer = new TextDrawer(device);
 
 			// Set active mask to 'infinite' bounds. Note: dividing by 2 so that translating layer doesn't cause immediate over/underflow
@@ -41,6 +43,7 @@ namespace Seb.Vis
 		{
 			layers.Clear();
 			shapeDrawer.BeginFrame();
+			imageDrawer.BeginFrame();
 			textDrawer.BeginFrame();
 		}
 
@@ -48,11 +51,13 @@ namespace Seb.Vis
 		public static void Render()
 		{
 			shapeDrawer.BeginRender();
+			imageDrawer.BeginRender();
 			textDrawer.BeginRender();
 
 			for (int i = 0; i < layers.Count; i++)
 			{
 				shapeDrawer.DrawNextLayer();
+				imageDrawer.DrawNextLayer();
 				textDrawer.DrawNextLayer();
 			}
 		}
@@ -60,8 +65,10 @@ namespace Seb.Vis
 		public static void Release()
 		{
 			shapeDrawer?.Release();
+			imageDrawer?.Release();
 			textDrawer?.Release();
 			shapeDrawer = null;
+			imageDrawer = null;
 			textDrawer = null;
 			layers.Clear();
 		}

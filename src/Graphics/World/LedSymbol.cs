@@ -76,11 +76,11 @@ namespace DLS.Graphics
 			DrawLine(led, new Vector2(diodeHalfWidth, -diodeHalfHeight), new Vector2(diodeHalfWidth, diodeHalfHeight), symbolCol);
 			Draw.Triangle(ToWorld(led, new Vector2(diodeHalfWidth, 0)), ToWorld(led, new Vector2(-diodeHalfWidth, -diodeHalfHeight)), ToWorld(led, new Vector2(-diodeHalfWidth, diodeHalfHeight)), symbolCol);
 
-			// Light
+			// Light (not drawn for damaged leds, since the arrows would stick out from behind the damage icon)
 			Color arrowCol = Color.Lerp(arrowColOff, litCol, brightness > 0.02f ? 1 : 0);
 			Vector2 dir = new Vector2(1, 1).normalized;
 			Vector2 perp = new(dir.y, -dir.x);
-			for (int i = 0; i < 2; i++)
+			for (int i = 0; i < 2 && !led.IsDamaged; i++)
 			{
 				Vector2 start = dir * (radius + 0.04f) + perp * (arrowSpacing * (i - 0.5f));
 				Vector2 tip = start + dir * arrowLength;

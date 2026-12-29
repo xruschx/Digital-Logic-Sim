@@ -9,12 +9,13 @@ namespace Seb.Vis
 	// (Partial) Draw class: contains the public drawing functions
 	public static partial class Draw
 	{
-		// Start a new layer. Within each layer, shapes are drawn first, followed by text.
-		// So, if shapes need to appear on top of some text, a new layer must be started.
+		// Start a new layer. Within each layer, shapes are drawn first, followed by images, and then text.
+		// So, if shapes need to appear on top of some images or text, a new layer must be started.
 		public static void StartLayer(Vector2 offset, float scale, bool useScreenSpace)
 		{
 			LayerInfo layerInfo = new(offset, scale, useScreenSpace);
 			shapeDrawer.StartNewLayer(layerInfo);
+			imageDrawer.StartNewLayer(layerInfo);
 			textDrawer.StartNewLayer(layerInfo);
 			layers.Push(layerInfo);
 		}
@@ -152,6 +153,14 @@ namespace Seb.Vis
 
 			ShapeData data = ShapeData.CreateQuad(centre, size, col, activeMaskMin, activeMaskMax);
 			shapeDrawer.AddToLayer(data);
+		}
+
+		// Width is determined by the aspect ratio of the image. Note: masks are not supported.
+		public static void Image(ImageType image, Vector2 centre, float height)
+		{
+			if (height <= 0) return;
+
+			imageDrawer.AddToLayer(new ImageDrawData(image, centre, height));
 		}
 
 		public static void Line(Vector2 a, Vector2 b, float thickness, Color col, float t = 1)
