@@ -10,13 +10,13 @@ namespace DLS.Graphics
 	// Positions are relative to the centre of the circle, with the anode on the left (unless rotated).
 	public static class LedSymbol
 	{
-		const float radius = GridSize * 2;
+		const float radius = GridSize * 2.5f;
 		const float outlineThickness = 0.02f;
 		const float lineThickness = 0.014f; // distance from centre of line to its edge
 
 		// Triangle and bar of the diode
-		const float diodeHalfWidth = 0.09f;
-		const float diodeHalfHeight = 0.11f;
+		const float diodeHalfWidth = 0.11f;
+		const float diodeHalfHeight = 0.135f;
 		const float innerEndX = radius - outlineThickness - lineThickness; // where the lines end within the circle
 
 		// Arrows representing the emitted light
@@ -27,14 +27,14 @@ namespace DLS.Graphics
 
 		// Letters next to the leads
 		const float fontSizePinLetter = 0.16f;
-		const float letterDst = 0.37f;
+		const float letterDst = 0.46f;
 		const float letterOffset = 0.11f;
 
 		const int numGlowSteps = 6;
 		const float glowSize = 0.4f; // distance by which the glow extends past the circle (at full brightness)
 
-		public const float DamageIconSize = 0.45f;
-		public static readonly Vector2 DamageIconOffset = new(0.21f, -0.21f);
+		public const float DamageIconSize = 0.5f;
+		public static readonly Vector2 DamageIconOffset = new(0.26f, -0.26f);
 
 		static readonly Color lineCol = new(0.13f, 0.14f, 0.15f);
 		static readonly Color arrowColOff = new(0.6f, 0.62f, 0.64f);

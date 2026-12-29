@@ -29,7 +29,7 @@ namespace DLS.Simulation
 
 		public ChipDescription CreateDescription()
 		{
-			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 8), GridSize * 4);
+			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 10), GridSize * 5);
 
 			PinDescription[] inputPins = [CreatePinDescription("ANODE (+)", 0)];
 			PinDescription[] outputPins = [CreatePinDescription("CATHODE (-)", 1)];

@@ -13,18 +13,18 @@ namespace DLS.Graphics
 		const float lineThickness = 0.014f; // distance from centre of line to its edge
 
 		// Body of the gate (without the bubble)
-		const float left = -0.28f;
-		const float right = 0.25f;
-		const float halfHeight = GridSize * 2;
-		const float notHalfHeight = 0.21f;
-		const float backCurveDepth = 0.09f; // distance by which the back of OR-type gates curves inwards
-		const float xorGap = 0.07f; // distance between the two curves at the back of XOR-type gates
-		const float bubbleRadius = 0.05f;
+		const float left = -0.36f;
+		const float right = 0.34f;
+		const float halfHeight = 0.36f;
+		const float notHalfHeight = 0.3f;
+		const float backCurveDepth = 0.12f; // distance by which the back of OR-type gates curves inwards
+		const float xorGap = 0.085f; // distance between the two curves at the back of XOR-type gates
+		const float bubbleRadius = 0.06f;
 
 		// Letters next to the pins
-		const float fontSizePinLetter = 0.14f;
-		const float letterX = 0.42f;
-		const float letterOffsetY = 0.12f;
+		const float fontSizePinLetter = 0.16f;
+		const float letterX = 0.54f;
+		const float letterOffsetY = 0.13f;
 
 		const int curveResolution = 32;
 

@@ -16,22 +16,22 @@ namespace DLS.Graphics
 
 		// Triangle (VCC)
 		const float triangleBaseY = 0.01f;
-		const float triangleTipY = 0.24f;
-		const float triangleHalfWidth = 0.14f;
-		const float textDst = 0.42f;
-		const float textDstSideways = 0.29f;
+		const float triangleTipY = 0.3f;
+		const float triangleHalfWidth = 0.175f;
+		const float textDst = 0.48f;
+		const float textDstSideways = 0.35f;
 		const float textHeight = 0.2f;
 		const float textLineSpacing = 0.2f;
 
 		// Bars (GND)
 		const float firstBarY = -0.02f;
-		const float barSpacing = 0.085f;
+		const float barSpacing = 0.1f;
 
 		static readonly string supplyVoltageText = $"+{Net.SupplyVoltage}[V]"; // no space, since it would be too wide in the monospaced font
-		static readonly float[] barHalfWidths = [0.17f, 0.11f, 0.05f];
+		static readonly float[] barHalfWidths = [0.21f, 0.135f, 0.06f];
 		public static readonly Color DefaultColour = new(0.95f, 0.97f, 0.98f);
 
-		public static readonly Vector2 Size = new(GridSize * 3, GridSize * 4);
+		public static readonly Vector2 Size = new(GridSize * 4, GridSize * 5);
 
 		public static bool IsPowerType(ChipType type) => type is ChipType.VCC or ChipType.GND;
 

@@ -13,7 +13,7 @@ namespace DLS.Simulation
 
 		public ChipDescription CreateDescription()
 		{
-			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 8), GridSize * 4);
+			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 10), GridSize * 6);
 
 			PinDescription[] inputPins = hasSingleInput ? [CreatePinDescription("A", 0)] : [CreatePinDescription("A", 0), CreatePinDescription("B", 1)];
 			PinDescription[] outputPins = [CreatePinDescription("Y", 2)];
