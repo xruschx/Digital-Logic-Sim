@@ -53,7 +53,7 @@ namespace DLS.Graphics
 
 			Vector2 listTopLeft = new(bounds.Left + panelPad, UI.PrevBounds.Bottom);
 			Vector2 listSize = new(bounds.Width - panelPad * 2, listTopLeft.y - bounds.Bottom - panelPad);
-			UI.DrawScrollView(ID_ScrollView, listTopLeft, listSize, UILayoutHelper.DefaultSpacing, Anchor.TopLeft, scrollTheme, drawEntry, project.description.StarredList.Count);
+			UI.DrawScrollView(ID_ScrollView, listTopLeft, listSize, UILayoutHelper.DefaultSpacing, Anchor.TopLeft, scrollTheme, drawEntry, project.description.StarredList.Count, true);
 		}
 
 		static void DrawEntry(Vector2 topLeft, float width, int index, bool isLayoutPass)

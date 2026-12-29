@@ -177,12 +177,12 @@ namespace Seb.Vis.UI
 		}
 
 
-		public static ScrollBarState DrawScrollView(UIHandle scrollID, Vector2 pos, Vector2 size, float spacing, Anchor anchor, ScrollViewTheme theme, ScrollViewDrawElementFunc drawElementFunc, int count)
+		public static ScrollBarState DrawScrollView(UIHandle scrollID, Vector2 pos, Vector2 size, float spacing, Anchor anchor, ScrollViewTheme theme, ScrollViewDrawElementFunc drawElementFunc, int count, bool hideScrollbarIfUnused = false)
 		{
 			scollContext_activeScrollDrawElementFunc = drawElementFunc;
 			scollContext_activeScrollDrawCount = count;
 			scollContext_activeScrollDrawSpacing = spacing;
-			return DrawScrollView(scrollID, pos, size, anchor, theme, drawScrollContent);
+			return DrawScrollView(scrollID, pos, size, anchor, theme, drawScrollContent, hideScrollbarIfUnused);
 		}
 
 		static void DrawScrollContent(Vector2 topLeft, float width, bool isLayoutOnly)
@@ -194,7 +194,8 @@ namespace Seb.Vis.UI
 			}
 		}
 
-		public static ScrollBarState DrawScrollView(UIHandle scrollID, Vector2 pos, Vector2 size, Anchor anchor, ScrollViewTheme theme, ScrollViewDrawContentFunc drawContentFunc)
+		// Optionally hide the scrollbar while all of the content fits inside the view (the content then takes up the space of the scrollbar as well)
+		public static ScrollBarState DrawScrollView(UIHandle scrollID, Vector2 pos, Vector2 size, Anchor anchor, ScrollViewTheme theme, ScrollViewDrawContentFunc drawContentFunc, bool hideScrollbarIfUnused = false)
 		{
 			ScrollBarState scrollState = GetScrollbarState(scrollID);
 
@@ -214,7 +215,13 @@ namespace Seb.Vis.UI
 				{
 					// Run the draw content function without actually rendering to first calculate the bounds for scrolling
 					contentBounds = DrawContent(false, buttonTopLeft, drawContentFunc, scrollArea);
+				}
 
+				bool showScrollbar = !hideScrollbarIfUnused || contentBounds.Height > scrollArea.Height;
+				if (!showScrollbar) scrollArea = new Bounds2D(scrollArea.Min, scrollArea.Max + Vector2.right * theme.scrollBarWidth);
+
+				using (CreateMaskScopeMinMax(scrollArea.Min, scrollArea.Max))
+				{
 					float maxScrollOffsetY = Mathf.Max(0, contentBounds.Height - scrollArea.Height);
 					scrollState.scrollY = Mathf.Max(0, Mathf.Min(maxScrollOffsetY, scrollState.scrollY));
 					DrawContent(true, buttonTopLeft + Vector2.up * scrollState.scrollY, drawContentFunc, scrollArea);
@@ -225,7 +232,8 @@ namespace Seb.Vis.UI
 				Vector2 scrollbarMax = bounds.TopRight;
 				Bounds2D scrollbarArea = new(scrollbarMin, scrollbarMax);
 
-				DrawScrollbar(scrollArea, scrollbarArea, contentBounds.Height, theme, scrollID);
+				if (showScrollbar) DrawScrollbar(scrollArea, scrollbarArea, contentBounds.Height, theme, scrollID);
+				else scrollState.isDragging = false;
 
 				// If in bounds scope, restore its state from before the layout calculations
 				if (boundsScopes.TryGetCurrentScope(out BoundsScope b))
