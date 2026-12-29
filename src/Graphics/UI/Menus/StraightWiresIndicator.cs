@@ -5,7 +5,7 @@ using Seb.Vis.UI;
 
 namespace DLS.Graphics
 {
-	// Faded icon of a straight wire, displayed at the bottom right of the view while straight wires are enabled
+	// Faded icon of a straight wire, displayed at the bottom right of the view while straight wires are enabled (or the key for it is held down)
 	public static class StraightWiresIndicator
 	{
 		const float length = 3; // distance between the centres of the two points
@@ -15,9 +15,9 @@ namespace DLS.Graphics
 
 		static readonly Color col = new(1, 1, 1, 0.35f);
 
-		public static void DrawIfEnabled(Project project)
+		public static void DrawIfActive(Project project)
 		{
-			if (!project.StraightWiresEnabled) return;
+			if (!project.ForceStraightWires) return;
 
 			Vector2 right = new(UI.Width - SidebarUI.Width - pad - pointRadius, BottomBarUI.Height + pad + pointRadius);
 			Vector2 left = right + Vector2.left * length;
