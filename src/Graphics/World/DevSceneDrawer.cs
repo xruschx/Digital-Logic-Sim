@@ -1046,7 +1046,14 @@ namespace DLS.Graphics
 			}
 
 			if (pin.IsLcdPin) LcdModule.DrawPin(pinPos, controller.HasConnectedWire(pin), mouseOverPin && canInteract ? pinCol : null);
-			else Draw.Point(pinPos, PinRadius, pinCol);
+			else Draw.Point(pinPos, IsAtEndOfLead(pin) ? SmallPinRadius : PinRadius, pinCol);
+		}
+
+		// Pins of electrical components and input/output pins are at the end of a lead, whereas those of other chips are at the edge of the chip
+		static bool IsAtEndOfLead(PinInstance pin)
+		{
+			if (pin.parent is not SubChipInstance chip) return true;
+			return ElectricalState.IsElectricalType(chip.ChipType) || PowerSymbol.IsPowerType(chip.ChipType);
 		}
 
 		static void DrawMultiBitPin(PinInstance pin)

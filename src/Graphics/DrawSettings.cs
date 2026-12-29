@@ -14,6 +14,7 @@ namespace DLS.Graphics
 		public const float PinHeight4Bit = 0.3f;
 		public const float PinHeight8Bit = 0.43f;
 		public const float PinRadius = PinHeight1Bit / 2;
+		public const float SmallPinRadius = PinRadius * 0.7f; // displayed radius of pins which are at the end of a lead
 
 		public const FontType FontBold = FontType.JetbrainsMonoBold;
 		public const FontType FontRegular = FontType.JetbrainsMonoRegular;
