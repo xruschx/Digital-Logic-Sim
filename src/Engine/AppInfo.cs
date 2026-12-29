@@ -23,6 +23,10 @@ namespace Seb.Engine
 		// Folder containing the app itself
 		public static string AppFolderPath => AppContext.BaseDirectory;
 
+		// True if running from a macOS app bundle (Digital-Logic-Sim.app/Contents/MacOS). Nothing should be written to the app folder in that case:
+		// it may be read-only, is replaced when updating the app, and modifying it invalidates the app's signature.
+		public static bool IsMacAppBundle => OperatingSystem.IsMacOS() && Path.TrimEndingDirectorySeparator(AppFolderPath).EndsWith(".app/Contents/MacOS", StringComparison.OrdinalIgnoreCase);
+
 		// This is the same location that the original Unity version of the app used, so that existing settings and projects will be found.
 		public static string PersistentDataPath
 		{

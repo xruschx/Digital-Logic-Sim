@@ -13,9 +13,9 @@ namespace DLS.SaveSystem
 		static readonly string userDataPath = AppInfo.PersistentDataPath;
 		public static readonly string AppSettingsPath = Path.Combine(userDataPath, "AppSettings.json");
 
-		// By default, projects are stored next to the app, in "projects/save" (unless a data path was given on startup).
+		// By default, projects are stored next to the app, in "projects/save" (unless a data path was given on startup, or the app is a macOS app bundle).
 		static readonly string appFolderDataPath = Path.Combine(AppInfo.AppFolderPath, "projects");
-		static readonly string defaultDataPath = string.IsNullOrEmpty(AppInfo.DataPathOverride) ? appFolderDataPath : userDataPath;
+		static readonly string defaultDataPath = string.IsNullOrEmpty(AppInfo.DataPathOverride) && !AppInfo.IsMacAppBundle ? appFolderDataPath : userDataPath;
 
 		// Path to the folder containing all project data. This is the default data path, unless the user has chosen a different save folder.
 		public static string ProjectDataPath { get; private set; } = defaultDataPath;

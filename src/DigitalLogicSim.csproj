@@ -23,6 +23,13 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
+  <!-- On macOS the app is published as an app bundle (see CreateAppBundle target), with everything apart from the native libraries in a single executable -->
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('osx-'))">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- Pinned to an exact version: GlslEffect writes MonoGame's binary effect format, which may change between releases -->
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="[3.8.6.1]" />
@@ -43,6 +50,15 @@
     <ItemGroup>
       <AssemblyMetadata Include="BuildDate" Value="$([System.DateTime]::Now.ToString('yyyy-MM-dd'))" />
     </ItemGroup>
+  </Target>
+
+  <!-- Create Digital-Logic-Sim.app, along with an archive of it for copying to a Mac -->
+  <Target Name="CreateAppBundle" AfterTargets="Publish" Condition="$(RuntimeIdentifier.StartsWith('osx-'))">
+    <PropertyGroup>
+      <!-- (the trailing dot stops the last backslash of the path from escaping the quote) -->
+      <AppBundleArgs>"$([System.IO.Path]::GetFullPath('$(PublishDir)', '$(MSBuildProjectDirectory)'))." $(Version) $(RuntimeIdentifier)</AppBundleArgs>
+    </PropertyGroup>
+    <Exec Command="dotnet run --file &quot;$(MSBuildProjectDirectory)/../packaging/macos/CreateAppBundle.cs&quot; -- $(AppBundleArgs)" />
   </Target>
 
 </Project>

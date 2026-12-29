@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.SebastianLague.Digital-Logic-Sim</string>
+	<key>CFBundleName</key>
+	<string>Digital-Logic-Sim</string>
+	<key>CFBundleDisplayName</key>
+	<string>Digital-Logic-Sim</string>
+	<key>CFBundleExecutable</key>
+	<string>Digital-Logic-Sim</string>
+	<key>CFBundleIconFile</key>
+	<string>Icon.icns</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(Version)</string>
+	<key>CFBundleVersion</key>
+	<string>$(Version)</string>
+	<key>CFBundleSupportedPlatforms</key>
+	<array>
+		<string>MacOSX</string>
+	</array>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.education</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>Used for browsing to the folder in which projects are saved.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Used for browsing to the folder in which projects are saved.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>Used for browsing to the folder in which projects are saved.</string>
+</dict>
+</plist>

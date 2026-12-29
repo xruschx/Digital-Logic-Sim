@@ -12,9 +12,21 @@ Run from source:
 dotnet run --project src -c Release
 ```
 
-Create a standalone build, which doesn't require .NET to be installed (other platforms: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`):
+Create a standalone build, which doesn't require .NET to be installed (other platforms: `win-arm64`, `linux-x64`, `linux-arm64`):
 ```bash
-dotnet publish src -c Release -r osx-arm64 --self-contained -o publish/osx-arm64
+dotnet publish src -c Release -r win-x64 --self-contained -o publish/win-x64
+```
+
+#### macOS
+Create `Digital-Logic-Sim.app` for Macs with Apple Silicon (or use `osx-x64` for Intel). This works on Windows and Linux too:
+```bash
+dotnet publish src -c Release -r osx-arm64 -o publish/osx-arm64
+```
+If not building on a Mac, copy the `.tar.gz` file to it rather than the `.app` folder, since the permission to run the app would be lost otherwise. Double-click the archive to unpack it, and move the app to the Applications folder. macOS 14 or later is required.
+
+The app isn't notarized by Apple, so macOS will refuse to open it if it was downloaded or received via AirDrop. To allow it, run this once:
+```bash
+xattr -dr com.apple.quarantine /Applications/Digital-Logic-Sim.app
 ```
 
 By default, projects are stored in the same location as in the Unity version of the app. A different folder can be used instead, for example to open the included test project:
@@ -32,6 +44,7 @@ dotnet run --project src -- --data-path TestData --project MainTest --chip demo
 | `src/Seb` | General purpose 2D drawing, text rendering, and UI library |
 | `src/Engine` | Small set of basic types: vectors, colours, time, camera, etc. |
 | `src/Platform` | Entry point, input, and window handling |
+| `packaging/macos` | Files for creating the macOS app bundle |
 | `src/Assets` | Fonts, icon, and shaders (plain GLSL, compiled at startup, so no shader build step is needed) |
 
 [![IMAGE ALT TEXT HERE](https://raw.githubusercontent.com/SebLague/Images/master/Exploring%20how%20computers%20work.jpg)](http://www.youtube.com/watch?v=QZwneRb-zqA)
