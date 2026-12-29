@@ -110,8 +110,6 @@ namespace DigitalLogicSimEvoMod.Elements
 			return Bounds2D.CreateFromCentreAndSize(centre, size);
 		}
 
-		Bounds2D HandleBounds() => Bounds2D.CreateFromCentreAndSize(HandlePosition, GetHandleSize());
-
 		float BoundsHeight() => StateGridSize.y;
 
 		public Vector2 GetHandleSize() => new(DevPinHandleWidth, BoundsHeight());

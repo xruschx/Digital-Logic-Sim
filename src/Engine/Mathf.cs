@@ -5,7 +5,6 @@ namespace DigitalLogicSimEvoMod.Engine
 	public static class Mathf
 	{
 		public const float PI = MathF.PI;
-		public const float Deg2Rad = MathF.PI / 180f;
 
 		public static float Abs(float v) => MathF.Abs(v);
 		public static int Abs(int v) => Math.Abs(v);

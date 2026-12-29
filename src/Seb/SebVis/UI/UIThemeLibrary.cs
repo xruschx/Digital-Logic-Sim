@@ -1,4 +1,3 @@
-using System;
 using DigitalLogicSimEvoMod.Engine;
 using DigitalLogicSimEvoMod.Seb.Helpers;
 using DigitalLogicSimEvoMod.Seb.SebVis.Internal;
@@ -7,21 +6,15 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 {
 	public static class UIThemeLibrary
 	{
-		public const float FontSizeSmall = 1;
 		public const float FontSizeMedium = 1.5f;
-		public const float FontSizeLarge = 2;
 		public const float FontSizeVeryLarge = 3;
-		public const float FontSizeButton = FontSizeMedium;
 
-		public const FontType DefaultFont = FontType.JetbrainsMonoBold;
-		public const float FontSizeDefault = FontSizeMedium;
+		const FontType DefaultFont = FontType.JetbrainsMonoBold;
+		const float FontSizeDefault = FontSizeMedium;
 
 		public static readonly Vector2 PaddingScaleButton = new(1.2f, 1.5f);
 
 		static readonly ThemeCols red = new(MakeCol(207, 101, 101), MakeCol(243, 168, 168), MakeCol(180, 90, 90), MakeCol(160, 130, 130));
-		static readonly ThemeCols blue = new(MakeCol(101, 101, 207), MakeCol(168, 168, 243), MakeCol(90, 90, 180), MakeCol(130, 130, 160));
-
-		public static readonly ButtonTheme RedTheme_Button = CreateButtonTheme(red);
 
 		static ButtonTheme CreateButtonTheme(ThemeCols cols) =>
 			new()
