@@ -48,7 +48,7 @@ namespace DLS.DigitalLogicSimEvoMod
 			IsFixedTimeStep = false; // run exactly one update per rendered frame
 			IsMouseVisible = true;
 			Window.AllowUserResizing = true;
-			Window.Title = "Digital Logic Sim Evolution Mod";
+			Window.Title = "Digital Logic Sim Evo Mod";
 		}
 
 		public static void SetVSync(bool enabled)

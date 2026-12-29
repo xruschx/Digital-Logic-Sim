@@ -93,7 +93,7 @@ namespace DLS.Graphics
 
 			UI.DrawFullscreenPanel(ColHelper.MakeCol255(47, 47, 53));
 			const string title = "DIGITAL LOGIC SIM";
-			const string subTitle = "EVOLUTION MOD";
+			const string subTitle = "EVO MOD";
 			const float titleFontSize = 11.5f;
 			const float titleHeight = 26.5f;
 			const float subTitleFontSize = 10;
