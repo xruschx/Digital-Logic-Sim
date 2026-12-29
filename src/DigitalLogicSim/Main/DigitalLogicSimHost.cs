@@ -19,6 +19,7 @@ namespace DLS.DigitalLogicSim
 		readonly string startupProject;
 		readonly string startupChip;
 		AudioPlayer audioPlayer;
+		bool exitConfirmed;
 
 		public static Vector2Int DisplayResolution
 		{
@@ -65,7 +66,7 @@ namespace DLS.DigitalLogicSim
 			InputState.Init(Window);
 
 			Screen.ResolutionChangeRequested += ApplyResolution;
-			AppInfo.QuitRequested += Exit;
+			AppInfo.QuitRequested += ExitWithoutConfirmation;
 
 			Seb.Vis.Draw.Init(GraphicsDevice);
 			ResetStatics();
@@ -103,8 +104,23 @@ namespace DLS.DigitalLogicSim
 			base.Draw(gameTime);
 		}
 
+		void ExitWithoutConfirmation()
+		{
+			exitConfirmed = true;
+			Exit();
+		}
+
 		protected override void OnExiting(object sender, ExitingEventArgs args)
 		{
+			// Window is being closed by the user, so ask for confirmation first
+			if (!exitConfirmed)
+			{
+				args.Cancel = true;
+				Sdl.ShowWindowIfMinimized(Window.Handle); // (can be closed from the taskbar)
+				ExitConfirmationPopup.Open();
+				return;
+			}
+
 			Project.ActiveProject?.NotifyExit();
 			audioPlayer?.Dispose();
 			base.OnExiting(sender, args);

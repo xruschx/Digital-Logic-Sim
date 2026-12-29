@@ -145,6 +145,7 @@ namespace DLS.Graphics
 		{
 			SetActiveMenu(MenuType.None);
 			activeMenuOld = MenuType.None;
+			ExitConfirmationPopup.Reset();
 			ContextMenu.Reset();
 			UI.ResetAllStates();
 			BottomBarUI.Reset();

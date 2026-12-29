@@ -8,6 +8,8 @@ using DLS.Description;
 using DLS.Graphics;
 using DLS.SaveSystem;
 using Seb.Engine;
+using Seb.Helpers;
+using Seb.Helpers.InputHandling;
 
 namespace DLS.DigitalLogicSim
 {
@@ -36,6 +38,8 @@ namespace DLS.DigitalLogicSim
 
 		public static void Update()
 		{
+			IInputSource inputSource = ExitConfirmationPopup.BlockInputIfOpen();
+
 			if (UIDrawer.ActiveMenu != UIDrawer.MenuType.MainMenu)
 			{
 				CameraController.Update();
@@ -48,6 +52,9 @@ namespace DLS.DigitalLogicSim
 			UIDrawer.Draw();
 
 			HandleGlobalInput();
+
+			InputHelper.InputSource = inputSource;
+			ExitConfirmationPopup.DrawIfOpen();
 		}
 
 

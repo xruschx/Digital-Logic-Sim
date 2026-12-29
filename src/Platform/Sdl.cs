@@ -14,6 +14,7 @@ namespace DLS.Platform
 		public const uint EventMouseButtonUp = 0x402;
 		public const uint EventMouseWheel = 0x403;
 
+		const uint WindowMinimizedFlag = 0x40;
 		const uint WindowMaximizedFlag = 0x80;
 
 		[StructLayout(LayoutKind.Explicit, Size = 56)]
@@ -67,6 +68,11 @@ namespace DLS.Platform
 		}
 
 		public static bool IsWindowMaximized(IntPtr window) => (SDL_GetWindowFlags(window) & WindowMaximizedFlag) != 0;
+
+		public static void ShowWindowIfMinimized(IntPtr window)
+		{
+			if ((SDL_GetWindowFlags(window) & WindowMinimizedFlag) != 0) SDL_RestoreWindow(window);
+		}
 
 		public static void SetClipboardText(string text) => SDL_SetClipboardText(text ?? string.Empty);
 

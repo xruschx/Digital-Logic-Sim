@@ -161,6 +161,29 @@ namespace DLS.Graphics
 			return buttonIndex;
 		}
 
+		// Draw warning text in the middle of the screen, with buttons to cancel or confirm
+		public static CancelConfirmResult DrawConfirmationPopup(string text)
+		{
+			DrawBackgroundOverlay();
+
+			Color textCol = new(1, 0.4f, 0.45f);
+			Vector2 textPos = UI.Centre + Vector2.up * 5;
+
+			using (UI.BeginBoundsScope(true))
+			{
+				Draw.ID panelID = UI.ReservePanel();
+				Draw.ID textBGPanelID = UI.ReservePanel();
+				UI.DrawText(text, Theme.FontRegular, Theme.FontSizeRegular, textPos, Anchor.TextCentre, textCol);
+				UI.ModifyPanel(textBGPanelID, Bounds2D.Grow(UI.PrevBounds, 1.5f), ColHelper.MakeCol(0.11f));
+
+				Vector2 topLeft = UI.PrevBounds.BottomLeft + Vector2.down * 1;
+				CancelConfirmResult result = DrawCancelConfirmButtons(topLeft, UI.PrevBounds.Width, false);
+
+				DrawReservedMenuPanel(panelID, UI.GetCurrentBoundsScope());
+				return result;
+			}
+		}
+
 		public static CancelConfirmResult DrawCancelConfirmButtons(Vector2 topLeft, float width, bool addVerticalPadding, bool useKeyboardShortcuts = true, bool canCancel = true, bool canConfirm = true)
 		{
 			if (addVerticalPadding) topLeft += Vector2.down * (DefaultButtonSpacing * 3);
