@@ -102,25 +102,33 @@ namespace DLS.Description
 			}
 		}
 
-		sealed class ColorConverter : JsonConverter<Color>
+		// Handles both Color and Color?
+		sealed class ColorConverter : JsonConverter<Color?>
 		{
-			public override void WriteJson(JsonWriter writer, Color value, JsonSerializer serializer)
+			public override void WriteJson(JsonWriter writer, Color? value, JsonSerializer serializer)
 			{
+				if (value is not Color col)
+				{
+					writer.WriteNull();
+					return;
+				}
+
 				JObject obj = new()
 				{
-					{ "r", value.r },
-					{ "g", value.g },
-					{ "b", value.b },
+					{ "r", col.r },
+					{ "g", col.g },
+					{ "b", col.b },
 					{ "a", 1 }
 				};
 				obj.WriteTo(writer);
 			}
 
-			public override Color ReadJson(JsonReader reader, Type objectType, Color existingValue, bool hasExistingValue, JsonSerializer serializer)
+			public override Color? ReadJson(JsonReader reader, Type objectType, Color? existingValue, bool hasExistingValue, JsonSerializer serializer)
 			{
+				if (reader.TokenType == JsonToken.Null) return null;
+
 				JObject obj = JObject.Load(reader);
-				Color col = new((float)obj["r"], (float)obj["g"], (float)obj["b"], (float)obj["a"]);
-				return col;
+				return new Color((float)obj["r"], (float)obj["g"], (float)obj["b"], (float)obj["a"]);
 			}
 		}
 

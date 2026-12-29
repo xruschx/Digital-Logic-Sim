@@ -33,6 +33,7 @@ namespace DLS.DigitalLogicSim
 		public bool IsDamaged; // transistor has been overloaded (updated from simulation)
 		public bool HasBaseResistorWarning; // transistor only (updated from simulation)
 		public string Label;
+		public Color? CustomColour; // chosen by the player for this specific chip (null if using the default colour)
 
 		public SubChipInstance(ChipDescription description, SubChipDescription subChipDesc)
 		{
@@ -42,6 +43,7 @@ namespace DLS.DigitalLogicSim
 			Position = subChipDesc.Position;
 			ID = subChipDesc.ID;
 			Label = subChipDesc.Label;
+			CustomColour = subChipDesc.Colour;
 			IsBus = ChipTypeHelper.IsBusType(ChipType);
 			MultiLineName = CreateMultiLineName(description.Name);
 			MinSize = CalculateMinChipSize(description.InputPins, description.OutputPins, description.Name);
@@ -101,6 +103,17 @@ namespace DLS.DigitalLogicSim
 		public int LinkedBusPairID => IsBus ? (int)InternalData[0] : -1;
 		public bool BusIsFlipped => IsBus && InternalData.Length > 1 && InternalData[1] == 1;
 		public uint[] InternalData { get; private set; }
+
+		public Color Colour => CustomColour ?? DefaultColour;
+
+		// Elements drawn as a circuit symbol have the colour of the symbol, instead of the colour from the description
+		Color DefaultColour => ChipType switch
+		{
+			ChipType.BC547 => TransistorSymbol.DefaultColour,
+			ChipType.Resistor => ResistorSymbol.DefaultColour,
+			ChipType.VCC or ChipType.GND => PowerSymbol.DefaultColour,
+			_ => Description.Colour
+		};
 
 		public bool CanRotate => ChipType == ChipType.Resistor || PowerSymbol.IsPowerType(ChipType);
 		int RotationIndex => ChipType == ChipType.Resistor ? ResistorChip.RotationIndex : PowerChip.RotationIndex;

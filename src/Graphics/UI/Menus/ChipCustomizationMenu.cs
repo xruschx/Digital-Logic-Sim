@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using DLS.Description;
@@ -23,16 +22,13 @@ namespace DLS.Graphics
 		// ---- State ----
 		static SubChipInstance[] subChipsWithDisplays;
 		static string displayLabelString;
-		static string colHexCodeString;
 
 		static readonly UIHandle ID_DisplaysScrollView = new("CustomizeMenu_DisplaysScroll");
-		static readonly UIHandle ID_ColourPicker = new("CustomizeMenu_ChipCol");
-		static readonly UIHandle ID_ColourHexInput = new("CustomizeMenu_ChipColHexInput");
+		static readonly ColourSelector colourSelector = new("CustomizeMenu_ChipCol");
 		static readonly UIHandle ID_NameDisplayOptions = new("CustomizeMenu_NameDisplayOptions");
 		static readonly UI.ScrollViewDrawElementFunc drawDisplayScrollEntry = DrawDisplayScroll;
-		static readonly Func<string, bool> hexStringInputValidator = ValidateHexStringInput;
 
-		public static bool IsTextInputFocused => UI.GetInputFieldState(ID_ColourHexInput).focused;
+		public static bool IsTextInputFocused => colourSelector.IsTextInputFocused;
 
 		public static void OnMenuOpened()
 		{
@@ -64,21 +60,7 @@ namespace DLS.Graphics
 			ChipSaveMenu.ActiveCustomizeDescription.NameLocation = (NameDisplayLocation)nameDisplayMode;
 
 			// ---- Chip colour UI ----
-			Color newCol = UI.DrawColourPicker(ID_ColourPicker, NextPos(), pw, Anchor.TopLeft);
-			InputFieldTheme inputTheme = MenuHelper.Theme.ChipNameInputField;
-			inputTheme.fontSize = MenuHelper.Theme.FontSizeRegular;
-
-			InputFieldState hexColInput = UI.InputField(ID_ColourHexInput, inputTheme, NextPos(), new Vector2(pw, DrawSettings.ButtonHeight), "#", Anchor.TopLeft, 1, hexStringInputValidator);
-
-			if (newCol != ChipSaveMenu.ActiveCustomizeDescription.Colour)
-			{
-				ChipSaveMenu.ActiveCustomizeDescription.Colour = newCol;
-				UpdateChipColHexStringFromColour(newCol);
-			}
-			else if (colHexCodeString != hexColInput.text)
-			{
-				UpdateChipColFromHexString(hexColInput.text);
-			}
+			ChipSaveMenu.ActiveCustomizeDescription.Colour = colourSelector.Draw(NextPos(), pw, pad);
 
 			// ---- Displays UI ----
 			Color labelCol = ColHelper.Darken(theme.MenuPanelCol, 0.01f);
@@ -146,9 +128,7 @@ namespace DLS.Graphics
 		static void InitUIFromChipDescription()
 		{
 			// Init col picker to chip colour
-			ColourPickerState chipColourPickerState = UI.GetColourPickerState(ID_ColourPicker);
-			Color.RGBToHSV(ChipSaveMenu.ActiveCustomizeDescription.Colour, out chipColourPickerState.hue, out chipColourPickerState.sat, out chipColourPickerState.val);
-			UpdateChipColHexStringFromColour(chipColourPickerState.GetRGB());
+			colourSelector.SetColour(ChipSaveMenu.ActiveCustomizeDescription.Colour);
 
 			// Init name display mode
 			WheelSelectorState nameDisplayWheelState = UI.GetWheelSelectorState(ID_NameDisplayOptions);
@@ -159,46 +139,6 @@ namespace DLS.Graphics
 		{
 			List<DisplayInstance> displays = ChipSaveMenu.ActiveCustomizeChip.Displays;
 			ChipSaveMenu.ActiveCustomizeDescription.Displays = displays.Select(s => s.Desc).ToArray();
-		}
-
-		static void UpdateChipColHexStringFromColour(Color col)
-		{
-			int colInt = (byte)(col.r * 255) << 16 | (byte)(col.g * 255) << 8 | (byte)(col.b * 255);
-			colHexCodeString = "#" + $"{colInt:X6}";
-			UI.GetInputFieldState(ID_ColourHexInput).SetText(colHexCodeString, false);
-		}
-
-		static void UpdateChipColFromHexString(string hexString)
-		{
-			colHexCodeString = hexString;
-			hexString = hexString.Replace("#", "");
-			hexString = hexString.PadRight(6, '0');
-
-			if (ColHelper.TryParseHexCode(hexString, out Color col))
-			{
-				UI.GetColourPickerState(ID_ColourPicker).SetRGB(col);
-				ChipSaveMenu.ActiveCustomizeDescription.Colour = col;
-			}
-		}
-
-		static bool ValidateHexStringInput(string text)
-		{
-			if (string.IsNullOrWhiteSpace(text)) return true;
-
-			int numHexDigits = 0;
-
-			for (int i = 0; i < text.Length; i++)
-			{
-				if (i == 0 && text[i] == '#') continue;
-
-				if (Uri.IsHexDigit(text[i]))
-				{
-					numHexDigits++;
-				}
-				else return false;
-			}
-
-			return numHexDigits <= 6;
 		}
 	}
 }

@@ -26,13 +26,18 @@ namespace DLS.Graphics
 		const float barJoinY = radius * 0.25f; // where collector and emitter lines meet the bar
 		const float bendY = radius * 0.78f; // where collector and emitter lines become vertical
 
+		// Where the lines within the circle end (so that they don't overlap the outline)
+		const float innerEndX = radius - outlineThickness - lineThickness;
+		const float innerEndY = radius * 0.81f; // (at x position of collector and emitter)
+
 		const float arrowLength = 0.13f;
 		const float arrowHalfWidth = 0.06f;
 		const float fontSizePinLetter = 0.16f;
 		const float warningSize = 0.12f;
 
 		static readonly Color lineCol = new(0.13f, 0.14f, 0.15f);
-		static readonly Color bodyCol = new(0.95f, 0.97f, 0.98f);
+		static readonly Color lineColOnDarkBody = new(0.95f, 0.97f, 0.98f);
+		public static readonly Color DefaultColour = new(0.95f, 0.97f, 0.98f);
 		static readonly Color warningCol = new(1f, 0.78f, 0.15f);
 		static readonly Color damagedBodyCol = new(0.9f, 0.3f, 0.25f);
 
@@ -51,36 +56,39 @@ namespace DLS.Graphics
 		// Wires leading from the pins to the circle (drawn beneath the pins)
 		public static void DrawLeads(Vector2 centre)
 		{
-			DrawLine(centre, new Vector2(-pinDst, 0), new Vector2(-radius, 0));
-			DrawLine(centre, new Vector2(leadX, pinDst), new Vector2(leadX, bendY));
-			DrawLine(centre, new Vector2(leadX, -pinDst), new Vector2(leadX, -bendY));
+			DrawLine(centre, new Vector2(-pinDst, 0), new Vector2(-radius, 0), lineCol);
+			DrawLine(centre, new Vector2(leadX, pinDst), new Vector2(leadX, bendY), lineCol);
+			DrawLine(centre, new Vector2(leadX, -pinDst), new Vector2(leadX, -bendY), lineCol);
 		}
 
-		public static void DrawBody(Vector2 centre, bool isDamaged)
+		public static void DrawBody(Vector2 centre, Color bodyCol, bool isDamaged)
 		{
+			if (isDamaged) bodyCol = damagedBodyCol;
+			Color symbolCol = isDamaged || ColHelper.ShouldUseBlackText(bodyCol) ? lineCol : lineColOnDarkBody;
+
 			Draw.Point(centre, radius, lineCol);
-			Draw.Point(centre, radius - outlineThickness, isDamaged ? damagedBodyCol : bodyCol);
+			Draw.Point(centre, radius - outlineThickness, bodyCol);
 
 			// Base
-			DrawLine(centre, new Vector2(-radius, 0), new Vector2(barX, 0));
-			Draw.Quad(centre + new Vector2(barX, 0), new Vector2(barThickness, barHalfHeight * 2), lineCol);
+			DrawLine(centre, new Vector2(-innerEndX, 0), new Vector2(barX, 0), symbolCol);
+			Draw.Quad(centre + new Vector2(barX, 0), new Vector2(barThickness, barHalfHeight * 2), symbolCol);
 
 			// Collector
 			Vector2 collectorBend = new(leadX, bendY);
-			DrawLine(centre, new Vector2(barX, barJoinY), collectorBend);
-			DrawLine(centre, collectorBend, new Vector2(leadX, radius));
+			DrawLine(centre, new Vector2(barX, barJoinY), collectorBend, symbolCol);
+			DrawLine(centre, collectorBend, new Vector2(leadX, innerEndY), symbolCol);
 
 			// Emitter (arrow points in direction of current)
 			Vector2 emitterStart = new(barX, -barJoinY);
 			Vector2 emitterBend = new(leadX, -bendY);
-			DrawLine(centre, emitterStart, emitterBend);
-			DrawLine(centre, emitterBend, new Vector2(leadX, -radius));
+			DrawLine(centre, emitterStart, emitterBend, symbolCol);
+			DrawLine(centre, emitterBend, new Vector2(leadX, -innerEndY), symbolCol);
 
 			Vector2 dir = (emitterBend - emitterStart).normalized;
 			Vector2 perp = new(-dir.y, dir.x);
 			Vector2 arrowTip = centre + emitterBend - dir * 0.015f;
 			Vector2 arrowBase = arrowTip - dir * arrowLength;
-			Draw.Triangle(arrowTip, arrowBase - perp * arrowHalfWidth, arrowBase + perp * arrowHalfWidth, lineCol);
+			Draw.Triangle(arrowTip, arrowBase - perp * arrowHalfWidth, arrowBase + perp * arrowHalfWidth, symbolCol);
 
 			// Pin letters (placed next to the leads, to keep clear of wires connected to the pins)
 			const float letterOffset = 0.11f;
@@ -112,7 +120,7 @@ namespace DLS.Graphics
 			}
 		}
 
-		static void DrawLine(Vector2 centre, Vector2 a, Vector2 b) => Draw.Line(centre + a, centre + b, lineThickness, lineCol);
+		static void DrawLine(Vector2 centre, Vector2 a, Vector2 b, Color col) => Draw.Line(centre + a, centre + b, lineThickness, col);
 
 		static void DrawLetter(string letter, Vector2 pos) => Draw.Text(FontBold, letter, fontSizePinLetter, pos, Anchor.TextCentre, Color.white);
 	}

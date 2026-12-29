@@ -1,3 +1,4 @@
+using Newtonsoft.Json;
 using Seb.Engine;
 
 namespace DLS.Description
@@ -18,7 +19,10 @@ namespace DLS.Description
 		// Otherwise is null
 		public uint[] InternalData;
 
-		public SubChipDescription(string name, int id, string label, Vector2 position, OutputPinColourInfo[] outputPinColInfo, uint[] internalData = null)
+		// Overrides the default colour of the chip. Null (and left out of the save file) if not changed by the player.
+		[JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public Color? Colour;
+
+		public SubChipDescription(string name, int id, string label, Vector2 position, OutputPinColourInfo[] outputPinColInfo, uint[] internalData = null, Color? colour = null)
 		{
 			Name = name;
 			ID = id;
@@ -26,6 +30,7 @@ namespace DLS.Description
 			Position = position;
 			OutputPinColourInfo = outputPinColInfo;
 			InternalData = internalData;
+			Colour = colour;
 		}
 	}
 

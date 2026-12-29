@@ -109,6 +109,16 @@ namespace DLS.DigitalLogicSim
 			});
 		}
 
+		public void RecordChangeColour(SubChipInstance chip, Color? originalColour)
+		{
+			RecordUndoAction(new ColourUndoAction
+			{
+				subChipID = chip.ID,
+				originalColour = originalColour,
+				newColour = chip.CustomColour
+			});
+		}
+
 		public void RecordDeleteElements(List<IMoveable> deletedElements)
 		{
 			// Todo: test if there are any connected wires, so don't backup wire state unnecessarily
@@ -201,6 +211,10 @@ namespace DLS.DigitalLogicSim
 				{
 					rotate.Trigger(undo, devChip);
 				}
+				else if (action is ColourUndoAction colour)
+				{
+					colour.Trigger(undo, devChip);
+				}
 				else if (action is ElementExistenceAction elementExistence)
 				{
 					elementExistence.Trigger(undo, devChip);
@@ -253,6 +267,20 @@ namespace DLS.DigitalLogicSim
 			{
 				SubChipInstance chip = devChip.GetSubchips().First(s => s.ID == subChipID);
 				chip.SetRotation(undo ? originalRotation : newRotation);
+				Project.ActiveProject.controller.Select(chip);
+			}
+		}
+
+		sealed class ColourUndoAction : UndoAction
+		{
+			public int subChipID;
+			public Color? originalColour;
+			public Color? newColour;
+
+			public void Trigger(bool undo, DevChipInstance devChip)
+			{
+				SubChipInstance chip = devChip.GetSubchips().First(s => s.ID == subChipID);
+				chip.CustomColour = undo ? originalColour : newColour;
 				Project.ActiveProject.controller.Select(chip);
 			}
 		}

@@ -26,7 +26,7 @@ namespace DLS.Graphics
 		const float barSpacing = 0.085f;
 
 		static readonly float[] barHalfWidths = [0.17f, 0.11f, 0.05f];
-		static readonly Color lineCol = new(0.95f, 0.97f, 0.98f);
+		public static readonly Color DefaultColour = new(0.95f, 0.97f, 0.98f);
 
 		public static readonly Vector2 Size = new(GridSize * 3, GridSize * 4);
 
@@ -79,7 +79,7 @@ namespace DLS.Graphics
 
 		static void DrawLine(SubChipInstance chip, Vector2 a, Vector2 b)
 		{
-			Draw.Line(chip.Position + chip.ApplyRotation(a), chip.Position + chip.ApplyRotation(b), lineThickness, lineCol);
+			Draw.Line(chip.Position + chip.ApplyRotation(a), chip.Position + chip.ApplyRotation(b), lineThickness, chip.Colour);
 		}
 	}
 }

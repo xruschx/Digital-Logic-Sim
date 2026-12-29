@@ -21,7 +21,8 @@ namespace DLS.Graphics
 			ResistorEdit,
 			UnsavedChanges,
 			Search,
-			ChipLabelPopup
+			ChipLabelPopup,
+			ChipColour
 		}
 
 		static MenuType activeMenuOld;
@@ -84,6 +85,7 @@ namespace DLS.Graphics
 			else if (menuToDraw == MenuType.UnsavedChanges) UnsavedChangesPopup.DrawMenu();
 			else if (menuToDraw == MenuType.Search) SearchPopup.DrawMenu();
 			else if (menuToDraw == MenuType.ChipLabelPopup) ChipLabelMenu.DrawMenu();
+			else if (menuToDraw == MenuType.ChipColour) ChipColourMenu.DrawMenu();
 			else if (menuToDraw == MenuType.PulseEdit) PulseEditMenu.DrawMenu();
 			else if (menuToDraw == MenuType.ResistorEdit) ResistorEditMenu.DrawMenu();
 			else
@@ -116,6 +118,7 @@ namespace DLS.Graphics
 				else if (ActiveMenu == MenuType.RomEdit) RomEditMenu.OnMenuOpened();
 				else if (ActiveMenu == MenuType.Search) SearchPopup.OnMenuOpened();
 				else if (ActiveMenu == MenuType.ChipLabelPopup) ChipLabelMenu.OnMenuOpened();
+				else if (ActiveMenu == MenuType.ChipColour) ChipColourMenu.OnMenuOpened();
 				else if (ActiveMenu == MenuType.PulseEdit) PulseEditMenu.OnMenuOpened();
 				else if (ActiveMenu == MenuType.ResistorEdit) ResistorEditMenu.OnMenuOpened();
 

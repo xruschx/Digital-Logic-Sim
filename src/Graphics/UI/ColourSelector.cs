@@ -1,0 +1,94 @@
+using System;
+using Seb.Engine;
+using Seb.Helpers;
+using Seb.Vis;
+using Seb.Vis.UI;
+
+namespace DLS.Graphics
+{
+	// Colour picker, with an input field for the hex code beneath it
+	public sealed class ColourSelector(string id)
+	{
+		static readonly Func<string, bool> hexStringInputValidator = ValidateHexStringInput;
+
+		readonly UIHandle ID_Picker = new(id + "_Picker");
+		readonly UIHandle ID_HexInput = new(id + "_HexInput");
+
+		string hexString;
+
+		public Color Colour { get; private set; }
+		public bool IsTextInputFocused => UI.GetInputFieldState(ID_HexInput).focused;
+
+		public void SetColour(Color col)
+		{
+			ColourPickerState picker = UI.GetColourPickerState(ID_Picker);
+			picker.hueHandleSelected = false;
+			picker.satValHandleSelected = false;
+			picker.SetRGB(col);
+
+			Colour = picker.GetRGB();
+			UpdateHexStringFromColour();
+		}
+
+		// Returns the currently selected colour
+		public Color Draw(Vector2 topLeft, float width, float spacing)
+		{
+			Color pickerCol = UI.DrawColourPicker(ID_Picker, topLeft, width, Anchor.TopLeft);
+
+			InputFieldTheme inputTheme = MenuHelper.Theme.ChipNameInputField;
+			inputTheme.fontSize = MenuHelper.Theme.FontSizeRegular;
+			Vector2 inputPos = UI.PrevBounds.BottomLeft + Vector2.down * spacing;
+			InputFieldState hexInput = UI.InputField(ID_HexInput, inputTheme, inputPos, new Vector2(width, DrawSettings.ButtonHeight), "#", Anchor.TopLeft, 1, hexStringInputValidator);
+
+			if (pickerCol != Colour)
+			{
+				Colour = pickerCol;
+				UpdateHexStringFromColour();
+			}
+			else if (hexString != hexInput.text)
+			{
+				UpdateColourFromHexString(hexInput.text);
+			}
+
+			return Colour;
+		}
+
+		void UpdateHexStringFromColour()
+		{
+			hexString = string.Concat("#", ColHelper.ToHexCode(Colour).AsSpan(0, 6)); // (without alpha)
+			UI.GetInputFieldState(ID_HexInput).SetText(hexString, false);
+		}
+
+		void UpdateColourFromHexString(string newHexString)
+		{
+			hexString = newHexString;
+
+			if (ColHelper.TryParseHexCode(hexString.Replace("#", "").PadRight(6, '0'), out Color col))
+			{
+				ColourPickerState picker = UI.GetColourPickerState(ID_Picker);
+				picker.SetRGB(col);
+				Colour = picker.GetRGB();
+			}
+		}
+
+		static bool ValidateHexStringInput(string text)
+		{
+			if (string.IsNullOrWhiteSpace(text)) return true;
+
+			int numHexDigits = 0;
+
+			for (int i = 0; i < text.Length; i++)
+			{
+				if (i == 0 && text[i] == '#') continue;
+
+				if (Uri.IsHexDigit(text[i]))
+				{
+					numHexDigits++;
+				}
+				else return false;
+			}
+
+			return numHexDigits <= 6;
+		}
+	}
+}

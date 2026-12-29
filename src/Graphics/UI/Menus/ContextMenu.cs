@@ -31,6 +31,7 @@ namespace DLS.Graphics
 		static readonly MenuEntry deleteEntry = new(Format("DELETE"), Delete, CanDelete);
 		static readonly MenuEntry openChipEntry = new(Format("OPEN"), OpenChip, CanOpenChip);
 		static readonly MenuEntry labelChipEntry = new(Format("LABEL"), OpenChipLabelPopup, CanLabelChip);
+		static readonly MenuEntry changeColourEntry = new(Format("CHANGE COLOR"), OpenChipColourMenu, CanEditCurrentChip);
 		static readonly MenuEntry rotateChipEntry = new(Format("ROTATE"), RotateChip, CanEditCurrentChip);
 
 		static readonly MenuEntry[] entries_customSubchip =
@@ -38,12 +39,14 @@ namespace DLS.Graphics
 			new(Format("VIEW"), EnterViewMode, CanEnterViewMode),
 			openChipEntry,
 			labelChipEntry,
+			changeColourEntry,
 			deleteEntry
 		];
 
 		static readonly MenuEntry[] entries_builtinSubchip =
 		[
 			labelChipEntry,
+			changeColourEntry,
 			deleteEntry
 		];
 
@@ -53,6 +56,7 @@ namespace DLS.Graphics
 		[
 			new(Format("FLIP"), FlipBus, CanFlipBus),
 			labelChipEntry,
+			changeColourEntry,
 			deleteEntry
 		];
 
@@ -60,6 +64,7 @@ namespace DLS.Graphics
 		[
 			new(Format("REBIND"), OpenKeyBindMenu, CanEditCurrentChip),
 			labelChipEntry,
+			changeColourEntry,
 			deleteEntry
 		];
 
@@ -67,6 +72,7 @@ namespace DLS.Graphics
 		[
 			new(Format("EDIT"), OpenRomEditMenu, CanEditCurrentChip),
 			labelChipEntry,
+			changeColourEntry,
 			deleteEntry
 		];
 
@@ -74,6 +80,7 @@ namespace DLS.Graphics
 		[
 			new(Format("EDIT"), OpenPulseEditMenu, CanEditCurrentChip),
 			labelChipEntry,
+			changeColourEntry,
 			deleteEntry
 		];
 
@@ -82,6 +89,7 @@ namespace DLS.Graphics
 			new(Format("EDIT"), OpenResistorEditMenu, CanEditCurrentChip),
 			rotateChipEntry,
 			labelChipEntry,
+			changeColourEntry,
 			deleteEntry
 		];
 
@@ -89,6 +97,7 @@ namespace DLS.Graphics
 		[
 			rotateChipEntry,
 			labelChipEntry,
+			changeColourEntry,
 			deleteEntry
 		];
 
@@ -290,9 +299,11 @@ namespace DLS.Graphics
 			headerTheme.buttonCols.inactive = ColHelper.MakeCol(0.18f);
 			headerTheme.textCols.inactive = Color.white;
 
-			float menuWidth = Draw.CalculateTextBoundsSize(menuEntries[0].Text, theme.fontSize, theme.font).x + 1;
-			float menuWidthHeader = Draw.CalculateTextBoundsSize(contextMenuHeader, theme.fontSize, theme.font).x + 1;
-			menuWidth = Mathf.Max(menuWidth, menuWidthHeader);
+			float menuWidth = Draw.CalculateTextBoundsSize(contextMenuHeader, theme.fontSize, theme.font).x + 1;
+			foreach (MenuEntry entry in menuEntries)
+			{
+				menuWidth = Mathf.Max(menuWidth, Draw.CalculateTextBoundsSize(entry.Text, theme.fontSize, theme.font).x + 1);
+			}
 
 			Draw.ID panelID = UI.ReservePanel();
 			Vector2 buttonSize = new(menuWidth, 2);
@@ -398,6 +409,8 @@ namespace DLS.Graphics
 		{
 			UIDrawer.SetActiveMenu(UIDrawer.MenuType.ChipLabelPopup);
 		}
+
+		static void OpenChipColourMenu() => UIDrawer.SetActiveMenu(UIDrawer.MenuType.ChipColour);
 
 		public static void EditWire()
 		{

@@ -20,7 +20,7 @@ namespace DLS.Graphics
 		// Distance from centre of a horizontal resistor to the top of the text displaying its value
 		public const float ValueTop = valueOffsetY + valueHeight / 2;
 
-		static readonly Color lineCol = new(0.95f, 0.97f, 0.98f);
+		public static readonly Color DefaultColour = new(0.95f, 0.97f, 0.98f);
 
 		static readonly Vector2[] zigzag = CreateZigzag();
 		static readonly Vector2[] pointsWorld = new Vector2[zigzag.Length];
@@ -33,9 +33,9 @@ namespace DLS.Graphics
 				pointsWorld[i] = resistor.Position + resistor.ApplyRotation(zigzag[i]);
 			}
 
-			Draw.Line(resistor.InputPins[0].GetWorldPos(), pointsWorld[0], lineThickness, lineCol);
-			Draw.LinePath(pointsWorld, lineThickness, lineCol);
-			Draw.Line(pointsWorld[^1], resistor.OutputPins[0].GetWorldPos(), lineThickness, lineCol);
+			Draw.Line(resistor.InputPins[0].GetWorldPos(), pointsWorld[0], lineThickness, resistor.Colour);
+			Draw.LinePath(pointsWorld, lineThickness, resistor.Colour);
+			Draw.Line(pointsWorld[^1], resistor.OutputPins[0].GetWorldPos(), lineThickness, resistor.Colour);
 		}
 
 		public static void DrawValue(SubChipInstance resistor)

@@ -303,7 +303,7 @@ namespace DLS.Graphics
 				DrawPin(pin);
 			}
 
-			TransistorSymbol.DrawBody(transistor.Position, transistor.IsDamaged);
+			TransistorSymbol.DrawBody(transistor.Position, transistor.Colour, transistor.IsDamaged);
 			if (transistor.HasBaseResistorWarning) TransistorSymbol.DrawWarning(transistor.Position);
 
 			// Mouse over detection
@@ -365,7 +365,7 @@ namespace DLS.Graphics
 			}
 
 			ChipDescription desc = subchip.Description;
-			Color chipCol = desc.Colour;
+			Color chipCol = subchip.Colour;
 			Vector2 pos = subchip.Position;
 			bool isKeyChip = subchip.ChipType == ChipType.Key;
 
@@ -474,7 +474,7 @@ namespace DLS.Graphics
 
 		public static Bounds2D DrawDisplayWithBackground(DisplayInstance display, Vector2 pos, SubChipInstance rootChip, SimChip sim = null)
 		{
-			Color borderCol = GetChipDisplayBorderCol(rootChip.Description.Colour);
+			Color borderCol = GetChipDisplayBorderCol(rootChip.Colour);
 
 			Draw.ID displayBorderID = Draw.ReserveQuad();
 			Draw.ID displayBackingID = Draw.ReserveQuad();
