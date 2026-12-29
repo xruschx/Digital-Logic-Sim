@@ -53,6 +53,9 @@ namespace DLS.Graphics
 			MainMenu.Draw();
 		}
 
+		// Menus which take up most of the screen. The bottom bar and sidebar are hidden while these are open, since they would overlap.
+		public static bool IsLargeMenu(MenuType type) => type is MenuType.Preferences or MenuType.ChipLibrary or MenuType.Search;
+
 		static void DrawProjectMenus(Project project)
 		{
 			MenuType menuToDraw = ActiveMenu; // cache state in case it changes while drawing/updating the menus
@@ -66,8 +69,7 @@ namespace DLS.Graphics
 				showViewedChipsBanner = project.chipViewStack.Count > 1;
 			}
 
-			// Note: not drawn behind the library, since the starred chips are already displayed there
-			if (SidebarUI.IsEnabled && menuToDraw is not (MenuType.ChipCustomization or MenuType.ChipLibrary))
+			if (SidebarUI.IsEnabled && menuToDraw != MenuType.ChipCustomization && !IsLargeMenu(menuToDraw))
 			{
 				int numBanners = (showSimPausedBanner ? 1 : 0) + (showViewedChipsBanner ? 1 : 0);
 				SidebarUI.Draw(UI.Height - numBanners * DrawSettings.InfoBarHeight);

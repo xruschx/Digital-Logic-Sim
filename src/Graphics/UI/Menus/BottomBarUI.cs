@@ -69,6 +69,7 @@ namespace DLS.Graphics
 		public static void DrawUI(Project project)
 		{
 			if (SidebarUI.IsEnabled) Reset();
+			else if (UIDrawer.IsLargeMenu(UIDrawer.ActiveMenu)) CancelInteraction();
 			else DrawBottomBar(project);
 
 			if (UIDrawer.ActiveMenu == UIDrawer.MenuType.BottomBarMenuPopup)
@@ -515,6 +516,11 @@ namespace DLS.Graphics
 			scrollX = 0;
 			chipBarTotalWidthLastFrame = 0;
 			chipBarOverflows = false;
+			CancelInteraction();
+		}
+
+		static void CancelInteraction()
+		{
 			isDraggingScrollbar = false;
 			isDraggingChipBar = false;
 			activeCollection = null;
