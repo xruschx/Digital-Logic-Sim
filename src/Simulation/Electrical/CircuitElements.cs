@@ -109,6 +109,9 @@ namespace DLS.Simulation.Electrical
 		// (so that it isn't affected by voltages which are still in the process of settling)
 		const int maxOverloadedSteps = 20;
 
+		// Below this voltage, the base no longer counts as being powered (it's not enough for the transistor to conduct)
+		const double minPoweredBaseVoltage = 0.5;
+
 		public readonly Net Base = b;
 		public readonly Net Collector = c;
 		public readonly Net Emitter = e;
@@ -177,6 +180,15 @@ namespace DLS.Simulation.Electrical
 
 			chip.InternalState[BC547Chip.DamagedIndex] = 1;
 			isOverloaded = false;
+			return true;
+		}
+
+		// Damage is reset once the base is no longer being powered. Returns true if this has just happened
+		public bool TryResetDamage()
+		{
+			if (!IsDamaged || Base.Voltage >= minPoweredBaseVoltage) return false;
+
+			Repair();
 			return true;
 		}
 

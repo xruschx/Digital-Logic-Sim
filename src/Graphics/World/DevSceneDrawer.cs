@@ -304,8 +304,9 @@ namespace DLS.Graphics
 				DrawPin(pin);
 			}
 
-			TransistorSymbol.DrawBody(transistor.Position, transistor.Colour, transistor.IsDamaged);
+			TransistorSymbol.DrawBody(transistor.Position, transistor.Colour);
 			if (transistor.HasBaseResistorWarning) TransistorSymbol.DrawWarning(transistor.Position);
+			if (transistor.IsDamaged) DamageIcon.Draw(transistor.Position + TransistorSymbol.DamageIconOffset, TransistorSymbol.DamageIconSize);
 
 			// Mouse over detection
 			bool mouseOver = !InteractionState.MouseIsOverUI && TransistorSymbol.ContainsPoint(transistor, InputHelper.MousePosWorld);

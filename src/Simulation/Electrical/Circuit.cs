@@ -70,7 +70,7 @@ namespace DLS.Simulation.Electrical
 			foreach (Transistor transistor in transistors)
 			{
 				transistor.UpdateBaseResistorWarning();
-				if (transistor.UpdateOverload()) RequestUpdateOfBlocks(transistor.Base, transistor.Collector, transistor.Emitter);
+				if (transistor.UpdateOverload() || transistor.TryResetDamage()) RequestUpdateOfBlocks(transistor.Base, transistor.Collector, transistor.Emitter);
 			}
 
 			if (blocksToUpdate.Count > 0)

@@ -31,7 +31,7 @@ namespace DLS.Simulation.Electrical
 
 			if (state[BC547Chip.DamagedIndex] != 0)
 			{
-				return ["DAMAGED: exceeded max. IC (100 mA), IB (200 mA) or power (500 mW)", "Edit the circuit to replace the transistor"];
+				return ["DAMAGED: exceeded max. IC (100 mA), IB (200 mA) or power (500 mW)", "Resets when the base is no longer powered"];
 			}
 
 			float vb = ElectricalState.Read(state, BC547Chip.VoltagesIndex);

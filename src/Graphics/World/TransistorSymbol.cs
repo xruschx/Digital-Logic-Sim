@@ -39,7 +39,10 @@ namespace DLS.Graphics
 		static readonly Color lineColOnDarkBody = new(0.95f, 0.97f, 0.98f);
 		public static readonly Color DefaultColour = new(0.95f, 0.97f, 0.98f);
 		static readonly Color warningCol = new(1f, 0.78f, 0.15f);
-		static readonly Color damagedBodyCol = new(0.9f, 0.3f, 0.25f);
+
+		// At the right of the circle, where there are no pins
+		public const float DamageIconSize = 0.5f;
+		public static readonly Vector2 DamageIconOffset = new(radius, 0);
 
 		public static readonly Vector2 Size = Vector2.one * (pinDst * 2);
 
@@ -61,10 +64,9 @@ namespace DLS.Graphics
 			DrawLine(centre, new Vector2(leadX, -pinDst), new Vector2(leadX, -bendY), lineCol);
 		}
 
-		public static void DrawBody(Vector2 centre, Color bodyCol, bool isDamaged)
+		public static void DrawBody(Vector2 centre, Color bodyCol)
 		{
-			if (isDamaged) bodyCol = damagedBodyCol;
-			Color symbolCol = isDamaged || ColHelper.ShouldUseBlackText(bodyCol) ? lineCol : lineColOnDarkBody;
+			Color symbolCol = ColHelper.ShouldUseBlackText(bodyCol) ? lineCol : lineColOnDarkBody;
 
 			Draw.Point(centre, radius, lineCol);
 			Draw.Point(centre, radius - outlineThickness, bodyCol);
