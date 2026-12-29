@@ -18,7 +18,7 @@ namespace DLS.Graphics
 		const float triangleBaseY = 0.01f;
 		const float triangleTipY = 0.24f;
 		const float triangleHalfWidth = 0.14f;
-		const float textDst = 0.36f;
+		const float textDst = 0.42f;
 		const float textDstSideways = 0.29f;
 		const float textHeight = 0.2f;
 		const float textLineSpacing = 0.2f;
