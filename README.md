@@ -1,4 +1,4 @@
-# Digital-Logic-Sim-Evo-Mod
+# DigitalLogicSimEvoMod
 A minimalistic digital logic simulator, which I created as part of my video series: [Exploring How Computers Work](https://www.youtube.com/playlist?list=PLFt_AvWsXl0dPhqVsKt1Ni_46ARyiCGSq).
 <br>You can find the latest builds over [here](https://sebastian.itch.io/digital-logic-sim).<br>
 
@@ -18,7 +18,7 @@ dotnet publish src -c Release -r win-x64 --self-contained -o publish/win-x64
 ```
 
 #### macOS
-Create `Digital-Logic-Sim-Evo-Mod.app` for Macs with Apple Silicon (or use `osx-x64` for Intel). This works on Windows and Linux too:
+Create `DigitalLogicSimEvoMod.app` for Macs with Apple Silicon (or use `osx-x64` for Intel). This works on Windows and Linux too:
 ```bash
 dotnet publish src -c Release -r osx-arm64 -o publish/osx-arm64
 ```
@@ -26,10 +26,10 @@ If not building on a Mac, copy the `.tar.gz` file to it rather than the `.app` f
 
 The app isn't notarized by Apple, so macOS will refuse to open it if it was downloaded or received via AirDrop. To allow it, run this once:
 ```bash
-xattr -dr com.apple.quarantine /Applications/Digital-Logic-Sim-Evo-Mod.app
+xattr -dr com.apple.quarantine /Applications/DigitalLogicSimEvoMod.app
 ```
 
-By default, projects are stored next to the app in `projects/save` (on macOS: in `~/Library/Application Support/SebastianLague/Digital-Logic-Sim-Evo-Mod`). Projects and settings from before the app was renamed are still found. A different folder can be used instead, for example to open the included test project:
+By default, projects are stored next to the app in `projects/save` (on macOS: in `~/Library/Application Support/SebastianLague/DigitalLogicSimEvoMod`). Projects and settings from before the app was renamed are still found. A different folder can be used instead, for example to open the included test project:
 ```bash
 dotnet run --project src -- --data-path TestData --project MainTest --chip demo
 ```

@@ -9,7 +9,7 @@ using System.Formats.Tar;
 using System.IO.Compression;
 using System.Runtime.CompilerServices;
 
-const string AppName = "Digital-Logic-Sim-Evo-Mod";
+const string AppName = "DigitalLogicSimEvoMod";
 const UnixFileMode ExecutableMode = (UnixFileMode)0b111_101_101; // rwxr-xr-x
 const UnixFileMode RegularMode = (UnixFileMode)0b110_100_100; // rw-r--r--
 

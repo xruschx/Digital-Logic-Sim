@@ -4,11 +4,11 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>DigitalLogicSimEvoMod</RootNamespace>
-    <AssemblyName>Digital-Logic-Sim-Evo-Mod</AssemblyName>
+    <AssemblyName>DigitalLogicSimEvoMod</AssemblyName>
     <!-- Displayed in the main menu, and stored in save files (see Main.DLSVersion). Must be above 2.1.4, since saves up to that version get upgraded on load -->
     <Version>11.0.0</Version>
     <Company>SebastianLague</Company>
-    <Product>Digital-Logic-Sim-Evo-Mod</Product>
+    <Product>DigitalLogicSimEvoMod</Product>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -52,7 +52,7 @@
     </ItemGroup>
   </Target>
 
-  <!-- Create Digital-Logic-Sim-Evo-Mod.app, along with an archive of it for copying to a Mac -->
+  <!-- Create DigitalLogicSimEvoMod.app, along with an archive of it for copying to a Mac -->
   <Target Name="CreateAppBundle" AfterTargets="Publish" Condition="$(RuntimeIdentifier.StartsWith('osx-'))">
     <PropertyGroup>
       <!-- (the trailing dot stops the last backslash of the path from escaping the quote) -->

@@ -7,8 +7,10 @@ namespace DigitalLogicSimEvoMod.Engine
 	public static class AppInfo
 	{
 		const string CompanyName = "SebastianLague";
-		public const string ProductName = "Digital-Logic-Sim-Evo-Mod";
-		public const string PreviousProductName = "Digital-Logic-Sim"; // must not be changed, since folders with this name contain existing save data
+		public const string ProductName = "DigitalLogicSimEvoMod";
+
+		// Names used before the app was renamed (latest first). Must not be changed, since folders with these names contain existing save data.
+		public static readonly string[] PreviousProductNames = ["Digital-Logic-Sim-Evo-Mod", "Digital-Logic-Sim"];
 
 #if DEBUG
 		public static bool IsDebugBuild => true;
@@ -24,14 +26,14 @@ namespace DigitalLogicSimEvoMod.Engine
 		// Folder containing the app itself
 		public static string AppFolderPath => AppContext.BaseDirectory;
 
-		// True if running from a macOS app bundle (Digital-Logic-Sim-Evo-Mod.app/Contents/MacOS). Nothing should be written to the app folder in that case:
+		// True if running from a macOS app bundle (DigitalLogicSimEvoMod.app/Contents/MacOS). Nothing should be written to the app folder in that case:
 		// it may be read-only, is replaced when updating the app, and modifying it invalidates the app's signature.
 		public static bool IsMacAppBundle => OperatingSystem.IsMacOS() && Path.TrimEndingDirectorySeparator(AppFolderPath).EndsWith(".app/Contents/MacOS", StringComparison.OrdinalIgnoreCase);
 
 		public static string PersistentDataPath => string.IsNullOrEmpty(DataPathOverride) ? GetPersistentDataPath(ProductName) : Path.GetFullPath(DataPathOverride);
 
-		// Location used before the app was renamed (also by the original Unity version). Null if a different path was given on startup.
-		public static string PreviousPersistentDataPath => string.IsNullOrEmpty(DataPathOverride) ? GetPersistentDataPath(PreviousProductName) : null;
+		// Locations used before the app was renamed, latest first (the oldest is also that of the original Unity version). Empty if a different path was given on startup.
+		public static string[] PreviousPersistentDataPaths => string.IsNullOrEmpty(DataPathOverride) ? Array.ConvertAll(PreviousProductNames, GetPersistentDataPath) : [];
 
 		static string GetPersistentDataPath(string productName)
 		{

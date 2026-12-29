@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using DigitalLogicSimEvoMod.Engine;
 
 namespace DigitalLogicSimEvoMod.SaveSystem
@@ -13,9 +14,11 @@ namespace DigitalLogicSimEvoMod.SaveSystem
 		static readonly string userDataPath = AppInfo.PersistentDataPath;
 		public static readonly string AppSettingsPath = Path.Combine(userDataPath, "AppSettings.json");
 
-		// Where the settings and projects were stored before the app was renamed (null if a data path was given on startup)
-		static readonly string previousUserDataPath = AppInfo.PreviousPersistentDataPath;
-		public static readonly string PreviousAppSettingsPath = previousUserDataPath == null ? null : Path.Combine(previousUserDataPath, "AppSettings.json");
+		// Where the settings and projects were stored before the app was renamed, latest first (empty if a data path was given on startup)
+		static readonly string[] previousUserDataPaths = AppInfo.PreviousPersistentDataPaths;
+
+		// Path to the latest settings from before the app was renamed (null if there are none)
+		public static string PreviousAppSettingsPath => previousUserDataPaths.Select(path => Path.Combine(path, "AppSettings.json")).FirstOrDefault(File.Exists);
 
 		// By default, projects are stored next to the app, in "projects/save" (unless a data path was given on startup, or the app is a macOS app bundle).
 		static readonly string appFolderDataPath = Path.Combine(AppInfo.AppFolderPath, "projects");
@@ -37,7 +40,7 @@ namespace DigitalLogicSimEvoMod.SaveSystem
 			{
 				if (ProjectDataPath == appFolderDataPath && ProjectCopier.ContainsProjects(GetProjectsPath(userDataPath))) return GetProjectsPath(userDataPath);
 				if (ProjectDataPath != appFolderDataPath && ProjectDataPath != userDataPath) return null;
-				return previousUserDataPath == null ? null : GetProjectsPath(previousUserDataPath);
+				return previousUserDataPaths.Select(GetProjectsPath).FirstOrDefault(ProjectCopier.ContainsProjects);
 			}
 		}
 
@@ -68,12 +71,12 @@ namespace DigitalLogicSimEvoMod.SaveSystem
 			// If the user has picked an existing data folder, then use it directly (instead of creating another one inside of it)
 			string folderName = Path.GetFileName(Path.TrimEndingDirectorySeparator(saveFolder));
 			if (folderName == AppInfo.ProductName) return saveFolder;
-			if (folderName == AppInfo.PreviousProductName && ContainsProjects(saveFolder)) return saveFolder;
+			if (AppInfo.PreviousProductNames.Contains(folderName) && ContainsProjects(saveFolder)) return saveFolder;
 
 			// Keep using the data folder from before the app was renamed, unless there's a new one
 			string dataPath = Path.Combine(saveFolder, AppInfo.ProductName);
-			string previousDataPath = Path.Combine(saveFolder, AppInfo.PreviousProductName);
-			return !Directory.Exists(dataPath) && ContainsProjects(previousDataPath) ? previousDataPath : dataPath;
+			if (Directory.Exists(dataPath)) return dataPath;
+			return AppInfo.PreviousProductNames.Select(name => Path.Combine(saveFolder, name)).FirstOrDefault(ContainsProjects) ?? dataPath;
 
 			static bool ContainsProjects(string path) => ProjectCopier.ContainsProjects(GetProjectsPath(path));
 		}
