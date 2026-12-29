@@ -173,7 +173,8 @@ namespace DLS.DigitalLogicSim
 			}
 		}
 
-		public bool CanRotateSelection => HasControl && !IsPlacingOrMovingElementOrCreatingWire && GetRotatableElements(SelectedElements).Any();
+		// Elements can be rotated when selected, and while they are being placed
+		public bool CanRotateSelection => HasControl && (isPlacingNewElements || !IsPlacingOrMovingElementOrCreatingWire) && GetRotatableElements(SelectedElements).Any();
 
 		static IEnumerable<IRotatable> GetRotatableElements(IEnumerable<IMoveable> elements) => elements.OfType<IRotatable>().Where(e => e.CanRotate);
 
@@ -191,7 +192,8 @@ namespace DLS.DigitalLogicSim
 				element.SetRotation(element.Rotation + 1);
 			}
 
-			ActiveDevChip.UndoController.RecordRotate(rotatableElements, originalRotations);
+			// Elements which are still being placed aren't part of the chip yet (their rotation is recorded along with their placement)
+			if (!isPlacingNewElements) ActiveDevChip.UndoController.RecordRotate(rotatableElements, originalRotations);
 		}
 
 		public void DeleteWire(WireInstance wire)
