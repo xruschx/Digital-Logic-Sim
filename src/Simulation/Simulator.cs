@@ -1,17 +1,16 @@
 using System;
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using DLS.Description;
-using DLS.Description.Helpers;
-using DLS.Description.Types;
-using DLS.Description.Types.SubTypes;
-using DLS.DigitalLogicSimEvoMod;
-using DLS.DigitalLogicSimEvoMod.Elements;
-using DLS.DigitalLogicSimEvoMod.Project;
-using DLS.Simulation.Electrical;
+using DigitalLogicSimEvoMod.Description;
+using DigitalLogicSimEvoMod.Description.Helpers;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Elements;
+using DigitalLogicSimEvoMod.Projects;
+using DigitalLogicSimEvoMod.Simulation.Electrical;
 using Random = System.Random;
 
-namespace DLS.Simulation
+namespace DigitalLogicSimEvoMod.Simulation
 {
 	public static class Simulator
 	{
@@ -176,7 +175,7 @@ namespace DLS.Simulation
 
 				// Process chosen subchip
 				if (nextSubChip.ChipType == ChipType.Custom) StepChipReorder(nextSubChip); // Recursively process custom chip
-				else nextSubChip.BuiltinChip.Process(nextSubChip); // We've reached a built-in chip, so process it directly 
+				else nextSubChip.BuiltinChip.Process(nextSubChip); // We've reached a built-in chip, so process it directly
 
 				// Step 3) Forward the outputs of the processed subchip to connected pins
 				nextSubChip.Sim_PropagateOutputs();

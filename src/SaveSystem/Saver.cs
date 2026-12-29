@@ -1,13 +1,12 @@
 using System;
 using System.Globalization;
 using System.IO;
-using DLS.Description;
-using DLS.Description.Serialization;
-using DLS.Description.Types;
-using DLS.DigitalLogicSimEvoMod;
-using DLS.DigitalLogicSimEvoMod.Main;
+using DigitalLogicSimEvoMod.Description;
+using DigitalLogicSimEvoMod.Description.Serialization;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.App;
 
-namespace DLS.SaveSystem
+namespace DigitalLogicSimEvoMod.SaveSystem
 {
 	public static class Saver
 	{

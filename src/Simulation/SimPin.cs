@@ -1,5 +1,5 @@
 
-namespace DLS.Simulation
+namespace DigitalLogicSimEvoMod.Simulation
 {
 	public class SimPin
 	{

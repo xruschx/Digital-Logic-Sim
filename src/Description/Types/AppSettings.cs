@@ -1,7 +1,7 @@
 using System;
-using DLS.Engine;
+using DigitalLogicSimEvoMod.Engine;
 
-namespace DLS.Description.Types
+namespace DigitalLogicSimEvoMod.Description.Types
 {
 	public struct AppSettings
 	{

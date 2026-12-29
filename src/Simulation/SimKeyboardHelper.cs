@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using DLS.Engine;
-using DLS.Seb.Helpers.Input;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.Helpers.Input;
 
-namespace DLS.Simulation
+namespace DigitalLogicSimEvoMod.Simulation
 {
 	public static class SimKeyboardHelper
 	{

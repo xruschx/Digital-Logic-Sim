@@ -1,12 +1,12 @@
 using System;
-using DLS.DigitalLogicSimEvoMod.Elements;
-using DLS.Engine;
-using DLS.Seb.Helpers;
-using DLS.Seb.SebVis;
-using DLS.Simulation.BuiltinChips;
-using static DLS.Graphics.DrawSettings;
+using DigitalLogicSimEvoMod.Elements;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.Helpers;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using DigitalLogicSimEvoMod.Simulation.BuiltinChips;
+using static DigitalLogicSimEvoMod.Graphics.DrawSettings;
 
-namespace DLS.Graphics.World
+namespace DigitalLogicSimEvoMod.Graphics.World
 {
 	// Layout and drawing of the NPN circuit symbol (used instead of the regular chip body).
 	// All positions are relative to the centre of the circle.

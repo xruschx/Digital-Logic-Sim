@@ -1,10 +1,10 @@
-using DLS.DigitalLogicSimEvoMod.Project;
-using DLS.Engine;
-using DLS.Seb.SebVis;
-using DLS.Seb.Types;
-using static DLS.Graphics.DrawSettings;
+using DigitalLogicSimEvoMod.Projects;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using DigitalLogicSimEvoMod.Seb.Types;
+using static DigitalLogicSimEvoMod.Graphics.DrawSettings;
 
-namespace DLS.Graphics.UI.Menus
+namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	public static class SimPausedUI
 	{

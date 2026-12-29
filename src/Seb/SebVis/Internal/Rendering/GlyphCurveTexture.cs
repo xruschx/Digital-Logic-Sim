@@ -1,11 +1,11 @@
 using System.Collections.Generic;
-using DLS.Seb.SebVis.Internal.SebText.Loader;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Debug = DLS.Engine.Debug;
-using Vector2 = DLS.Engine.Vector2;
+using Debug = DigitalLogicSimEvoMod.Engine.Debug;
+using Vector2 = DigitalLogicSimEvoMod.Engine.Vector2;
 
-namespace DLS.Seb.SebVis.Internal.Rendering
+namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.Rendering
 {
 	// Stores the bezier curves of all glyphs used so far in a floating point texture, so that they can be read by the text shader.
 	// Positions are in em units, relative to the centre of the glyph.

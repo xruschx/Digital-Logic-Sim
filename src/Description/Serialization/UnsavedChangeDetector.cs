@@ -2,7 +2,7 @@ using System;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace DLS.Description.Serialization
+namespace DigitalLogicSimEvoMod.Description.Serialization
 {
 	public static class UnsavedChangeDetector
 	{

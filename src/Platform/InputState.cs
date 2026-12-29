@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
-using DLS.Engine;
+using DigitalLogicSimEvoMod.Engine;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
-using Vector2 = DLS.Engine.Vector2;
+using Vector2 = DigitalLogicSimEvoMod.Engine.Vector2;
 
-namespace DLS.Platform
+namespace DigitalLogicSimEvoMod.Platform
 {
 	// Collects input events from the window, and turns them into per-frame input state.
 	// Events are used (rather than comparing the state of devices between frames) so that very quick presses can't be missed.

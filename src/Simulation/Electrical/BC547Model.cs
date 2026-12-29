@@ -1,6 +1,6 @@
 using System;
 
-namespace DLS.Simulation.Electrical
+namespace DigitalLogicSimEvoMod.Simulation.Electrical
 {
 	// DC model of the BC547 transistor (Ebers-Moll, with ohmic emitter resistance), at an ambient temperature of 25 °C.
 	// Values are taken from the Philips BC546/BC547 datasheet (2004 Nov 25). Typical values are used, and where these are only

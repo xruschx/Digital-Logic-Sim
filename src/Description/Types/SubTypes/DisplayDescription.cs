@@ -1,6 +1,6 @@
-using DLS.Engine;
+using DigitalLogicSimEvoMod.Engine;
 
-namespace DLS.Description.Types.SubTypes
+namespace DigitalLogicSimEvoMod.Description.Types.SubTypes
 {
 	public struct DisplayDescription
 	{

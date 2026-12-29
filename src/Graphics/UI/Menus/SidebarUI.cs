@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
-using DLS.Description.Types;
-using DLS.DigitalLogicSimEvoMod.Interaction;
-using DLS.DigitalLogicSimEvoMod.Project;
-using DLS.Engine;
-using DLS.Seb.Helpers.Input;
-using DLS.Seb.SebVis;
-using DLS.Seb.SebVis.UI;
-using DLS.Seb.Types;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Interaction;
+using DigitalLogicSimEvoMod.Projects;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.Helpers.Input;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using DigitalLogicSimEvoMod.Seb.SebVis.UI;
+using DigitalLogicSimEvoMod.Seb.Types;
 
-namespace DLS.Graphics.UI.Menus
+namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	// Menu button and list of starred chips on the right side of the screen. Can be chosen in the preferences as an alternative to the bottom bar.
 	public static class SidebarUI

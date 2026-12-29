@@ -1,9 +1,9 @@
-using DLS.DigitalLogicSimEvoMod.Interaction;
-using DLS.DigitalLogicSimEvoMod.Project;
-using DLS.Graphics.UI.Menus;
-using DLS.Graphics.World;
+using DigitalLogicSimEvoMod.Interaction;
+using DigitalLogicSimEvoMod.Projects;
+using DigitalLogicSimEvoMod.Graphics.UI.Menus;
+using DigitalLogicSimEvoMod.Graphics.World;
 
-namespace DLS.Graphics.UI
+namespace DigitalLogicSimEvoMod.Graphics.UI
 {
 	public static class UIDrawer
 	{

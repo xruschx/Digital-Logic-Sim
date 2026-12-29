@@ -1,10 +1,10 @@
-using DLS.DigitalLogicSimEvoMod.Elements;
-using DLS.Engine;
-using DLS.Seb.Helpers;
-using DLS.Seb.SebVis;
-using static DLS.Graphics.DrawSettings;
+using DigitalLogicSimEvoMod.Elements;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.Helpers;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using static DigitalLogicSimEvoMod.Graphics.DrawSettings;
 
-namespace DLS.Graphics.World
+namespace DigitalLogicSimEvoMod.Graphics.World
 {
 	// Drawing of the LED circuit symbol (used instead of the regular chip body). Lights up depending on the current.
 	// Positions are relative to the centre of the circle, with the anode on the left (unless rotated).

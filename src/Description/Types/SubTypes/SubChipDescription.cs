@@ -1,7 +1,7 @@
-using DLS.Engine;
+using DigitalLogicSimEvoMod.Engine;
 using Newtonsoft.Json;
 
-namespace DLS.Description.Types.SubTypes
+namespace DigitalLogicSimEvoMod.Description.Types.SubTypes
 {
 	public struct SubChipDescription
 	{

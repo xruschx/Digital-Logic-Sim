@@ -1,8 +1,8 @@
 using System;
-using DLS.Description.Types.SubTypes;
-using DLS.Engine;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Engine;
 
-namespace DLS.Description.Types
+namespace DigitalLogicSimEvoMod.Description.Types
 {
 	public class ChipDescription
 	{

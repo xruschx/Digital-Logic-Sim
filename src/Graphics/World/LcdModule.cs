@@ -1,15 +1,15 @@
 using System;
-using DLS.DigitalLogicSimEvoMod.Elements;
-using DLS.Engine;
-using DLS.Seb.Helpers;
-using DLS.Seb.SebVis;
-using DLS.Seb.Types;
-using DLS.Simulation;
-using DLS.Simulation.BuiltinChips;
-using DLS.Simulation.Lcd;
-using static DLS.Graphics.DrawSettings;
+using DigitalLogicSimEvoMod.Elements;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.Helpers;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using DigitalLogicSimEvoMod.Seb.Types;
+using DigitalLogicSimEvoMod.Simulation;
+using DigitalLogicSimEvoMod.Simulation.BuiltinChips;
+using DigitalLogicSimEvoMod.Simulation.Lcd;
+using static DigitalLogicSimEvoMod.Graphics.DrawSettings;
 
-namespace DLS.Graphics.World
+namespace DigitalLogicSimEvoMod.Graphics.World
 {
 	// Layout and drawing of the LCD module (used instead of the regular chip body).
 	// Proportions are from section 8 of the datasheet (contour drawing), where the distance between two pins is 2.54 mm.

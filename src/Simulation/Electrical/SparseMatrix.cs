@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DLS.Simulation.Electrical
+namespace DigitalLogicSimEvoMod.Simulation.Electrical
 {
 	// Sparse system of linear equations. The structure (which must be symmetric) is analysed once, after which the system can be
 	// solved repeatedly for different values without allocating.

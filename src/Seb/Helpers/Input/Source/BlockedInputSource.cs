@@ -1,6 +1,6 @@
-using DLS.Engine;
+using DigitalLogicSimEvoMod.Engine;
 
-namespace DLS.Seb.Helpers.Input.Source
+namespace DigitalLogicSimEvoMod.Seb.Helpers.Input.Source
 {
 	// Doesn't report any input, and the mouse always stays at the same position
 	public sealed class BlockedInputSource(Vector2 mousePosition) : IInputSource

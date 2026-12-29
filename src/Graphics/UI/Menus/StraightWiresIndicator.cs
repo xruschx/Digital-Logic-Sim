@@ -1,7 +1,7 @@
-using DLS.DigitalLogicSimEvoMod.Project;
-using DLS.Engine;
+using DigitalLogicSimEvoMod.Projects;
+using DigitalLogicSimEvoMod.Engine;
 
-namespace DLS.Graphics.UI.Menus
+namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	// Faded icon of a straight wire, displayed at the bottom right of the view while straight wires are enabled (or the key for it is held down)
 	public static class StraightWiresIndicator

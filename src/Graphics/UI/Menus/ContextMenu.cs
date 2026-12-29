@@ -1,19 +1,19 @@
 using System;
 using System.Linq;
-using DLS.Description.Helpers;
-using DLS.Description.Types.SubTypes;
-using DLS.DigitalLogicSimEvoMod.Elements;
-using DLS.DigitalLogicSimEvoMod.Interaction;
-using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
-using DLS.DigitalLogicSimEvoMod.Project;
-using DLS.Engine;
-using DLS.Seb.Helpers;
-using DLS.Seb.Helpers.Input;
-using DLS.Seb.SebVis;
-using DLS.Seb.SebVis.UI;
-using DLS.Seb.Types;
+using DigitalLogicSimEvoMod.Description.Helpers;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Elements;
+using DigitalLogicSimEvoMod.Interaction;
+using DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DigitalLogicSimEvoMod.Projects;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.Helpers;
+using DigitalLogicSimEvoMod.Seb.Helpers.Input;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using DigitalLogicSimEvoMod.Seb.SebVis.UI;
+using DigitalLogicSimEvoMod.Seb.Types;
 
-namespace DLS.Graphics.UI.Menus
+namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	public static class ContextMenu
 	{

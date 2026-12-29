@@ -1,6 +1,6 @@
 using System;
 
-namespace DLS.Engine
+namespace DigitalLogicSimEvoMod.Engine
 {
 	[Serializable]
 	public struct Vector2 : IEquatable<Vector2>

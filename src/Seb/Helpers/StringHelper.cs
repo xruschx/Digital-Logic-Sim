@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DLS.Seb.Helpers
+namespace DigitalLogicSimEvoMod.Seb.Helpers
 {
 	public static class StringHelper
 	{

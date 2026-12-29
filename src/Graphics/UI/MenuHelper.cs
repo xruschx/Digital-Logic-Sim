@@ -1,15 +1,15 @@
 using System;
 using System.Linq;
-using DLS.DigitalLogicSimEvoMod.Interaction;
-using DLS.Engine;
-using DLS.Seb.Helpers;
-using DLS.Seb.SebVis;
-using DLS.Seb.SebVis.Internal;
-using DLS.Seb.SebVis.UI;
-using DLS.Seb.Types;
-using static DLS.Graphics.DrawSettings;
+using DigitalLogicSimEvoMod.Interaction;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.Helpers;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal;
+using DigitalLogicSimEvoMod.Seb.SebVis.UI;
+using DigitalLogicSimEvoMod.Seb.Types;
+using static DigitalLogicSimEvoMod.Graphics.DrawSettings;
 
-namespace DLS.Graphics.UI
+namespace DigitalLogicSimEvoMod.Graphics.UI
 {
 	public static class MenuHelper
 	{

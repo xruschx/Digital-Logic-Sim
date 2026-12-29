@@ -1,8 +1,8 @@
-using DLS.Engine;
-using DLS.Seb.Helpers;
-using DLS.Seb.SebVis;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.Helpers;
+using DigitalLogicSimEvoMod.Seb.SebVis;
 
-namespace DLS.Graphics.World
+namespace DigitalLogicSimEvoMod.Graphics.World
 {
 	public static class WireDrawer
 	{

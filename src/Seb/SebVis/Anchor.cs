@@ -1,11 +1,11 @@
-namespace DLS.Seb.SebVis
+namespace DigitalLogicSimEvoMod.Seb.SebVis
 {
 	public enum Anchor
 	{
 		Centre, // x: centre   y: centre
 		CentreLeft, // x: left     y: centre
 		CentreRight, // x: right    y: centre
-		CentreTop, // x: centre   y: top   
+		CentreTop, // x: centre   y: top
 		CentreBottom,
 		TopLeft,
 		TopRight,

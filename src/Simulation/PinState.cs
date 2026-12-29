@@ -1,4 +1,4 @@
-namespace DLS.Simulation
+namespace DigitalLogicSimEvoMod.Simulation
 {
 	// Helper class for dealing with pin state.
 	// Pin state is stored as a uint32, with format:

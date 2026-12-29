@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using DLS.Engine;
+using DigitalLogicSimEvoMod.Engine;
 using static System.Math;
 using static System.MathF;
 using Random = System.Random;
 
-namespace DLS.Seb.Helpers
+namespace DigitalLogicSimEvoMod.Seb.Helpers
 {
 	public static class Maths
 	{
@@ -123,7 +123,7 @@ namespace DLS.Seb.Helpers
 				// We can calculate the polygon area by summing signed areas of triangles between each edge and a fixed point (here
 				// chosen as the origin to simplify calculations). This is the same idea as rendering glyphs with even-odd rule, since
 				// the sign of the triangle area cancels out overlapping parts when coming around the other side of the polygon.
-				// Note also that the factor of 0.5 in triangle area is deferred to the end. 
+				// Note also that the factor of 0.5 in triangle area is deferred to the end.
 				area += (a.x + b.x) * (b.y - a.y);
 			}
 
@@ -779,7 +779,7 @@ namespace DLS.Seb.Helpers
 			float cosAngle = Vector3.Dot(startDir, endDir);
 
 			return RotateAroundAxis(vector, rotationAxis.normalized, cosAngle, sinAngle);
-			// Note: this achieves the same as doing: 
+			// Note: this achieves the same as doing:
 			// return Quaternion.FromToRotation(originalDir, newDir) * point;
 		}
 

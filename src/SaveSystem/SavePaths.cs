@@ -1,8 +1,8 @@
 using System;
 using System.IO;
-using DLS.Engine;
+using DigitalLogicSimEvoMod.Engine;
 
-namespace DLS.SaveSystem
+namespace DigitalLogicSimEvoMod.SaveSystem
 {
 	public static class SavePaths
 	{

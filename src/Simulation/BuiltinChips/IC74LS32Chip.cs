@@ -1,6 +1,6 @@
-using DLS.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
 
-namespace DLS.Simulation.BuiltinChips
+namespace DigitalLogicSimEvoMod.Simulation.BuiltinChips
 {
 	// Four 2-input OR gates
 	public sealed class IC74LS32Chip : QuadGateChip

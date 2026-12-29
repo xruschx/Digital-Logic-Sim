@@ -1,8 +1,8 @@
 using System;
-using DLS.Description.Types.SubTypes;
-using DLS.Simulation.BuiltinChips;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Simulation.BuiltinChips;
 
-namespace DLS.Description.Helpers
+namespace DigitalLogicSimEvoMod.Description.Helpers
 {
 	public static class ChipTypeHelper
 	{

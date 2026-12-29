@@ -1,11 +1,11 @@
-using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
-using DLS.DigitalLogicSimEvoMod.Project;
-using DLS.Engine;
-using DLS.Seb.Helpers.Input;
-using DLS.Seb.SebVis;
-using DLS.Seb.SebVis.UI;
+using DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DigitalLogicSimEvoMod.Projects;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.Helpers.Input;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using DigitalLogicSimEvoMod.Seb.SebVis.UI;
 
-namespace DLS.Graphics.UI.Menus
+namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	// Menu for changing the colour of a single element. The element is displayed in the selected colour while the menu is open.
 	public static class ChipColourMenu

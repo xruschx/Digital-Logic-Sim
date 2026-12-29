@@ -1,8 +1,8 @@
-using DLS.Description.Types;
-using DLS.Description.Types.SubTypes;
-using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using static DigitalLogicSimEvoMod.Projects.BuiltinChipCreator;
 
-namespace DLS.Simulation.BuiltinChips
+namespace DigitalLogicSimEvoMod.Simulation.BuiltinChips
 {
 	// 4-bit synchronous binary counter with asynchronous reset
 	public sealed class IC74LS161Chip : IBuiltinChip

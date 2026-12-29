@@ -1,9 +1,9 @@
 using System;
 using System.Globalization;
-using DLS.Engine;
+using DigitalLogicSimEvoMod.Engine;
 using Random = System.Random;
 
-namespace DLS.Seb.Helpers
+namespace DigitalLogicSimEvoMod.Seb.Helpers
 {
 	public class ColHelper
 	{

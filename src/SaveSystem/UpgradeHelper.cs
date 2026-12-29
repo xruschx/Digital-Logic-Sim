@@ -1,11 +1,10 @@
-using DLS.Description;
-using DLS.Description.Helpers;
-using DLS.Description.Types;
-using DLS.Description.Types.SubTypes;
-using DLS.DigitalLogicSimEvoMod;
-using DLS.DigitalLogicSimEvoMod.Main;
+using DigitalLogicSimEvoMod.Description;
+using DigitalLogicSimEvoMod.Description.Helpers;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.App;
 
-namespace DLS.SaveSystem
+namespace DigitalLogicSimEvoMod.SaveSystem
 {
 	public static class UpgradeHelper
 	{

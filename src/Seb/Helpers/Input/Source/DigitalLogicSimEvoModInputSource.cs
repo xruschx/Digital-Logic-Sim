@@ -1,7 +1,7 @@
-using DLS.Engine;
-using DLS.Platform;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Platform;
 
-namespace DLS.Seb.Helpers.Input.Source
+namespace DigitalLogicSimEvoMod.Seb.Helpers.Input.Source
 {
 	// Reads input from the Digital Logic Sim Evo Mod window
 	public class DigitalLogicSimEvoModInputSource : IInputSource

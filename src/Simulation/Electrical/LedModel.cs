@@ -1,6 +1,6 @@
 using System;
 
-namespace DLS.Simulation.Electrical
+namespace DigitalLogicSimEvoMod.Simulation.Electrical
 {
 	// DC model of a 5 mm LED (diode with a series resistance), at an ambient temperature of 25 °C.
 	// The forward voltage is the typical value at 20 mA, from these datasheets (or the middle of the range, if there's no typical value):

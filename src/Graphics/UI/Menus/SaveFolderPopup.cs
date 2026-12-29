@@ -1,14 +1,14 @@
 using System;
-using DLS.DigitalLogicSimEvoMod.Interaction;
-using DLS.DigitalLogicSimEvoMod.Main;
-using DLS.Engine;
-using DLS.SaveSystem;
-using DLS.Seb.Helpers;
-using DLS.Seb.SebVis;
-using DLS.Seb.SebVis.UI;
-using DLS.Seb.Types;
+using DigitalLogicSimEvoMod.Interaction;
+using DigitalLogicSimEvoMod.App;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.SaveSystem;
+using DigitalLogicSimEvoMod.Seb.Helpers;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using DigitalLogicSimEvoMod.Seb.SebVis.UI;
+using DigitalLogicSimEvoMod.Seb.Types;
 
-namespace DLS.Graphics.UI.Menus
+namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	// Lets the user browse the folders on their computer, and pick one in which projects will be saved
 	public static class SaveFolderPopup

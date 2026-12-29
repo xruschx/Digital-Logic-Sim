@@ -1,9 +1,9 @@
-using DLS.DigitalLogicSimEvoMod.Interaction;
-using DLS.Engine;
-using DLS.Seb.Helpers.Input;
-using DLS.Seb.Helpers.Input.Source;
+using DigitalLogicSimEvoMod.Interaction;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.Helpers.Input;
+using DigitalLogicSimEvoMod.Seb.Helpers.Input.Source;
 
-namespace DLS.Graphics.UI.Menus
+namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	// Displayed when the player tries to close the window.
 	// This is drawn on top of whatever menu is currently open (instead of replacing it), so that nothing gets lost if the player decides to stay.

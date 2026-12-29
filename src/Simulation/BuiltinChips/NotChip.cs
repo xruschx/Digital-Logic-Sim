@@ -1,6 +1,6 @@
-using DLS.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
 
-namespace DLS.Simulation.BuiltinChips
+namespace DigitalLogicSimEvoMod.Simulation.BuiltinChips
 {
 	public sealed class NotChip() : LogicGateChip(ChipType.Not, "NOT", new(0.38f, 0.63f, 0.13f), hasSingleInput: true)
 	{

@@ -1,6 +1,6 @@
-using DLS.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
 
-namespace DLS.Simulation.BuiltinChips
+namespace DigitalLogicSimEvoMod.Simulation.BuiltinChips
 {
 	public sealed class NorChip() : LogicGateChip(ChipType.Nor, "NOR", new(0.93f, 0.53f, 0.06f))
 	{

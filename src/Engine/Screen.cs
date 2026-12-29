@@ -1,6 +1,6 @@
 using System;
 
-namespace DLS.Engine
+namespace DigitalLogicSimEvoMod.Engine
 {
 	// Note: values are saved in the app settings file
 	public enum FullScreenMode

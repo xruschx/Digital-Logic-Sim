@@ -1,8 +1,8 @@
-using DLS.Description.Types;
-using DLS.Description.Types.SubTypes;
-using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using static DigitalLogicSimEvoMod.Projects.BuiltinChipCreator;
 
-namespace DLS.Simulation.BuiltinChips
+namespace DigitalLogicSimEvoMod.Simulation.BuiltinChips
 {
 	// 64-bit random access memory (16 words of 4 bits) with inverted 3-state outputs
 	public sealed class IC74189Chip : IBuiltinChip

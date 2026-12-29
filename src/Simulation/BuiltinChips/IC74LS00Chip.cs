@@ -1,6 +1,6 @@
-using DLS.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
 
-namespace DLS.Simulation.BuiltinChips
+namespace DigitalLogicSimEvoMod.Simulation.BuiltinChips
 {
 	// Four 2-input NAND gates
 	public sealed class IC74LS00Chip : QuadGateChip

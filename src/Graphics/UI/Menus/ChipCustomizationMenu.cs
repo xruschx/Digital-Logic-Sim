@@ -1,16 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
-using DLS.Description.Types;
-using DLS.Description.Types.SubTypes;
-using DLS.DigitalLogicSimEvoMod.Elements;
-using DLS.DigitalLogicSimEvoMod.Project;
-using DLS.Engine;
-using DLS.Graphics.World;
-using DLS.Seb.Helpers;
-using DLS.Seb.SebVis;
-using DLS.Seb.SebVis.UI;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Elements;
+using DigitalLogicSimEvoMod.Projects;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Graphics.World;
+using DigitalLogicSimEvoMod.Seb.Helpers;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using DigitalLogicSimEvoMod.Seb.SebVis.UI;
 
-namespace DLS.Graphics.UI.Menus
+namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	public static class ChipCustomizationMenu
 	{

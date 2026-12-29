@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using DLS.Engine;
-using DLS.Seb.Helpers;
-using DLS.Seb.Helpers.Input;
-using DLS.Seb.SebVis.Internal;
-using DLS.Seb.SebVis.Internal.SebText.Renderer;
-using DLS.Seb.Types;
-using static DLS.Seb.SebVis.UI.UILayoutHelper;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.Helpers;
+using DigitalLogicSimEvoMod.Seb.Helpers.Input;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Renderer;
+using DigitalLogicSimEvoMod.Seb.Types;
+using static DigitalLogicSimEvoMod.Seb.SebVis.UI.UILayoutHelper;
 
-namespace DLS.Seb.SebVis.UI
+namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 {
 	public static class UI
 	{

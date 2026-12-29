@@ -1,10 +1,10 @@
 using System.Linq;
-using DLS.Engine;
-using DLS.Seb.SebVis.Internal;
-using DLS.Seb.SebVis.UI;
-using static DLS.Seb.Helpers.ColHelper;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal;
+using DigitalLogicSimEvoMod.Seb.SebVis.UI;
+using static DigitalLogicSimEvoMod.Seb.Helpers.ColHelper;
 
-namespace DLS.Graphics
+namespace DigitalLogicSimEvoMod.Graphics
 {
 	public static class DrawSettings
 	{

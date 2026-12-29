@@ -38,7 +38,8 @@ dotnet run --project src -- --data-path TestData --project MainTest --chip demo
 | Folder | Contents |
 | --- | --- |
 | `src/Simulation` | The simulation itself |
-| `src/DigitalLogicSimEvoMod` | Main loop, projects, chip editing |
+| `src/App` | Main loop |
+| `src/Projects`, `src/Elements`, `src/Interaction` | Projects, chip editing |
 | `src/Graphics` | Drawing of menus and the chip editor |
 | `src/Description`, `src/SaveSystem` | Saving and loading |
 | `src/Seb` | General purpose 2D drawing, text rendering, and UI library |

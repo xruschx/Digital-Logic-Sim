@@ -1,8 +1,8 @@
-using DLS.Description.Types;
-using DLS.Description.Types.SubTypes;
-using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using static DigitalLogicSimEvoMod.Projects.BuiltinChipCreator;
 
-namespace DLS.Simulation.BuiltinChips
+namespace DigitalLogicSimEvoMod.Simulation.BuiltinChips
 {
 	// Two negative-edge-triggered JK flip-flops with clear
 	public sealed class IC74LS107Chip : IBuiltinChip

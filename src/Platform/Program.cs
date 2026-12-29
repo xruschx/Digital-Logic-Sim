@@ -1,9 +1,8 @@
 using System;
-using DLS.DigitalLogicSimEvoMod;
-using DLS.DigitalLogicSimEvoMod.Main;
-using DLS.Engine;
+using DigitalLogicSimEvoMod.App;
+using DigitalLogicSimEvoMod.Engine;
 
-namespace DLS.Platform
+namespace DigitalLogicSimEvoMod.Platform
 {
 	static class Program
 	{

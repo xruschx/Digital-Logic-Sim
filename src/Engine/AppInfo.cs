@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 
-namespace DLS.Engine
+namespace DigitalLogicSimEvoMod.Engine
 {
 	public static class AppInfo
 	{

@@ -1,10 +1,10 @@
 using System;
-using DLS.Engine;
-using DLS.Seb.SebVis.Internal.ShapeTypes;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal.ShapeTypes;
 using Microsoft.Xna.Framework.Graphics;
 using Vector4 = Microsoft.Xna.Framework.Vector4;
 
-namespace DLS.Seb.SebVis.Internal.Rendering
+namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.Rendering
 {
 	public class ShapeDrawer : Drawer<ShapeData>
 	{

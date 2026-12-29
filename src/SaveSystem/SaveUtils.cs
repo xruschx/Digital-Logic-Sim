@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace DLS.SaveSystem
+namespace DigitalLogicSimEvoMod.SaveSystem
 {
 	public static class SaveUtils
 	{

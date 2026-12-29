@@ -1,6 +1,6 @@
 using System;
 
-namespace DLS.Simulation.Lcd
+namespace DigitalLogicSimEvoMod.Simulation.Lcd
 {
 	// Controller of the LCD module (HD44780 or equivalent): executes the instructions from section 11 of the datasheet.
 	// All data is stored in the internal state of the chip.

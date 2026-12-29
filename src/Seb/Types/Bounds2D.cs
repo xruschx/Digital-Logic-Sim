@@ -1,6 +1,6 @@
-using DLS.Engine;
+using DigitalLogicSimEvoMod.Engine;
 
-namespace DLS.Seb.Types
+namespace DigitalLogicSimEvoMod.Seb.Types
 {
 	public readonly struct Bounds2D
 	{

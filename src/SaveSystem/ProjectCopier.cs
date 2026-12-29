@@ -4,9 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using DLS.Engine;
+using DigitalLogicSimEvoMod.Engine;
 
-namespace DLS.SaveSystem
+namespace DigitalLogicSimEvoMod.SaveSystem
 {
 	// Copies projects from one save folder to another in the background. The originals are kept, and existing projects are never overwritten.
 	public class ProjectCopier

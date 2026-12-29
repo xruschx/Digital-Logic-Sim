@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace DLS.Seb.SebVis.Internal.Rendering
+namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.Rendering
 {
 	// See Shape.vert for a description of the fields
 	[StructLayout(LayoutKind.Sequential)]

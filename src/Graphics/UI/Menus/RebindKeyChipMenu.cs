@@ -1,10 +1,10 @@
-using DLS.DigitalLogicSimEvoMod.Elements;
-using DLS.DigitalLogicSimEvoMod.Project;
-using DLS.Engine;
-using DLS.Seb.Helpers.Input;
-using DLS.Seb.SebVis;
+using DigitalLogicSimEvoMod.Elements;
+using DigitalLogicSimEvoMod.Projects;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.Helpers.Input;
+using DigitalLogicSimEvoMod.Seb.SebVis;
 
-namespace DLS.Graphics.UI.Menus
+namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	public static class RebindKeyChipMenu
 	{

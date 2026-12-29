@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DLS.Description;
-using DLS.Description.Helpers;
-using DLS.Description.Types.SubTypes;
-using DLS.Simulation.BuiltinChips;
+using DigitalLogicSimEvoMod.Description;
+using DigitalLogicSimEvoMod.Description.Helpers;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Simulation.BuiltinChips;
 
-namespace DLS.Simulation.Electrical
+namespace DigitalLogicSimEvoMod.Simulation.Electrical
 {
 	// Simulation of the electrical components (transistors and resistors) inside of a chip, including those in its subchips.
 	//

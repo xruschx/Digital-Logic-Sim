@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using DLS.Engine;
-using DLS.Simulation;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Simulation;
 using Newtonsoft.Json;
 
-namespace DLS.Description.Types
+namespace DigitalLogicSimEvoMod.Description.Types
 {
 	// Everything needed for continuing to work on a project where the player left off: the chip being edited (including changes which
 	// haven't been saved to the chip itself), what's being viewed, and the state of the simulation.

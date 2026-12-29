@@ -1,10 +1,10 @@
-using DLS.Description.Types;
-using DLS.Description.Types.SubTypes;
-using DLS.Graphics.World;
-using DLS.Simulation.Lcd;
-using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Graphics.World;
+using DigitalLogicSimEvoMod.Simulation.Lcd;
+using static DigitalLogicSimEvoMod.Projects.BuiltinChipCreator;
 
-namespace DLS.Simulation.BuiltinChips
+namespace DigitalLogicSimEvoMod.Simulation.BuiltinChips
 {
 	// LCD module with 2 lines of 16 characters (LCD1602A)
 	public sealed class LcdChip : IBuiltinChip

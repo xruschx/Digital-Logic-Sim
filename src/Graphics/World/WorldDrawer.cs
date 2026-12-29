@@ -1,10 +1,10 @@
-using DLS.DigitalLogicSimEvoMod.Interaction;
-using DLS.DigitalLogicSimEvoMod.Project;
-using DLS.Engine;
-using DLS.Graphics.UI;
-using DLS.Seb.SebVis;
+using DigitalLogicSimEvoMod.Interaction;
+using DigitalLogicSimEvoMod.Projects;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Graphics.UI;
+using DigitalLogicSimEvoMod.Seb.SebVis;
 
-namespace DLS.Graphics.World
+namespace DigitalLogicSimEvoMod.Graphics.World
 {
 	public static class WorldDrawer
 	{

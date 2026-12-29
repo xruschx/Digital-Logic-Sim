@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace DLS.Seb.SebVis.Internal.SebText.Loader
+namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader
 {
 	// BinaryReader wrapper for more convient reading of ttf files.
 	public class FontReader : IDisposable

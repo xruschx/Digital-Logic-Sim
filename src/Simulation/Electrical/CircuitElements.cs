@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using DLS.Description;
-using DLS.Description.Helpers;
-using DLS.Description.Types.SubTypes;
-using DLS.Simulation.BuiltinChips;
+using DigitalLogicSimEvoMod.Description;
+using DigitalLogicSimEvoMod.Description.Helpers;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Simulation.BuiltinChips;
 
-namespace DLS.Simulation.Electrical
+namespace DigitalLogicSimEvoMod.Simulation.Electrical
 {
 	// Set of pins which are all connected together, and so have the same voltage
 	public sealed class Net

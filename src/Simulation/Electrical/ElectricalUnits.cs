@@ -1,8 +1,8 @@
 using System;
 using System.Globalization;
-using DLS.Simulation.BuiltinChips;
+using DigitalLogicSimEvoMod.Simulation.BuiltinChips;
 
-namespace DLS.Simulation.Electrical
+namespace DigitalLogicSimEvoMod.Simulation.Electrical
 {
 	public static class ElectricalUnits
 	{

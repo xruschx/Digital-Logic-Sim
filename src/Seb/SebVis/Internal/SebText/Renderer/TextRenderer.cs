@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using DLS.Engine;
-using DLS.Seb.SebVis.Internal.SebText.Loader;
-using DLS.Seb.SebVis.Internal.SebText.Renderer.Helpers;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Renderer.Helpers;
 
-namespace DLS.Seb.SebVis.Internal.SebText.Renderer
+namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Renderer
 {
 	// Calculates the bounds of text, and the positions of glyphs within it
 	public static class TextRenderer

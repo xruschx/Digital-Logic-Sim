@@ -1,17 +1,17 @@
 using System;
 using System.Globalization;
 using System.Text;
-using DLS.DigitalLogicSimEvoMod.Elements;
-using DLS.DigitalLogicSimEvoMod.Interaction;
-using DLS.DigitalLogicSimEvoMod.Project;
-using DLS.Engine;
-using DLS.Seb.Helpers;
-using DLS.Seb.Helpers.Input;
-using DLS.Seb.SebVis;
-using DLS.Seb.SebVis.UI;
-using DLS.Seb.Types;
+using DigitalLogicSimEvoMod.Elements;
+using DigitalLogicSimEvoMod.Interaction;
+using DigitalLogicSimEvoMod.Projects;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.Helpers;
+using DigitalLogicSimEvoMod.Seb.Helpers.Input;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using DigitalLogicSimEvoMod.Seb.SebVis.UI;
+using DigitalLogicSimEvoMod.Seb.Types;
 
-namespace DLS.Graphics.UI.Menus
+namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	public static class RomEditMenu
 	{
@@ -337,7 +337,7 @@ namespace DLS.Graphics.UI.Menus
 				Seb.SebVis.UI.UI.DrawText(rowNumberStrings[index], MenuHelper.Theme.FontBold, MenuHelper.Theme.FontSizeRegular, entryBounds.CentreLeft + Vector2.right * textPad, Anchor.TextCentreLeft, lineNumCol);
 			}
 
-			// Set bounding box of scroll list element 
+			// Set bounding box of scroll list element
 			Seb.SebVis.UI.UI.OverridePreviousBounds(entryBounds);
 		}
 

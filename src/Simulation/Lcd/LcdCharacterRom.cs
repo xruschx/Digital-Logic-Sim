@@ -1,4 +1,4 @@
-namespace DLS.Simulation.Lcd
+namespace DigitalLogicSimEvoMod.Simulation.Lcd
 {
 	// Character patterns of the LCD controller, from the datasheet (section 10: Character Generator ROM Pattern)
 	public static class LcdCharacterRom

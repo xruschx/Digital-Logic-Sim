@@ -1,4 +1,4 @@
-namespace DLS.Engine
+namespace DigitalLogicSimEvoMod.Engine
 {
 	// Orthographic 2D camera
 	public class Camera

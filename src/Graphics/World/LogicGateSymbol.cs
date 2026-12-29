@@ -1,10 +1,10 @@
-using DLS.Description.Types.SubTypes;
-using DLS.DigitalLogicSimEvoMod.Elements;
-using DLS.Engine;
-using DLS.Seb.SebVis;
-using static DLS.Graphics.DrawSettings;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Elements;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using static DigitalLogicSimEvoMod.Graphics.DrawSettings;
 
-namespace DLS.Graphics.World
+namespace DigitalLogicSimEvoMod.Graphics.World
 {
 	// Drawing of the logic gates as ANSI/IEEE circuit symbols (used instead of the regular chip body).
 	// Positions are relative to the centre of the chip.

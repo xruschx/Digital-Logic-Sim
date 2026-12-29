@@ -33,6 +33,7 @@ dotnet_diagnostic.IDE0062.severity = warning # Make local function static
 dotnet_diagnostic.IDE0075.severity = warning # Simplify conditional expression
 dotnet_diagnostic.IDE0078.severity = warning # Use pattern matching
 dotnet_diagnostic.IDE0100.severity = warning # Remove unnecessary equality operator
+dotnet_diagnostic.IDE0130.severity = warning # Namespace must match folder structure
 dotnet_diagnostic.IDE0200.severity = warning # Remove unnecessary lambda expression
 dotnet_diagnostic.IDE0251.severity = warning # Make member readonly
 dotnet_diagnostic.IDE0300.severity = warning # Use collection expression for array
@@ -46,8 +47,6 @@ dotnet_diagnostic.CA1711.severity = none # Identifiers should not have incorrect
 resharper_inconsistent_naming_highlighting = none
 # Global state is held in static fields by design
 dotnet_diagnostic.CA2211.severity = none # Non-constant fields should not be visible
-# Namespaces intentionally don't follow the folder structure
-resharper_check_namespace_highlighting = none
 # Exact float comparison is intended (equality operators, change detection)
 resharper_compare_of_floats_by_equality_operator_highlighting = none
 # Index loops are used on hot paths and where collections are modified during iteration

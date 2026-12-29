@@ -1,11 +1,11 @@
 using System;
-using DLS.Description.Types;
-using DLS.Description.Types.SubTypes;
-using DLS.Engine;
-using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
-using static DLS.Graphics.DrawSettings;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Engine;
+using static DigitalLogicSimEvoMod.Projects.BuiltinChipCreator;
+using static DigitalLogicSimEvoMod.Graphics.DrawSettings;
 
-namespace DLS.Simulation.BuiltinChips
+namespace DigitalLogicSimEvoMod.Simulation.BuiltinChips
 {
 	// Bus origin (of any bit count): passes its input on to the output
 	public sealed class BusChip(ChipType chipType, PinBitCount bitCount) : IBuiltinChip

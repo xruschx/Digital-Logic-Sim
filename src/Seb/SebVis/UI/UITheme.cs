@@ -1,8 +1,8 @@
 using System;
-using DLS.Engine;
-using DLS.Seb.SebVis.Internal;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal;
 
-namespace DLS.Seb.SebVis.UI
+namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 {
 	public struct UITheme
 	{

@@ -1,8 +1,8 @@
-using DLS.Description.Types;
-using DLS.Description.Types.SubTypes;
-using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using static DigitalLogicSimEvoMod.Projects.BuiltinChipCreator;
 
-namespace DLS.Simulation.BuiltinChips
+namespace DigitalLogicSimEvoMod.Simulation.BuiltinChips
 {
 	// Four 2-to-1 line data selectors with common select and enable
 	public sealed class IC74LS157Chip : IBuiltinChip

@@ -1,14 +1,14 @@
 using System;
 using System.Globalization;
-using DLS.DigitalLogicSimEvoMod.Elements;
-using DLS.DigitalLogicSimEvoMod.Project;
-using DLS.Engine;
-using DLS.Seb.SebVis;
-using DLS.Seb.SebVis.UI;
-using DLS.Simulation.BuiltinChips;
-using DLS.Simulation.Electrical;
+using DigitalLogicSimEvoMod.Elements;
+using DigitalLogicSimEvoMod.Projects;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using DigitalLogicSimEvoMod.Seb.SebVis.UI;
+using DigitalLogicSimEvoMod.Simulation.BuiltinChips;
+using DigitalLogicSimEvoMod.Simulation.Electrical;
 
-namespace DLS.Graphics.UI.Menus
+namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	public static class ResistorEditMenu
 	{

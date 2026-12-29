@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using DLS.Engine;
-using DLS.Seb.SebVis.Internal.SebText.Renderer.Helpers;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Renderer.Helpers;
 
-namespace DLS.Seb.SebVis.Internal.SebText.Loader
+namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader
 {
 	// Contains the raw data loaded from a TrueType font file.
 	public class FontData
@@ -30,7 +30,7 @@ namespace DLS.Seb.SebVis.Internal.SebText.Loader
 
 			MonospacedAdvanceWidth = Glyphs[0].AdvanceWidth;
 
-			// -- Create char to glyph lookup -- 
+			// -- Create char to glyph lookup --
 			glyphLookup = [];
 
 			foreach (Glyph c in Glyphs)

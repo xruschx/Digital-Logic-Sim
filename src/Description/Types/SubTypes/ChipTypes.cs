@@ -1,4 +1,4 @@
-namespace DLS.Description.Types.SubTypes
+namespace DigitalLogicSimEvoMod.Description.Types.SubTypes
 {
 	public enum ChipType
 	{

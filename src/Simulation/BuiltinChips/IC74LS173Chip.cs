@@ -1,8 +1,8 @@
-using DLS.Description.Types;
-using DLS.Description.Types.SubTypes;
-using static DLS.DigitalLogicSimEvoMod.Project.BuiltinChipCreator;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using static DigitalLogicSimEvoMod.Projects.BuiltinChipCreator;
 
-namespace DLS.Simulation.BuiltinChips
+namespace DigitalLogicSimEvoMod.Simulation.BuiltinChips
 {
 	// 4-bit D-type register with 3-state outputs
 	public sealed class IC74LS173Chip : IBuiltinChip

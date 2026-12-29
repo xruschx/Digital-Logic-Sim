@@ -1,6 +1,6 @@
-using DLS.Engine;
+using DigitalLogicSimEvoMod.Engine;
 
-namespace DLS.Seb.SebVis.Internal.ShapeTypes
+namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.ShapeTypes
 {
 	public enum ShapeType
 	{

@@ -1,7 +1,7 @@
-using DLS.Description.Types;
-using DLS.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
 
-namespace DLS.Simulation.BuiltinChips
+namespace DigitalLogicSimEvoMod.Simulation.BuiltinChips
 {
 	// Built-in chip: its description (name, pins, size, colour, etc.) and simulation behaviour.
 	// To add a new chip, implement this interface and register the class in BuiltinChipRegistry.

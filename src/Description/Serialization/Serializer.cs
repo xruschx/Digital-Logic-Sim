@@ -1,12 +1,12 @@
 using System;
 using System.Globalization;
 using System.IO;
-using DLS.Description.Types;
-using DLS.Engine;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Engine;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace DLS.Description.Serialization
+namespace DigitalLogicSimEvoMod.Description.Serialization
 {
 	public static class Serializer
 	{

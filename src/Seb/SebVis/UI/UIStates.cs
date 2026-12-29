@@ -1,8 +1,8 @@
 using System;
-using DLS.Engine;
-using DLS.Seb.Helpers;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.Helpers;
 
-namespace DLS.Seb.SebVis.UI
+namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 {
 	public class WheelSelectorState
 	{

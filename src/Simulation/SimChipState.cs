@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
-using DLS.Description;
-using DLS.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Description;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
 
-namespace DLS.Simulation
+namespace DigitalLogicSimEvoMod.Simulation
 {
 	// Snapshot of the state of a sim chip and everything inside of it
 	public class SimChipState

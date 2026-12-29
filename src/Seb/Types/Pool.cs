@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace DLS.Seb.Types
+namespace DigitalLogicSimEvoMod.Seb.Types
 {
 	public class Pool<T> where T : new()
 	{

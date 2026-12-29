@@ -1,6 +1,6 @@
-using DLS.Engine;
+using DigitalLogicSimEvoMod.Engine;
 
-namespace DLS.Seb.Helpers.Input.Source
+namespace DigitalLogicSimEvoMod.Seb.Helpers.Input.Source
 {
 	public interface IInputSource
 	{

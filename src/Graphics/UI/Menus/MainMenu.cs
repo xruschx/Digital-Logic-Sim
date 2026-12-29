@@ -1,18 +1,18 @@
 using System;
 using System.Linq;
-using DLS.Description.Types;
-using DLS.DigitalLogicSimEvoMod.Interaction;
-using DLS.DigitalLogicSimEvoMod.Main;
-using DLS.Engine;
-using DLS.SaveSystem;
-using DLS.Seb.Helpers;
-using DLS.Seb.SebVis;
-using DLS.Seb.SebVis.Internal;
-using DLS.Seb.SebVis.UI;
-using DLS.Seb.Types;
-using DLS.Simulation;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Interaction;
+using DigitalLogicSimEvoMod.App;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.SaveSystem;
+using DigitalLogicSimEvoMod.Seb.Helpers;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal;
+using DigitalLogicSimEvoMod.Seb.SebVis.UI;
+using DigitalLogicSimEvoMod.Seb.Types;
+using DigitalLogicSimEvoMod.Simulation;
 
-namespace DLS.Graphics.UI.Menus
+namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	public static class MainMenu
 	{

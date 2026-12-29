@@ -1,10 +1,10 @@
 using System;
-using DLS.Engine;
-using DLS.Platform;
-using DLS.Seb.Helpers.Input.Source;
-using DLS.Seb.Types;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Platform;
+using DigitalLogicSimEvoMod.Seb.Helpers.Input.Source;
+using DigitalLogicSimEvoMod.Seb.Types;
 
-namespace DLS.Seb.Helpers.Input
+namespace DigitalLogicSimEvoMod.Seb.Helpers.Input
 {
 	public enum MouseButton
 	{

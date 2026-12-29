@@ -1,6 +1,6 @@
-using DLS.Engine;
+using DigitalLogicSimEvoMod.Engine;
 
-namespace DLS.Seb.SebVis.UI
+namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 {
 	public static class UILayoutHelper
 	{

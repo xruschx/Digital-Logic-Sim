@@ -1,7 +1,7 @@
-using DLS.Engine;
-using DLS.Seb.SebVis.Internal.SebText.Loader;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader;
 
-namespace DLS.Seb.SebVis.Internal.ShapeTypes
+namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.ShapeTypes
 {
 	public readonly struct TextDrawData
 	{

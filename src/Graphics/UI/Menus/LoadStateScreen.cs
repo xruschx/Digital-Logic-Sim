@@ -1,13 +1,13 @@
 using System.Globalization;
 using System.Linq;
-using DLS.DigitalLogicSimEvoMod.Main;
-using DLS.Engine;
-using DLS.SaveSystem;
-using DLS.Seb.Helpers.Input;
-using DLS.Seb.SebVis;
-using DLS.Seb.SebVis.UI;
+using DigitalLogicSimEvoMod.App;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.SaveSystem;
+using DigitalLogicSimEvoMod.Seb.Helpers.Input;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using DigitalLogicSimEvoMod.Seb.SebVis.UI;
 
-namespace DLS.Graphics.UI.Menus
+namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	// Screen of the main menu for choosing which saved state of work to load
 	public static class LoadStateScreen

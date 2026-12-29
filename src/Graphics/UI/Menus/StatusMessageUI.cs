@@ -1,8 +1,8 @@
-using DLS.Engine;
-using DLS.Seb.SebVis;
-using static DLS.Graphics.DrawSettings;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using static DigitalLogicSimEvoMod.Graphics.DrawSettings;
 
-namespace DLS.Graphics.UI.Menus
+namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	// Short message that is displayed for a moment above the bottom bar
 	public static class StatusMessageUI

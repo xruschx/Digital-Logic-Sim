@@ -1,7 +1,7 @@
 using System;
-using DLS.Seb.Helpers;
+using DigitalLogicSimEvoMod.Seb.Helpers;
 
-namespace DLS.Simulation
+namespace DigitalLogicSimEvoMod.Simulation
 {
 	public class SimAudio
 	{

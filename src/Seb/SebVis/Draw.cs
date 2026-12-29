@@ -1,11 +1,11 @@
 using System;
-using DLS.Engine;
-using DLS.Seb.SebVis.Internal;
-using DLS.Seb.SebVis.Internal.SebText.Loader;
-using DLS.Seb.SebVis.Internal.SebText.Renderer;
-using DLS.Seb.SebVis.Internal.ShapeTypes;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Renderer;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal.ShapeTypes;
 
-namespace DLS.Seb.SebVis
+namespace DigitalLogicSimEvoMod.Seb.SebVis
 {
 	// (Partial) Draw class: contains the public drawing functions
 	public static partial class Draw

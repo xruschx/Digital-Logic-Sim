@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace DLS.Platform
+namespace DigitalLogicSimEvoMod.Platform
 {
 	// SDL automatically creates a menu bar for the app on macOS, with a 'Quit' item that is triggered by cmd+Q and closes the app immediately.
 	// The shortcut is removed from that item so that Digital Logic Sim Evo Mod can handle it instead (and warn the player about unsaved changes).

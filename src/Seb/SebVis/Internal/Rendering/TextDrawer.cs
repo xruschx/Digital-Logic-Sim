@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
-using DLS.Engine;
-using DLS.Seb.Helpers;
-using DLS.Seb.SebVis.Internal.SebText.Renderer;
-using DLS.Seb.SebVis.Internal.ShapeTypes;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.Helpers;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Renderer;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal.ShapeTypes;
 using Microsoft.Xna.Framework.Graphics;
 using Vector4 = Microsoft.Xna.Framework.Vector4;
 
-namespace DLS.Seb.SebVis.Internal.Rendering
+namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.Rendering
 {
 	public class TextDrawer : Drawer<TextDrawData>
 	{

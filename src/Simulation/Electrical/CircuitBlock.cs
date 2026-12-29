@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace DLS.Simulation.Electrical
+namespace DigitalLogicSimEvoMod.Simulation.Electrical
 {
 	// Group of strongly coupled nets (for instance a single transistor gate), whose voltages are calculated together.
 	// The voltages of all other nets are treated as constant while doing so.

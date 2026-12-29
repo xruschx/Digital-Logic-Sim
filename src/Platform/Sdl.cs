@@ -2,7 +2,7 @@ using System;
 using System.Reflection;
 using System.Runtime.InteropServices;
 
-namespace DLS.Platform
+namespace DigitalLogicSimEvoMod.Platform
 {
 	// The few SDL functions which are needed, but not exposed by MonoGame.
 	// These are called on the same copy of the SDL library that MonoGame itself ships with and uses.

@@ -1,6 +1,6 @@
 using System;
 
-namespace DLS.Engine
+namespace DigitalLogicSimEvoMod.Engine
 {
 	public static class Mathf
 	{

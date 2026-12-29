@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using DLS.Engine;
-using DLS.Seb.SebVis.Internal;
-using DLS.Seb.SebVis.Internal.Rendering;
-using DLS.Seb.SebVis.Internal.SebText.Loader;
-using DLS.Seb.Types;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal.Rendering;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader;
+using DigitalLogicSimEvoMod.Seb.Types;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace DLS.Seb.SebVis
+namespace DigitalLogicSimEvoMod.Seb.SebVis
 {
 	// (Partial) Draw class: contains the management code
 	public static partial class Draw

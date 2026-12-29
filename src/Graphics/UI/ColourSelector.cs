@@ -1,10 +1,10 @@
 using System;
-using DLS.Engine;
-using DLS.Seb.Helpers;
-using DLS.Seb.SebVis;
-using DLS.Seb.SebVis.UI;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.Helpers;
+using DigitalLogicSimEvoMod.Seb.SebVis;
+using DigitalLogicSimEvoMod.Seb.SebVis.UI;
 
-namespace DLS.Graphics.UI
+namespace DigitalLogicSimEvoMod.Graphics.UI
 {
 	// Colour picker, with an input field for the hex code beneath it
 	public sealed class ColourSelector(string id)

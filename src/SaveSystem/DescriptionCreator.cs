@@ -1,20 +1,19 @@
 using System.Collections.Generic;
 using System.Linq;
-using DLS.Description;
-using DLS.Description.Helpers;
-using DLS.Description.Types;
-using DLS.Description.Types.SubTypes;
-using DLS.DigitalLogicSimEvoMod;
-using DLS.DigitalLogicSimEvoMod.Elements;
-using DLS.DigitalLogicSimEvoMod.Interaction.Interfaces;
-using DLS.DigitalLogicSimEvoMod.Main;
-using DLS.DigitalLogicSimEvoMod.Project;
-using DLS.Engine;
-using DLS.Simulation;
-using DLS.Simulation.BuiltinChips;
+using DigitalLogicSimEvoMod.Description;
+using DigitalLogicSimEvoMod.Description.Helpers;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Elements;
+using DigitalLogicSimEvoMod.Interaction.Interfaces;
+using DigitalLogicSimEvoMod.App;
+using DigitalLogicSimEvoMod.Projects;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Simulation;
+using DigitalLogicSimEvoMod.Simulation.BuiltinChips;
 using Random = System.Random;
 
-namespace DLS.SaveSystem
+namespace DigitalLogicSimEvoMod.SaveSystem
 {
 	public static class DescriptionCreator
 	{

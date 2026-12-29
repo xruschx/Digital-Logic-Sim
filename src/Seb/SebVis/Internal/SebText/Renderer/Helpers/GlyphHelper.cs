@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using DLS.Engine;
-using DLS.Seb.SebVis.Internal.SebText.Loader;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Loader;
 
-namespace DLS.Seb.SebVis.Internal.SebText.Renderer.Helpers
+namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Renderer.Helpers
 {
 	public static class GlyphHelper
 	{

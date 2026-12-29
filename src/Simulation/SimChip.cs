@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
-using DLS.Description;
-using DLS.Description.Types;
-using DLS.Description.Types.SubTypes;
-using DLS.Simulation.BuiltinChips;
-using DLS.Simulation.Electrical;
+using DigitalLogicSimEvoMod.Description;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Simulation.BuiltinChips;
+using DigitalLogicSimEvoMod.Simulation.Electrical;
 
-namespace DLS.Simulation
+namespace DigitalLogicSimEvoMod.Simulation
 {
 	public class SimChip
 	{

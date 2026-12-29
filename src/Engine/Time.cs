@@ -1,4 +1,4 @@
-namespace DLS.Engine
+namespace DigitalLogicSimEvoMod.Engine
 {
 	// Timing info for the current frame. Updated by DigitalLogicSimEvoModHost at the start of each frame.
 	public static class Time

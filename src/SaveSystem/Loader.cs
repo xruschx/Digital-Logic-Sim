@@ -2,16 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using DLS.Description;
-using DLS.Description.Serialization;
-using DLS.Description.Types;
-using DLS.DigitalLogicSimEvoMod;
-using DLS.DigitalLogicSimEvoMod.Project;
-using DLS.Engine;
-using DLS.Graphics;
-using DLS.Graphics.UI.Menus;
+using DigitalLogicSimEvoMod.Description;
+using DigitalLogicSimEvoMod.Description.Serialization;
+using DigitalLogicSimEvoMod.Description.Types;
+using DigitalLogicSimEvoMod.Projects;
+using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Graphics;
+using DigitalLogicSimEvoMod.Graphics.UI.Menus;
 
-namespace DLS.SaveSystem
+namespace DigitalLogicSimEvoMod.SaveSystem
 {
 	public static class Loader
 	{

@@ -1,6 +1,6 @@
 using System;
 
-namespace DLS.Graphics.UI.Menus
+namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	public static class UnsavedChangesPopup
 	{

@@ -1,4 +1,4 @@
-namespace DLS.Seb.SebVis.Internal;
+namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal;
 
 public enum FontType
 {

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace DLS.Seb.Types
+namespace DigitalLogicSimEvoMod.Seb.Types
 {
 	public class Scope<T> where T : new()
 	{

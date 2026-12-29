@@ -1,6 +1,6 @@
 using System;
 
-namespace DLS.SaveSystem
+namespace DigitalLogicSimEvoMod.SaveSystem
 {
 	// Overview of a saved state of work, for choosing which one to load
 	public class WorkStateInfo

@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace DLS.Platform
+namespace DigitalLogicSimEvoMod.Platform
 {
 	// MonoGame creates its window without support for high-dpi rendering, meaning that on retina displays everything would be
 	// rendered at half resolution and then stretched. This enables full resolution rendering for the window's OpenGL surface.

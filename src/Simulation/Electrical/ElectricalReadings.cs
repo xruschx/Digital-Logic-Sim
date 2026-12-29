@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using DLS.Description.Helpers;
-using DLS.Description.Types.SubTypes;
-using DLS.Simulation.BuiltinChips;
+using DigitalLogicSimEvoMod.Description.Helpers;
+using DigitalLogicSimEvoMod.Description.Types.SubTypes;
+using DigitalLogicSimEvoMod.Simulation.BuiltinChips;
 
-namespace DLS.Simulation.Electrical
+namespace DigitalLogicSimEvoMod.Simulation.Electrical
 {
 	// Text describing the voltages and currents of an electrical component
 	public static class ElectricalReadings
