@@ -7,7 +7,8 @@ namespace Seb.Engine
 	public static class AppInfo
 	{
 		const string CompanyName = "SebastianLague";
-		public const string ProductName = "Digital-Logic-Sim";
+		public const string ProductName = "Digital-Logic-Sim-Evo-Mod";
+		public const string PreviousProductName = "Digital-Logic-Sim"; // must not be changed, since folders with this name contain existing save data
 
 #if DEBUG
 		public static bool IsDebugBuild => true;
@@ -23,30 +24,29 @@ namespace Seb.Engine
 		// Folder containing the app itself
 		public static string AppFolderPath => AppContext.BaseDirectory;
 
-		// True if running from a macOS app bundle (Digital-Logic-Sim.app/Contents/MacOS). Nothing should be written to the app folder in that case:
+		// True if running from a macOS app bundle (Digital-Logic-Sim-Evo-Mod.app/Contents/MacOS). Nothing should be written to the app folder in that case:
 		// it may be read-only, is replaced when updating the app, and modifying it invalidates the app's signature.
 		public static bool IsMacAppBundle => OperatingSystem.IsMacOS() && Path.TrimEndingDirectorySeparator(AppFolderPath).EndsWith(".app/Contents/MacOS", StringComparison.OrdinalIgnoreCase);
 
-		// This is the same location that the original Unity version of the app used, so that existing settings and projects will be found.
-		public static string PersistentDataPath
+		public static string PersistentDataPath => string.IsNullOrEmpty(DataPathOverride) ? GetPersistentDataPath(ProductName) : Path.GetFullPath(DataPathOverride);
+
+		// Location used before the app was renamed (also by the original Unity version). Null if a different path was given on startup.
+		public static string PreviousPersistentDataPath => string.IsNullOrEmpty(DataPathOverride) ? GetPersistentDataPath(PreviousProductName) : null;
+
+		static string GetPersistentDataPath(string productName)
 		{
-			get
+			string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+			string root;
+
+			if (OperatingSystem.IsWindows()) root = Path.Combine(home, "AppData", "LocalLow");
+			else if (OperatingSystem.IsMacOS()) root = Path.Combine(home, "Library", "Application Support");
+			else
 			{
-				if (!string.IsNullOrEmpty(DataPathOverride)) return Path.GetFullPath(DataPathOverride);
-
-				string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-				string root;
-
-				if (OperatingSystem.IsWindows()) root = Path.Combine(home, "AppData", "LocalLow");
-				else if (OperatingSystem.IsMacOS()) root = Path.Combine(home, "Library", "Application Support");
-				else
-				{
-					string config = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
-					root = Path.Combine(string.IsNullOrEmpty(config) ? Path.Combine(home, ".config") : config, "unity3d");
-				}
-
-				return Path.Combine(root, CompanyName, ProductName);
+				string config = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
+				root = Path.Combine(string.IsNullOrEmpty(config) ? Path.Combine(home, ".config") : config, "unity3d");
 			}
+
+			return Path.Combine(root, CompanyName, productName);
 		}
 
 		public static void Quit() => QuitRequested?.Invoke();

@@ -2,7 +2,7 @@ using DLS.Description;
 using DLS.Graphics;
 using DLS.Simulation.Electrical;
 using Seb.Engine;
-using static DLS.DigitalLogicSim.BuiltinChipCreator;
+using static DLS.DigitalLogicSimEvoMod.BuiltinChipCreator;
 
 namespace DLS.Simulation
 {

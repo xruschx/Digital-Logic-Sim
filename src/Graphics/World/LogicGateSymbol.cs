@@ -1,5 +1,5 @@
 using DLS.Description;
-using DLS.DigitalLogicSim;
+using DLS.DigitalLogicSimEvoMod;
 using Seb.Engine;
 using Seb.Vis;
 using static DLS.Graphics.DrawSettings;

@@ -1,4 +1,4 @@
-// Turns the output of 'dotnet publish' into a macOS app bundle. This is run automatically when publishing for macOS (see DigitalLogicSim.csproj).
+// Turns the output of 'dotnet publish' into a macOS app bundle. This is run automatically when publishing for macOS (see DigitalLogicSimEvoMod.csproj).
 // Usage: dotnet run CreateAppBundle.cs -- <publish folder> <version> <runtime identifier>
 
 #:property Nullable=disable
@@ -9,7 +9,7 @@ using System.Formats.Tar;
 using System.IO.Compression;
 using System.Runtime.CompilerServices;
 
-const string AppName = "Digital-Logic-Sim";
+const string AppName = "Digital-Logic-Sim-Evo-Mod";
 const UnixFileMode ExecutableMode = (UnixFileMode)0b111_101_101; // rwxr-xr-x
 const UnixFileMode RegularMode = (UnixFileMode)0b110_100_100; // rw-r--r--
 

@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Linq;
-using DLS.DigitalLogicSim;
+using DLS.DigitalLogicSimEvoMod;
 using DLS.SaveSystem;
 using Seb.Engine;
 using Seb.Helpers;

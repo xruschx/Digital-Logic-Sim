@@ -1,5 +1,5 @@
 using System;
-using DLS.DigitalLogicSim;
+using DLS.DigitalLogicSimEvoMod;
 using DLS.Simulation;
 using DLS.Simulation.Lcd;
 using Seb.Engine;

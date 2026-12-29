@@ -1,6 +1,6 @@
 using System;
 using DLS.Description;
-using DLS.DigitalLogicSim;
+using DLS.DigitalLogicSimEvoMod;
 using DLS.SaveSystem;
 using Seb.Engine;
 using Seb.Types;

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using DLS.Description;
-using DLS.DigitalLogicSim;
+using DLS.DigitalLogicSimEvoMod;
 using DLS.Graphics;
 using Seb.Engine;
 
@@ -13,9 +13,12 @@ namespace DLS.SaveSystem
 	{
 		public static AppSettings LoadAppSettings()
 		{
-			if (File.Exists(SavePaths.AppSettingsPath))
+			// Use the settings from before the app was renamed until new ones have been saved
+			string settingsPath = File.Exists(SavePaths.AppSettingsPath) ? SavePaths.AppSettingsPath : SavePaths.PreviousAppSettingsPath;
+
+			if (File.Exists(settingsPath))
 			{
-				string settingsString = File.ReadAllText(SavePaths.AppSettingsPath);
+				string settingsString = File.ReadAllText(settingsPath);
 				return AppSettings.UpgradeFromOlderVersion(Serializer.DeserializeAppSettings(settingsString));
 			}
 

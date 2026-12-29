@@ -1,5 +1,5 @@
 using System;
-using DLS.DigitalLogicSim;
+using DLS.DigitalLogicSimEvoMod;
 using Seb.Engine;
 
 namespace DLS.Platform
@@ -7,7 +7,7 @@ namespace DLS.Platform
 	static class Program
 	{
 		const string Usage = """
-		                     Digital Logic Sim
+		                     Digital Logic Sim Evo Mod
 
 		                     Options:
 		                       --data-path <folder>   Use the given folder for save data (instead of the default location)
@@ -48,8 +48,8 @@ namespace DLS.Platform
 			}
 
 			Sdl.Init();
-			using DigitalLogicSimHost digitalLogicSim = new(project, chip);
-			digitalLogicSim.Run();
+			using DigitalLogicSimEvoModHost digitalLogicSimEvoMod = new(project, chip);
+			digitalLogicSimEvoMod.Run();
 			return 0;
 		}
 	}

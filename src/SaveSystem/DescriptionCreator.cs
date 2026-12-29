@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using DLS.Description;
-using DLS.DigitalLogicSim;
+using DLS.DigitalLogicSimEvoMod;
 using DLS.Simulation;
 using Seb.Engine;
 using Random = System.Random;

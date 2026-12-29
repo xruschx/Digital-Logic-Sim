@@ -1,7 +1,7 @@
 using DLS.Description;
 using DLS.Graphics;
 using DLS.Simulation.Lcd;
-using static DLS.DigitalLogicSim.BuiltinChipCreator;
+using static DLS.DigitalLogicSimEvoMod.BuiltinChipCreator;
 
 namespace DLS.Simulation
 {

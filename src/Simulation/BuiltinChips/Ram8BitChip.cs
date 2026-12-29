@@ -1,8 +1,8 @@
 using System;
 using DLS.Description;
-using DLS.DigitalLogicSim;
+using DLS.DigitalLogicSimEvoMod;
 using Seb.Engine;
-using static DLS.DigitalLogicSim.BuiltinChipCreator;
+using static DLS.DigitalLogicSimEvoMod.BuiltinChipCreator;
 using static DLS.Graphics.DrawSettings;
 
 namespace DLS.Simulation

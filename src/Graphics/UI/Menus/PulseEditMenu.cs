@@ -1,6 +1,6 @@
 using System;
 using System.Globalization;
-using DLS.DigitalLogicSim;
+using DLS.DigitalLogicSimEvoMod;
 using Seb.Engine;
 using Seb.Vis;
 using Seb.Vis.UI;

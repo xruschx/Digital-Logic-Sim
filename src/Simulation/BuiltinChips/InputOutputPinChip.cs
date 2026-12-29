@@ -1,6 +1,6 @@
 using DLS.Description;
 using Seb.Engine;
-using static DLS.DigitalLogicSim.BuiltinChipCreator;
+using static DLS.DigitalLogicSimEvoMod.BuiltinChipCreator;
 
 namespace DLS.Simulation
 {

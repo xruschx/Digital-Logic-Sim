@@ -9,13 +9,13 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.SebastianLague.Digital-Logic-Sim</string>
+	<string>com.SebastianLague.Digital-Logic-Sim-Evo-Mod</string>
 	<key>CFBundleName</key>
-	<string>Digital-Logic-Sim</string>
+	<string>Digital-Logic-Sim-Evo-Mod</string>
 	<key>CFBundleDisplayName</key>
-	<string>Digital-Logic-Sim</string>
+	<string>Digital-Logic-Sim-Evo-Mod</string>
 	<key>CFBundleExecutable</key>
-	<string>Digital-Logic-Sim</string>
+	<string>Digital-Logic-Sim-Evo-Mod</string>
 	<key>CFBundleIconFile</key>
 	<string>Icon.icns</string>
 	<key>CFBundleShortVersionString</key>

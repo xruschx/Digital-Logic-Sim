@@ -1,5 +1,5 @@
 using DLS.Description;
-using DLS.DigitalLogicSim;
+using DLS.DigitalLogicSimEvoMod;
 
 namespace DLS.SaveSystem
 {

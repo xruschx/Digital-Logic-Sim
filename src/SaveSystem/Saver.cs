@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using DLS.Description;
-using DLS.DigitalLogicSim;
+using DLS.DigitalLogicSimEvoMod;
 
 namespace DLS.SaveSystem
 {
