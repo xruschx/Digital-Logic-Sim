@@ -3,6 +3,7 @@ using DLS.DigitalLogicSim;
 using DLS.Simulation;
 using DLS.Simulation.Lcd;
 using Seb.Engine;
+using Seb.Helpers;
 using Seb.Types;
 using Seb.Vis;
 using static DLS.Graphics.DrawSettings;
@@ -56,11 +57,12 @@ namespace DLS.Graphics
 		static readonly Color dotColUnlit = new(1, 1, 1, 0.045f);
 
 		public static readonly Color DefaultColour = new(0.314f, 0.643f, 0.412f);
-		public static readonly Vector2 Size = new(GridSize * 64, GridSize * 29);
+		// Height is such that the pins are aligned to the grid relative to the centre (so that they stay on the grid when rotated)
+		public static readonly Vector2 Size = new(GridSize * 64, (GridSize * 14 + pinInsetY) * 2);
 		public static readonly Vector2 DisplaySize = new(GridSize * 56, Size.y - displayInsetTop - displayInsetBottom);
 		public static readonly Vector2 DisplayPosition = new(0, (displayInsetBottom - displayInsetTop) / 2);
 
-		// Position of pin relative to the centre of the module
+		// Position of pin relative to the centre of the module (before rotation)
 		public static Vector2 GetPinPos(int pinID)
 		{
 			bool isOutput = pinID >= firstOutputID;
@@ -71,25 +73,31 @@ namespace DLS.Graphics
 		public static void DrawBoard(SubChipInstance module)
 		{
 			Vector2 pos = module.Position;
-			DrawRoundedQuad(pos, Size + Vector2.one * ChipOutlineWidth, cornerRadius + ChipOutlineWidth / 2, outlineCol);
-			DrawRoundedQuad(pos, Size, cornerRadius, module.Colour);
+			DrawRoundedQuad(pos, module.Size + Vector2.one * ChipOutlineWidth, cornerRadius + ChipOutlineWidth / 2, outlineCol);
+			DrawRoundedQuad(pos, module.Size, cornerRadius, module.Colour);
 
 			for (int i = 0; i < 4; i++)
 			{
 				float x = (Size.x / 2 - holeInset) * ((i & 1) * 2 - 1);
 				float y = (Size.y / 2 - holeInset) * ((i & 2) - 1);
-				Vector2 holePos = pos + new Vector2(x, y);
+				Vector2 holePos = pos + module.ApplyRotation(new Vector2(x, y));
 				Draw.Point(holePos, holeRadius + holeRingThickness, outlineCol);
 				Draw.Point(holePos, holeRadius, Color.white);
 			}
 
 			Color shadowCol = Color.Lerp(module.Colour, Color.black, 0.35f);
-			DrawRoundedQuad(pos + DisplayPosition, DisplaySize + Vector2.one * (shadowSize * 2), shadowSize, shadowCol);
+			DrawRoundedQuad(pos + module.ApplyRotation(DisplayPosition), RotateSize(DisplaySize, module.Rotation) + Vector2.one * (shadowSize * 2), shadowSize, shadowCol);
+
+			// Labels are never drawn upside down
+			int labelRotation = (module.Rotation + 1) % 4;
+			bool flipLabels = labelRotation == 2;
+			if (flipLabels) labelRotation = 0;
+			Anchor labelAnchor = flipLabels ? Anchor.TextCentreRight : Anchor.TextCentreLeft;
 
 			foreach (PinInstance pin in module.AllPins)
 			{
-				Vector2 labelPos = pin.GetWorldPos() + Vector2.down * pinLabelOffset;
-				Draw.TextVertical(FontBold, pin.Name, pinLabelFontSize, labelPos, Anchor.TextCentreLeft, Color.white);
+				Vector2 labelPos = pin.GetWorldPos() - pin.ForwardDir * pinLabelOffset;
+				Draw.TextRotated(FontBold, pin.Name, pinLabelFontSize, labelPos, labelAnchor, Color.white, labelRotation);
 			}
 		}
 
@@ -101,21 +109,23 @@ namespace DLS.Graphics
 			Draw.Point(pos, pinHoleRadius, holeCol);
 		}
 
-		// Draw the display (scale is its width). Nothing is displayed if sim is null.
-		public static Bounds2D DrawDisplay(Vector2 centre, float scaleWorld, SimChip sim)
+		// Draw the display (scale is its width before rotation, which is given in clockwise quarter turns). Nothing is displayed if sim is null.
+		public static Bounds2D DrawDisplay(Vector2 centre, float scaleWorld, int rotation, SimChip sim)
 		{
 			float scale = scaleWorld / DisplaySize.x;
+			Vector2 size = RotateSize(DisplaySize * scale, rotation);
+			Vector2 screenSize = RotateSize(new Vector2(screenWidth, screenHeight) * scale, rotation);
 			bool hasBacklight = sim != null && LcdChip.IsBacklightOn(sim);
 
-			Draw.Quad(centre, DisplaySize * scale, bezelCol);
-			DrawRoundedQuad(centre, new Vector2(screenWidth, screenHeight) * scale, screenCornerRadius * scale, hasBacklight ? screenColBacklight : screenCol);
+			Draw.Quad(centre, size, bezelCol);
+			DrawRoundedQuad(centre, screenSize, screenCornerRadius * scale, hasBacklight ? screenColBacklight : screenCol);
 
-			if (sim != null && LcdChip.HasContrast(sim)) DrawCharacters(centre, scale, sim, hasBacklight);
+			if (sim != null && LcdChip.HasContrast(sim)) DrawCharacters(centre, scale, rotation, sim, hasBacklight);
 
-			return Bounds2D.CreateFromCentreAndSize(centre, DisplaySize * scale);
+			return Bounds2D.CreateFromCentreAndSize(centre, size);
 		}
 
-		static void DrawCharacters(Vector2 centre, float scale, SimChip sim, bool hasBacklight)
+		static void DrawCharacters(Vector2 centre, float scale, int rotation, SimChip sim, bool hasBacklight)
 		{
 			Color litCol = hasBacklight ? dotColBacklight : dotCol;
 			bool blinkPhase = (int)(Time.time / blinkPhaseDuration) % 2 == 1;
@@ -124,8 +134,10 @@ namespace DLS.Graphics
 			Vector2 dotSize = dotPitch - Vector2.one * (dotGap * scale);
 			Vector2 characterSize = new Vector2(dotPitchX * LcdController.DotsPerRow, dotPitchY * LcdController.RowsPerCharacter) * scale;
 			Vector2 characterPitch = new Vector2(characterPitchX, characterPitchY) * scale;
-			Vector2 firstCharacterCentre = centre + new Vector2(-(LcdController.NumColumns - 1) * characterPitch.x, (LcdController.NumLines - 1) * characterPitch.y) / 2;
+			Vector2 firstCharacterCentre = new Vector2(-(LcdController.NumColumns - 1) * characterPitch.x, (LcdController.NumLines - 1) * characterPitch.y) / 2;
 
+			Vector2 dotSizeRotated = RotateSize(dotSize, rotation);
+			Vector2 characterSizeRotated = RotateSize(characterSize, rotation);
 			Span<uint> rows = stackalloc uint[LcdController.RowsPerCharacter];
 
 			for (int line = 0; line < LcdController.NumLines; line++)
@@ -134,7 +146,7 @@ namespace DLS.Graphics
 				{
 					Vector2 characterCentre = firstCharacterCentre + new Vector2(column * characterPitch.x, -line * characterPitch.y);
 					Vector2 firstDot = characterCentre + new Vector2(dotPitch.x - characterSize.x, characterSize.y - dotPitch.y) / 2;
-					if (hasBacklight) Draw.Quad(characterCentre, characterSize, dotColUnlit);
+					if (hasBacklight) Draw.Quad(ToWorld(characterCentre), characterSizeRotated, dotColUnlit);
 
 					LcdController.GetCharacterDots(sim.InternalState, line, column, blinkPhase, rows);
 
@@ -143,12 +155,16 @@ namespace DLS.Graphics
 						for (int x = 0; x < LcdController.DotsPerRow; x++)
 						{
 							bool isLit = ((rows[y] >> (LcdController.DotsPerRow - 1 - x)) & 1) != 0;
-							if (isLit) Draw.Quad(firstDot + new Vector2(x * dotPitch.x, -y * dotPitch.y), dotSize, litCol);
+							if (isLit) Draw.Quad(ToWorld(firstDot + new Vector2(x * dotPitch.x, -y * dotPitch.y)), dotSizeRotated, litCol);
 						}
 					}
 				}
 			}
+
+			Vector2 ToWorld(Vector2 offset) => centre + Maths.RotateClockwise(offset, rotation);
 		}
+
+		static Vector2 RotateSize(Vector2 size, int rotation) => rotation % 2 == 0 ? size : new Vector2(size.y, size.x);
 
 		static void DrawRoundedQuad(Vector2 centre, Vector2 size, float radius, Color col)
 		{

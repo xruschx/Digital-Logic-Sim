@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework.Graphics;
 using Seb.Engine;
+using Seb.Helpers;
 using Seb.Vis.Text.Rendering;
 using Vector4 = Microsoft.Xna.Framework.Vector4;
 
@@ -54,9 +55,8 @@ namespace Seb.Vis.Internal
 				GlyphCurveTexture.CurveRange range = curves.GetOrAdd(instance.glyph);
 				if (range.Count == 0) continue;
 
-				Vector2 centre = origin + instance.centre;
-				if (data.isVertical) centre = data.pos + RotateClockwise(centre - data.pos);
-				centre = transform.ToWorld(centre);
+				Vector2 offsetFromPos = Maths.RotateClockwise(origin + instance.centre - data.pos, data.quarterTurns);
+				Vector2 centre = transform.ToWorld(data.pos + offsetFromPos);
 				Vector2 sizeEm = instance.glyph.Size + padding;
 				Vector4 col = new(instance.col.r, instance.col.g, instance.col.b, instance.col.a);
 				Vector4 curveData = new(range.StartIndex, range.Count, 0, 0);
@@ -67,7 +67,7 @@ namespace Seb.Vis.Internal
 					float u = i & 1;
 					float v = 1 - (i >> 1);
 					Vector2 localEm = new((u - 0.5f) * sizeEm.x, (v - 0.5f) * sizeEm.y);
-					Vector2 world = centre + (data.isVertical ? RotateClockwise(localEm) : localEm) * fontSize;
+					Vector2 world = centre + Maths.RotateClockwise(localEm, data.quarterTurns) * fontSize;
 					Vector2 clip = transform.WorldToClip(world);
 
 					quad[i] = new TextVertex
@@ -81,8 +81,6 @@ namespace Seb.Vis.Internal
 				}
 			}
 		}
-
-		static Vector2 RotateClockwise(Vector2 v) => new(v.y, -v.x);
 
 		public override void Release()
 		{

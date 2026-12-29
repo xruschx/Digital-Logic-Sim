@@ -93,7 +93,7 @@ namespace DLS.Graphics
 			deleteEntry
 		];
 
-		static readonly MenuEntry[] entries_builtinPower =
+		static readonly MenuEntry[] entries_builtinRotatable =
 		[
 			rotateChipEntry,
 			labelChipEntry,
@@ -207,7 +207,7 @@ namespace DLS.Graphics
 							else if (ChipTypeHelper.IsRomType(subChip.ChipType)) activeContextMenuEntries = entries_builtinRomSubchip;
 							else if (subChip.ChipType is ChipType.Pulse) activeContextMenuEntries = entries_builtinPulseChip;
 							else if (subChip.ChipType is ChipType.Resistor) activeContextMenuEntries = entries_builtinResistor;
-							else if (PowerSymbol.IsPowerType(subChip.ChipType)) activeContextMenuEntries = entries_builtinPower;
+							else if (subChip.CanRotate) activeContextMenuEntries = entries_builtinRotatable;
 							else if (ChipTypeHelper.IsBusType(subChip.ChipType)) activeContextMenuEntries = entries_builtinBus;
 							else if (subChip.ChipType == ChipType.DisplayLED) activeContextMenuEntries = entries_builtinLED;
 							else activeContextMenuEntries = entries_builtinSubchip;

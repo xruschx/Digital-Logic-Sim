@@ -19,15 +19,15 @@ namespace Seb.Vis.Internal
 		public readonly Color col;
 		public readonly Vector2 maskMin;
 		public readonly Vector2 maskMax;
-		public readonly bool isVertical; // rotated clockwise by 90 degrees around pos
+		public readonly int quarterTurns; // clockwise rotation around pos
 
-		public TextDrawData(FontData fontData, string text, float fontSize, float lineSpacing, Vector2 pos, Anchor anchor, Color col, Vector2 maskMin, Vector2 maskMax, bool isVertical = false)
+		public TextDrawData(FontData fontData, string text, float fontSize, float lineSpacing, Vector2 pos, Anchor anchor, Color col, Vector2 maskMin, Vector2 maskMax, int quarterTurns = 0)
 		{
 			this.text = text;
 			charArray = null;
 			useCharArray = false;
 			textLength = text.Length;
-			this.isVertical = isVertical;
+			this.quarterTurns = quarterTurns;
 
 			this.fontData = fontData;
 			this.fontSize = fontSize;
@@ -45,7 +45,7 @@ namespace Seb.Vis.Internal
 			charArray = text;
 			useCharArray = true;
 			this.textLength = textLength;
-			isVertical = false;
+			quarterTurns = 0;
 
 			this.fontData = fontData;
 			this.fontSize = fontSize;

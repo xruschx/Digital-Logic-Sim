@@ -517,7 +517,7 @@ namespace DLS.Graphics
 		{
 			Bounds2D bounds = Bounds2D.CreateEmpty();
 
-			Vector2 posLocal = display.Desc.Position;
+			Vector2 posLocal = rootChip.ApplyRotation(display.Desc.Position);
 			Vector2 posWorld = posParent + posLocal * parentScale;
 			float scaleWorld = display.Desc.Scale * parentScale;
 
@@ -571,7 +571,7 @@ namespace DLS.Graphics
 			}
 			else if (display.DisplayType == ChipType.LCD_16x2)
 			{
-				bounds = LcdModule.DrawDisplay(posWorld, scaleWorld, sim);
+				bounds = LcdModule.DrawDisplay(posWorld, scaleWorld, rootChip.Rotation, sim);
 			}
 
 			display.LastDrawBounds = bounds;

@@ -52,14 +52,14 @@ namespace Seb.Vis
 			textDrawer.AddToLayer(data);
 		}
 
-		// Draw text rotated clockwise by 90 degrees (reads from top to bottom). The rotation is around the given position, and the anchor refers to the
-		// text before being rotated: with a left anchor, for example, the text starts at the given position and extends downwards from there.
-		public static void TextVertical(FontType font, string text, float fontSize, Vector2 pos, Anchor anchor, Color col)
+		// Draw text rotated clockwise by the given number of quarter turns (with one, it reads from top to bottom). The rotation is around the given position, and the anchor refers to the
+		// text before being rotated: with a left anchor, for example, the text always starts at the given position.
+		public static void TextRotated(FontType font, string text, float fontSize, Vector2 pos, Anchor anchor, Color col, int quarterTurns)
 		{
 			if (fontSize <= 0 || col.a == 0 || string.IsNullOrEmpty(text)) return;
 
 			FontData fontData = defaultFontsData[(int)font];
-			TextDrawData data = new(fontData, text, fontSize, 1, pos, anchor, col, activeMaskMin, activeMaskMax, true);
+			TextDrawData data = new(fontData, text, fontSize, 1, pos, anchor, col, activeMaskMin, activeMaskMax, quarterTurns);
 			textDrawer.AddToLayer(data);
 		}
 

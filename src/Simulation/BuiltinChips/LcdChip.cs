@@ -8,6 +8,8 @@ namespace DLS.Simulation
 	// LCD module with 2 lines of 16 characters (LCD1602A)
 	public sealed class LcdChip : IBuiltinChip
 	{
+		public const int RotationIndex = 0; // saved data only (not part of simulation state): number of clockwise quarter turns. Omitted if zero
+
 		// Offset of the ID of the data outputs from the ID of the data input with the same name
 		public const int OutputID = 20;
 

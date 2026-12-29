@@ -10,6 +10,14 @@ namespace Seb.Helpers
 {
 	public static class Maths
 	{
+		public static Vector2 RotateClockwise(Vector2 v, int quarterTurns) => (quarterTurns % 4) switch
+		{
+			1 => new Vector2(v.y, -v.x),
+			2 => -v,
+			3 => new Vector2(-v.y, v.x),
+			_ => v
+		};
+
 		#region #Structures
 
 		public struct RaySphereResult

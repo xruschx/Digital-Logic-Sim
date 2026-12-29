@@ -115,8 +115,13 @@ namespace DLS.DigitalLogicSim
 			_ => Description.Colour
 		};
 
-		public bool CanRotate => ChipType == ChipType.Resistor || PowerSymbol.IsPowerType(ChipType);
-		int RotationIndex => ChipType == ChipType.Resistor ? ResistorChip.RotationIndex : PowerChip.RotationIndex;
+		public bool CanRotate => ChipType is ChipType.Resistor or ChipType.LCD_16x2 || PowerSymbol.IsPowerType(ChipType);
+		int RotationIndex => ChipType switch
+		{
+			ChipType.Resistor => ResistorChip.RotationIndex,
+			ChipType.LCD_16x2 => LcdChip.RotationIndex,
+			_ => PowerChip.RotationIndex
+		};
 
 		// Number of clockwise quarter turns
 		public int Rotation => CanRotate && InternalData?.Length > RotationIndex ? (int)(InternalData[RotationIndex] % 4) : 0;
@@ -182,13 +187,7 @@ namespace DLS.DigitalLogicSim
 		}
 
 		// Rotate offset from centre of chip to match the chip's rotation
-		public Vector2 ApplyRotation(Vector2 offset) => Rotation switch
-		{
-			1 => new Vector2(offset.y, -offset.x),
-			2 => -offset,
-			3 => new Vector2(-offset.y, offset.x),
-			_ => offset
-		};
+		public Vector2 ApplyRotation(Vector2 offset) => Maths.RotateClockwise(offset, Rotation);
 
 		public void UpdatePinLayout()
 		{
