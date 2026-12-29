@@ -444,7 +444,8 @@ namespace DLS.DigitalLogicSim
 						if (ElectricalState.IsElectricalType(subChip.ChipType))
 						{
 							SimChip simSubChip = simChip.TryGetSubChipFromID(subChip.ID).chip;
-							subChip.IsDamaged = subChip.ChipType == ChipType.BC547 && simSubChip != null && simSubChip.InternalState[BC547Chip.DamagedIndex] != 0;
+							subChip.IsDamaged = simSubChip != null && ElectricalState.IsDamaged(simSubChip);
+							if (simSubChip != null && ChipTypeHelper.IsElectricalLedType(subChip.ChipType)) subChip.LedBrightness = ElectricalState.GetLedBrightness(simSubChip);
 							subChip.HasBaseResistorWarning = simSubChip != null && simSubChip.HasBaseResistorWarning;
 
 							// Input pins can be the source of a wire as well, since they're bidirectional

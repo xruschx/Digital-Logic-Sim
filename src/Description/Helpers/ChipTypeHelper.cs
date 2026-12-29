@@ -15,6 +15,9 @@ namespace DLS.Description
 
 		public static bool IsBusTerminusType(ChipType type) => type is ChipType.BusTerminus_1Bit or ChipType.BusTerminus_4Bit or ChipType.BusTerminus_8Bit;
 
+		// (as opposed to the LED display, which simply shows the state of its input pin)
+		public static bool IsElectricalLedType(ChipType type) => type is ChipType.LED_Red or ChipType.LED_Green or ChipType.LED_Blue or ChipType.LED_Yellow;
+
 		public static bool IsRomType(ChipType type) => type == ChipType.Rom_256x16;
 
 		public static ChipType GetCorrespondingBusTerminusType(ChipType type)

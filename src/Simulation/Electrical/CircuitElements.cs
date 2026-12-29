@@ -103,12 +103,59 @@ namespace DLS.Simulation.Electrical
 		public void StoreReadings() => ElectricalState.Store(chip.InternalState, ResistorChip.VoltagesIndex, NetA.Voltage, NetB.Voltage);
 	}
 
-	public sealed class Transistor(SimChip chip, Net b, Net c, Net e)
+	// Component which gets damaged if its limiting values are exceeded
+	public abstract class DamageableElement(SimChip chip, int damagedIndex)
 	{
-		// Number of consecutive steps for which the limiting values can be exceeded before the transistor gets damaged
+		// Number of consecutive steps for which the limiting values can be exceeded before the component gets damaged
 		// (so that it isn't affected by voltages which are still in the process of settling)
-		const int maxOverloadedSteps = 20;
+		protected const int maxOverloadedSteps = 20;
 
+		protected readonly SimChip chip = chip;
+		public CircuitBlock Block;
+
+		uint exceededLimits; // see BC547Chip and LedChip for the flags
+		int numOverloadedSteps;
+
+		public bool IsDamaged => chip.InternalState[damagedIndex] != 0;
+
+		protected abstract bool IsPowered { get; }
+
+		// Remember the voltages and currents at the moment of being damaged
+		protected abstract void StoreDamageReadings(uint[] state);
+
+		protected void SetExceededLimits(uint limits) => exceededLimits = limits;
+
+		// Damage component if it has been overloaded for too long, and reset the damage once it's no longer being powered
+		public void UpdateDamage()
+		{
+			if (IsDamaged)
+			{
+				if (!IsPowered) Repair();
+				return;
+			}
+
+			numOverloadedSteps = exceededLimits != 0 ? numOverloadedSteps + 1 : 0;
+			if (numOverloadedSteps <= maxOverloadedSteps) return;
+
+			StoreDamageReadings(chip.InternalState);
+			chip.InternalState[damagedIndex] = exceededLimits;
+			exceededLimits = 0;
+			Block.RequestUpdate();
+		}
+
+		public void Repair()
+		{
+			if (!IsDamaged) return;
+
+			chip.InternalState[damagedIndex] = 0;
+			exceededLimits = 0;
+			numOverloadedSteps = 0;
+			Block.RequestUpdate();
+		}
+	}
+
+	public sealed class Transistor(SimChip chip, Net b, Net c, Net e) : DamageableElement(chip, BC547Chip.DamagedIndex)
+	{
 		// Below this voltage, the base no longer counts as being powered (it's not enough for the transistor to conduct)
 		const double minPoweredBaseVoltage = 0.5;
 
@@ -121,14 +168,13 @@ namespace DLS.Simulation.Electrical
 		public double Vbe, Vbc;
 		public double IterationVbe, IterationVbc;
 
-		uint exceededLimits; // see BC547Chip for the flags
-		int numOverloadedSteps;
-
 		// Resistance between emitter and ground, if the emitter is currently being pulled high by the base alone (otherwise zero)
 		double leakLoadResistance;
 		int numLeakingSteps;
+		public bool HasLedInBlock;
 
-		public bool IsDamaged => chip.InternalState[BC547Chip.DamagedIndex] != 0;
+		// Damage is reset once the base is no longer being powered
+		protected override bool IsPowered => Base.Voltage >= minPoweredBaseVoltage;
 
 		public void SetReadings(double vb, double vc, double ve, double ib, double ic)
 		{
@@ -137,21 +183,22 @@ namespace DLS.Simulation.Electrical
 
 			UpdateLeak(ve, ib, ic);
 
-			exceededLimits = 0;
+			uint exceededLimits = 0;
 			if (Math.Abs(ic) > BC547Model.MaxCollectorCurrent) exceededLimits |= BC547Chip.CollectorCurrentExceeded;
 			if (Math.Abs(ib) > BC547Model.MaxBaseCurrent) exceededLimits |= BC547Chip.BaseCurrentExceeded;
 			if (BC547Model.Power(vb - ve, vc - ve, ib, ic) > BC547Model.MaxPower) exceededLimits |= BC547Chip.PowerExceeded;
+			SetExceededLimits(exceededLimits);
 		}
 
 		// The base-emitter junction is a diode, so a signal at the base also reaches the emitter when the collector isn't supplying any current
 		// (such as in an AND gate, if the other transistor is off). The base resistor must be large enough, compared to the resistor at
-		// the emitter, for this to be seen as low.
+		// the emitter, for this to be seen as low. (Doesn't apply to LEDs, whose voltage hardly depends on the current)
 		void UpdateLeak(double ve, double ib, double ic)
 		{
 			const double minCurrent = 1e-6;
 			double ie = ib + ic;
 			bool isSuppliedByBase = ib > minCurrent && ic <= ib && ie >= ib / 2;
-			bool isLeaking = isSuppliedByBase && !Emitter.IsRail && ve >= Net.LogicThreshold;
+			bool isLeaking = isSuppliedByBase && !HasLedInBlock && !Emitter.IsRail && ve >= Net.LogicThreshold;
 			leakLoadResistance = isLeaking ? ve / ie : 0;
 		}
 
@@ -174,38 +221,48 @@ namespace DLS.Simulation.Electrical
 			numLeakingSteps = 0;
 		}
 
-		// Returns true if the transistor has just been damaged
-		public bool UpdateOverload()
+		protected override void StoreDamageReadings(uint[] state)
 		{
-			numOverloadedSteps = exceededLimits != 0 ? numOverloadedSteps + 1 : 0;
-			if (numOverloadedSteps <= maxOverloadedSteps || IsDamaged) return false;
-
-			uint[] state = chip.InternalState;
 			double ve = ElectricalState.Read(state, BC547Chip.VoltagesIndex + 2);
 			double vbe = ElectricalState.Read(state, BC547Chip.VoltagesIndex) - ve;
 			double vce = ElectricalState.Read(state, BC547Chip.VoltagesIndex + 1) - ve;
 			ElectricalState.Store(state, BC547Chip.DamageVoltagesIndex, vbe, vce);
 			Array.Copy(state, BC547Chip.CurrentsIndex, state, BC547Chip.DamageCurrentsIndex, 2);
+		}
+	}
 
-			state[BC547Chip.DamagedIndex] = exceededLimits;
-			exceededLimits = 0;
-			return true;
+	public sealed class Led(SimChip chip, Net anode, Net cathode) : DamageableElement(chip, LedChip.DamagedIndex)
+	{
+		// Below this voltage, a damaged LED no longer counts as being powered (it's not enough for any LED to light up)
+		const double minPoweredVoltage = 0.5;
+
+		public readonly Net Anode = anode;
+		public readonly Net Cathode = cathode;
+		readonly LedModel model = ((LedChip)chip.BuiltinChip).Model;
+
+		protected override bool IsPowered => Anode.Voltage - Cathode.Voltage >= minPoweredVoltage;
+
+		// Current from anode to cathode, along with its derivative with respect to the voltage
+		public (double current, double conductance) Evaluate(double voltage) =>
+			IsDamaged ? (voltage * LedModel.DamagedConductance, LedModel.DamagedConductance) : model.Evaluate(voltage);
+
+		public void SetReadings(double anodeVoltage, double cathodeVoltage)
+		{
+			double voltage = anodeVoltage - cathodeVoltage;
+			double current = Evaluate(voltage).current;
+			ElectricalState.Store(chip.InternalState, LedChip.VoltagesIndex, anodeVoltage, cathodeVoltage, current);
+
+			uint exceededLimits = 0;
+			if (current > LedModel.MaxCurrent) exceededLimits |= LedChip.CurrentExceeded;
+			if (current * voltage > LedModel.MaxPower) exceededLimits |= LedChip.PowerExceeded;
+			SetExceededLimits(exceededLimits);
 		}
 
-		// Damage is reset once the base is no longer being powered. Returns true if this has just happened
-		public bool TryResetDamage()
+		protected override void StoreDamageReadings(uint[] state)
 		{
-			if (!IsDamaged || Base.Voltage >= minPoweredBaseVoltage) return false;
-
-			Repair();
-			return true;
-		}
-
-		public void Repair()
-		{
-			chip.InternalState[BC547Chip.DamagedIndex] = 0;
-			exceededLimits = 0;
-			numOverloadedSteps = 0;
+			double voltage = ElectricalState.Read(state, LedChip.VoltagesIndex) - ElectricalState.Read(state, LedChip.VoltagesIndex + 1);
+			ElectricalState.Store(state, LedChip.DamageVoltageIndex, voltage);
+			state[LedChip.DamageCurrentIndex] = state[LedChip.CurrentIndex];
 		}
 	}
 
@@ -213,7 +270,20 @@ namespace DLS.Simulation.Electrical
 	// the circuit isn't lost if it is modified, or saved and restored.
 	public static class ElectricalState
 	{
-		public static bool IsElectricalType(ChipType type) => type is ChipType.BC547 or ChipType.Resistor;
+		public static bool IsElectricalType(ChipType type) => type is ChipType.BC547 or ChipType.Resistor || ChipTypeHelper.IsElectricalLedType(type);
+
+		public static bool IsDamaged(SimChip chip)
+		{
+			if (chip.ChipType == ChipType.BC547) return chip.InternalState[BC547Chip.DamagedIndex] != 0;
+			return ChipTypeHelper.IsElectricalLedType(chip.ChipType) && chip.InternalState[LedChip.DamagedIndex] != 0;
+		}
+
+		// Brightness of an LED (between 0 and 1), as perceived by the eye
+		public static float GetLedBrightness(SimChip chip)
+		{
+			float t = Read(chip.InternalState, LedChip.CurrentIndex) / (float)LedModel.TestCurrent;
+			return MathF.Sqrt(Math.Clamp(t, 0, 1));
+		}
 
 		public static float Read(uint[] internalState, int index) => BitConverter.UInt32BitsToSingle(internalState[index]);
 

@@ -346,6 +346,25 @@ namespace DLS.Graphics
 			}
 		}
 
+		static void DrawLed(SubChipInstance led)
+		{
+			LedSymbol.DrawLeads(led);
+
+			foreach (PinInstance pin in led.AllPins)
+			{
+				DrawPin(pin);
+			}
+
+			LedSymbol.DrawBody(led);
+			if (led.IsDamaged) DamageIcon.Draw(led.Position + LedSymbol.DamageIconOffset, LedSymbol.DamageIconSize);
+
+			// Mouse over detection
+			if (InputHelper.MouseInsideBounds_World(led.Position, led.Size) && InteractionState.PinUnderMouse?.parent != led)
+			{
+				InteractionState.NotifyElementUnderMouse(led);
+			}
+		}
+
 		static void DrawLcdModule(SubChipInstance module)
 		{
 			LcdModule.DrawBoard(module);
@@ -367,6 +386,12 @@ namespace DLS.Graphics
 			if (subchip.ChipType == ChipType.Resistor)
 			{
 				DrawResistor(subchip);
+				return;
+			}
+
+			if (ChipTypeHelper.IsElectricalLedType(subchip.ChipType))
+			{
+				DrawLed(subchip);
 				return;
 			}
 

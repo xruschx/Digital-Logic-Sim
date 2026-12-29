@@ -8,7 +8,7 @@ namespace DLS.Simulation
 	// Supply voltage (VCC) or ground (GND). Has a constant output, which both digital chips and electrical components can be connected to
 	public sealed class PowerChip(ChipType chipType, string name, string summary, uint outputState) : IBuiltinChip
 	{
-		public const int RotationIndex = 0; // saved data only: number of clockwise quarter turns. Omitted if zero
+		public const int RotationIndex = 0; // saved data only (also applies to LEDs): number of clockwise quarter turns. Omitted if zero
 
 		public ChipType ChipType => chipType;
 		public string Name => name;

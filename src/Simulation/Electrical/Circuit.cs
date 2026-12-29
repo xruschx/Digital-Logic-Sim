@@ -26,6 +26,8 @@ namespace DLS.Simulation.Electrical
 		readonly List<Net> nets = [];
 		readonly List<Resistor> resistors = [];
 		readonly List<Transistor> transistors = [];
+		readonly List<Led> leds = [];
+		readonly List<DamageableElement> damageableElements = []; // all of the transistors and leds
 		readonly List<CircuitBlock> blocks = [];
 		readonly List<CircuitBlock> blocksToUpdate = [];
 
@@ -37,12 +39,9 @@ namespace DLS.Simulation.Electrical
 			pinsNotAlwaysDriven.Clear();
 			Build();
 
-			// Give damaged transistors another chance, as the player may have fixed the circuit
-			foreach (Transistor transistor in transistors)
-			{
-				transistor.Repair();
-				transistor.ResetBaseResistorWarning();
-			}
+			// Give damaged components another chance, as the player may have fixed the circuit
+			foreach (DamageableElement element in damageableElements) element.Repair();
+			foreach (Transistor transistor in transistors) transistor.ResetBaseResistorWarning();
 		}
 
 		public void Step()
@@ -67,11 +66,8 @@ namespace DLS.Simulation.Electrical
 
 			foreach (CircuitBlock block in blocksToUpdate) block.ApplySolution();
 
-			foreach (Transistor transistor in transistors)
-			{
-				transistor.UpdateBaseResistorWarning();
-				if (transistor.UpdateOverload() || transistor.TryResetDamage()) RequestUpdateOfBlocks(transistor.Base, transistor.Collector, transistor.Emitter);
-			}
+			foreach (Transistor transistor in transistors) transistor.UpdateBaseResistorWarning();
+			foreach (DamageableElement element in damageableElements) element.UpdateDamage();
 
 			if (blocksToUpdate.Count > 0)
 			{
@@ -114,23 +110,14 @@ namespace DLS.Simulation.Electrical
 			{
 				if (!resistor.UpdateResistance()) continue;
 				anyChanged = true;
-				RequestUpdateOfBlocks(resistor.NetA, resistor.NetB);
+				resistor.NetA.Block?.RequestUpdate();
+				resistor.NetB.Block?.RequestUpdate();
 			}
 
 			if (!anyChanged) return;
 
-			foreach (Transistor transistor in transistors)
-			{
-				transistor.ResetBaseResistorWarning();
-				if (!transistor.IsDamaged) continue;
-				transistor.Repair();
-				RequestUpdateOfBlocks(transistor.Base, transistor.Collector, transistor.Emitter);
-			}
-		}
-
-		static void RequestUpdateOfBlocks(params ReadOnlySpan<Net> affectedNets)
-		{
-			foreach (Net net in affectedNets) net.Block?.RequestUpdate();
+			foreach (Transistor transistor in transistors) transistor.ResetBaseResistorWarning();
+			foreach (DamageableElement element in damageableElements) element.Repair();
 		}
 
 		// ---- Setup ----
@@ -143,6 +130,8 @@ namespace DLS.Simulation.Electrical
 			nets.Clear();
 			resistors.Clear();
 			transistors.Clear();
+			leds.Clear();
+			damageableElements.Clear();
 			blocks.Clear();
 
 			List<SimChip> electricalChips = [];
@@ -277,6 +266,13 @@ namespace DLS.Simulation.Electrical
 					resistors.Add(new Resistor(chip, a, b));
 					RestoreVoltages(chip, ResistorChip.VoltagesIndex, a, b);
 				}
+				else if (ChipTypeHelper.IsElectricalLedType(chip.ChipType))
+				{
+					Net anode = netFromPin[chip.InputPins[0]];
+					Net cathode = netFromPin[chip.OutputPins[0]];
+					leds.Add(new Led(chip, anode, cathode));
+					RestoreVoltages(chip, LedChip.VoltagesIndex, anode, cathode);
+				}
 				else
 				{
 					Net b = netFromPin[chip.InputPins[0]];
@@ -288,6 +284,9 @@ namespace DLS.Simulation.Electrical
 					RestoreVoltages(chip, BC547Chip.VoltagesIndex, b, c, e);
 				}
 			}
+
+			damageableElements.AddRange(transistors);
+			damageableElements.AddRange(leds);
 
 			// Continue from the voltages that were last stored in the components (these are all zero if the component is new)
 			void RestoreVoltages(SimChip chip, int startIndex, params ReadOnlySpan<Net> terminals)
@@ -316,36 +315,50 @@ namespace DLS.Simulation.Electrical
 				Join(t.Base, t.Emitter);
 			}
 
+			foreach (Led led in leds) Join(led.Anode, led.Cathode);
+
 			foreach (Resistor r in resistors)
 			{
 				if (!r.NetA.ConnectsToBase && !r.NetB.ConnectsToBase) Join(r.NetA, r.NetB);
 			}
 
-			Dictionary<int, (List<Net> nets, List<Resistor> resistors, List<Transistor> transistors)> contents = [];
+			Dictionary<int, BlockContents> contents = [];
 			foreach (Net net in nets)
 			{
-				if (!net.IsRail) GetContents(net).nets.Add(net);
+				if (!net.IsRail) GetContents(net).Nets.Add(net);
 			}
 
 			foreach (Resistor r in resistors)
 			{
-				if (!r.NetA.IsRail) GetContents(r.NetA).resistors.Add(r);
-				if (!r.NetB.IsRail && (r.NetA.IsRail || GetSet(r.NetA) != GetSet(r.NetB))) GetContents(r.NetB).resistors.Add(r);
+				if (!r.NetA.IsRail) GetContents(r.NetA).Resistors.Add(r);
+				if (!r.NetB.IsRail && (r.NetA.IsRail || GetSet(r.NetA) != GetSet(r.NetB))) GetContents(r.NetB).Resistors.Add(r);
 			}
 
-			// If all three terminals are connected to rails, then the transistor gets a block of its own
+			// If all terminals are connected to rails, then the transistor (or led) gets a block of its own
 			int nextOwnBlock = -1;
 			foreach (Transistor t in transistors)
 			{
 				Net net = !t.Base.IsRail ? t.Base : !t.Collector.IsRail ? t.Collector : !t.Emitter.IsRail ? t.Emitter : null;
-				if (net != null) GetContents(net).transistors.Add(t);
-				else contents.Add(nextOwnBlock--, ([], [], [t]));
+				(net != null ? GetContents(net) : CreateOwnContents()).Transistors.Add(t);
 			}
 
-			foreach ((List<Net> nets, List<Resistor> resistors, List<Transistor> transistors) c in contents.Values)
+			foreach (Led led in leds)
 			{
-				CircuitBlock block = new(c.nets, c.resistors, c.transistors);
-				foreach (Net net in c.nets) net.Block = block;
+				Net net = !led.Anode.IsRail ? led.Anode : !led.Cathode.IsRail ? led.Cathode : null;
+				(net != null ? GetContents(net) : CreateOwnContents()).Leds.Add(led);
+			}
+
+			foreach (BlockContents c in contents.Values)
+			{
+				CircuitBlock block = new(c.Nets, c.Resistors, c.Transistors, c.Leds);
+				foreach (Net net in c.Nets) net.Block = block;
+				foreach (Led led in c.Leds) led.Block = block;
+				foreach (Transistor t in c.Transistors)
+				{
+					t.Block = block;
+					t.HasLedInBlock = c.Leds.Count > 0;
+				}
+
 				blocks.Add(block);
 			}
 
@@ -357,17 +370,32 @@ namespace DLS.Simulation.Electrical
 
 			int GetSet(Net net) => sets.Find(indices[net]);
 
-			(List<Net> nets, List<Resistor> resistors, List<Transistor> transistors) GetContents(Net net)
+			BlockContents GetContents(Net net)
 			{
 				int set = GetSet(net);
-				if (!contents.TryGetValue(set, out (List<Net>, List<Resistor>, List<Transistor>) value))
+				if (!contents.TryGetValue(set, out BlockContents value))
 				{
-					value = ([], [], []);
+					value = new BlockContents();
 					contents.Add(set, value);
 				}
 
 				return value;
 			}
+
+			BlockContents CreateOwnContents()
+			{
+				BlockContents value = new();
+				contents.Add(nextOwnBlock--, value);
+				return value;
+			}
+		}
+
+		sealed class BlockContents
+		{
+			public readonly List<Net> Nets = [];
+			public readonly List<Resistor> Resistors = [];
+			public readonly List<Transistor> Transistors = [];
+			public readonly List<Led> Leds = [];
 		}
 
 		sealed class DisjointSets(int count)

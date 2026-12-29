@@ -30,6 +30,8 @@ namespace DLS.Simulation.Electrical
 				return [$"{FormatVoltage(voltage)}  {FormatCurrent(current)}"];
 			}
 
+			if (Description.ChipTypeHelper.IsElectricalLedType(chip.ChipType)) return GetLedReadings(state);
+
 			if (state[BC547Chip.DamagedIndex] != 0) return GetDamageText(state);
 
 			float vb = ElectricalState.Read(state, BC547Chip.VoltagesIndex);
@@ -43,6 +45,27 @@ namespace DLS.Simulation.Electrical
 				$"VBE {FormatVoltage(vb - ve)}  VCE {FormatVoltage(vc - ve)}",
 				$"IB {FormatCurrent(ib)}  IC {FormatCurrent(ic)}"
 			];
+		}
+
+		static string[] GetLedReadings(uint[] state)
+		{
+			uint cause = state[LedChip.DamagedIndex];
+			if (cause == 0)
+			{
+				float voltage = ElectricalState.Read(state, LedChip.VoltagesIndex) - ElectricalState.Read(state, LedChip.VoltagesIndex + 1);
+				return [$"{FormatVoltage(voltage)}  {FormatCurrent(ElectricalState.Read(state, LedChip.CurrentIndex))}"];
+			}
+
+			float damageVoltage = ElectricalState.Read(state, LedChip.DamageVoltageIndex);
+			float damageCurrent = ElectricalState.Read(state, LedChip.DamageCurrentIndex);
+
+			List<string> lines = [];
+			if ((cause & LedChip.CurrentExceeded) != 0) lines.Add(FormatExceededLimit("CURRENT", "I", damageCurrent, LedModel.MaxCurrent, "A"));
+			if ((cause & LedChip.PowerExceeded) != 0) lines.Add(FormatExceededLimit("POWER", "P", damageVoltage * damageCurrent, LedModel.MaxPower, "W"));
+			lines.Add($"When damaged: {FormatVoltage(damageVoltage)}  {FormatAmps(damageCurrent)}");
+			lines.Add("Connect a resistor in series (e.g. 330)");
+			lines.Add("Resets when no longer powered");
+			return [.. lines];
 		}
 
 		// Describes which of the limiting values have been exceeded, along with the voltages and currents at that moment
@@ -67,10 +90,12 @@ namespace DLS.Simulation.Electrical
 
 			void AddIfExceeded(uint flag, string name, string symbol, double value, double max, string unit)
 			{
-				if ((cause & flag) == 0) return;
-				lines.Add($"DAMAGED: MAX. {name} EXCEEDED: {symbol} = {Format((float)value, "0.000")} {unit} (max. {Format((float)max, "0.0")} {unit})");
+				if ((cause & flag) != 0) lines.Add(FormatExceededLimit(name, symbol, value, max, unit));
 			}
 		}
+
+		static string FormatExceededLimit(string name, string symbol, double value, double max, string unit) =>
+			$"DAMAGED: MAX. {name} EXCEEDED: {symbol} = {Format((float)value, "0.000")} {unit} (max. {Format((float)max, "0.0#")} {unit})";
 
 		static string FormatAmps(float amps) => Format(amps, "0.000") + " A";
 

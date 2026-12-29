@@ -22,10 +22,12 @@ namespace DLS.Simulation.Electrical
 		readonly Net[] nets;
 		readonly Resistor[] resistors;
 		readonly Transistor[] transistors;
+		readonly Led[] leds;
 		readonly SparseMatrix matrix;
 		readonly int[] netSlots;
 		readonly int[][] resistorSlots;
 		readonly int[][] transistorSlots;
+		readonly int[][] ledSlots;
 
 		// Nets outside of this block which affect it, and the voltage they had when it was last solved
 		readonly Net[] externalNets;
@@ -35,11 +37,12 @@ namespace DLS.Simulation.Electrical
 		readonly double[] solution;
 		bool needsUpdate = true;
 
-		public CircuitBlock(List<Net> nets, List<Resistor> resistors, List<Transistor> transistors)
+		public CircuitBlock(List<Net> nets, List<Resistor> resistors, List<Transistor> transistors, List<Led> leds)
 		{
 			this.nets = nets.ToArray();
 			this.resistors = resistors.ToArray();
 			this.transistors = transistors.ToArray();
+			this.leds = leds.ToArray();
 
 			int size = 0;
 			foreach (Net net in nets) net.LocalIndex = size++;
@@ -71,6 +74,13 @@ namespace DLS.Simulation.Electrical
 				AddExternal(t.Emitter);
 			}
 
+			foreach (Led led in leds)
+			{
+				if (Owns(led.Anode) && Owns(led.Cathode)) connections.Add((led.Anode.LocalIndex, led.Cathode.LocalIndex));
+				AddExternal(led.Anode);
+				AddExternal(led.Cathode);
+			}
+
 			matrix = new SparseMatrix(size, connections);
 			rhs = new double[size];
 			solution = new double[size];
@@ -80,6 +90,7 @@ namespace DLS.Simulation.Electrical
 			netSlots = Array.ConvertAll(this.nets, n => matrix.GetSlot(n.LocalIndex, n.LocalIndex));
 			resistorSlots = Array.ConvertAll(this.resistors, r => CreateSlots([IndexOf(r.NetA), IndexOf(r.NetB)]));
 			transistorSlots = Array.ConvertAll(this.transistors, t => CreateSlots(TerminalIndices(t)));
+			ledSlots = Array.ConvertAll(this.leds, led => CreateSlots([IndexOf(led.Anode), IndexOf(led.Cathode)]));
 
 			void AddExternal(Net net)
 			{
@@ -152,6 +163,7 @@ namespace DLS.Simulation.Electrical
 				Array.Clear(rhs);
 				StampLinearElements(inertia);
 				for (int i = 0; i < transistors.Length; i++) StampTransistor(transistors[i], transistorSlots[i]);
+				for (int i = 0; i < leds.Length; i++) StampLed(leds[i], ledSlots[i]);
 
 				matrix.Factorize();
 				matrix.Solve(rhs);
@@ -219,6 +231,27 @@ namespace DLS.Simulation.Electrical
 			}
 		}
 
+		void StampLed(Led led, int[] slots)
+		{
+			// Linearize around the voltage of the previous iteration
+			double voltage = VoltageOf(led.Anode) - VoltageOf(led.Cathode);
+			(double current, double g) = led.Evaluate(voltage);
+			double offset = current - g * voltage;
+
+			StampEnd(led.Anode, led.Cathode, slots[0], slots[1], -offset);
+			StampEnd(led.Cathode, led.Anode, slots[3], slots[2], offset);
+
+			void StampEnd(Net net, Net other, int slot, int slotOther, double currentIntoNet)
+			{
+				if (slot < 0) return;
+
+				matrix.Values[slot] += g;
+				rhs[net.LocalIndex] += currentIntoNet;
+				if (slotOther >= 0) matrix.Values[slotOther] -= g;
+				else rhs[net.LocalIndex] += g * other.Voltage;
+			}
+		}
+
 		void StampTransistor(Transistor t, int[] slots)
 		{
 			const int b = 0, c = 1, e = 2, ei = 3;
@@ -279,6 +312,8 @@ namespace DLS.Simulation.Electrical
 				BC547Model.OperatingPoint op = t.IsDamaged ? default : BC547Model.Evaluate(t.Vbe, t.Vbc);
 				t.SetReadings(VoltageOf(t.Base), VoltageOf(t.Collector), VoltageOf(t.Emitter), op.BaseCurrent, op.CollectorCurrent);
 			}
+
+			foreach (Led led in leds) led.SetReadings(VoltageOf(led.Anode), VoltageOf(led.Cathode));
 
 			foreach (Net net in nets)
 			{

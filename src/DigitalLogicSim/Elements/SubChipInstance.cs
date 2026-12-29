@@ -30,7 +30,8 @@ namespace DLS.DigitalLogicSim
 		public readonly PinInstance[] OutputPins;
 		public string activationKeyString; // input char for the 'key chip' type (stored as string to avoid allocating when drawing)
 		public string resistanceString; // displayed on resistors
-		public bool IsDamaged; // transistor has been overloaded (updated from simulation)
+		public bool IsDamaged; // transistor or led has been overloaded (updated from simulation)
+		public float LedBrightness; // electrical leds only, between 0 and 1 (updated from simulation)
 		public bool HasBaseResistorWarning; // transistor only (updated from simulation)
 		public string Label;
 		public Color? CustomColour; // chosen by the player for this specific chip (null if using the default colour)
@@ -115,7 +116,7 @@ namespace DLS.DigitalLogicSim
 			_ => Description.Colour
 		};
 
-		public bool CanRotate => ChipType is ChipType.Resistor or ChipType.LCD_16x2 || PowerSymbol.IsPowerType(ChipType);
+		public bool CanRotate => ChipType is ChipType.Resistor or ChipType.LCD_16x2 || PowerSymbol.IsPowerType(ChipType) || ChipTypeHelper.IsElectricalLedType(ChipType);
 		int RotationIndex => ChipType switch
 		{
 			ChipType.Resistor => ResistorChip.RotationIndex,
@@ -341,7 +342,7 @@ namespace DLS.DigitalLogicSim
 				return Bounds2D.CreateFromCentreAndSize(Position + pinDir * (DrawSettings.PinRadius / 2), Size + pinPad + Vector2.one * (DrawSettings.ChipOutlineWidth + pad));
 			}
 
-			// Resistor has a pin at either end
+			// Resistor and LED have a pin at either end
 			if (IsSideways)
 			{
 				Vector2 padVertical = new(DrawSettings.ChipOutlineWidth + pad, DrawSettings.PinRadius * 2 + DrawSettings.ChipOutlineWidth + pad);

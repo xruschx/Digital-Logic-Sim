@@ -17,7 +17,11 @@ namespace DLS.DigitalLogicSim
 			ChipType.BC547,
 			ChipType.Resistor,
 			ChipType.VCC,
-			ChipType.GND
+			ChipType.GND,
+			ChipType.LED_Red,
+			ChipType.LED_Green,
+			ChipType.LED_Blue,
+			ChipType.LED_Yellow
 		];
 
 		static readonly ChipType[] displayModules =

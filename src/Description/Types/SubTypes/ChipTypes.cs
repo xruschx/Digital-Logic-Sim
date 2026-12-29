@@ -73,6 +73,12 @@ namespace DLS.Description
 		GND,
 
 		// ---- Display Modules ----
-		LCD_16x2
+		LCD_16x2,
+
+		// ---- Light-Emitting Diodes (electrical components) ----
+		LED_Red,
+		LED_Green,
+		LED_Blue,
+		LED_Yellow
 	}
 }
