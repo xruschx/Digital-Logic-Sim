@@ -18,6 +18,8 @@ namespace DLS.Description
 		// (as opposed to the LED display, which simply shows the state of its input pin)
 		public static bool IsElectricalLedType(ChipType type) => type is ChipType.LED_Red or ChipType.LED_Green or ChipType.LED_Blue or ChipType.LED_Yellow;
 
+		public static bool IsLogicGateType(ChipType type) => type is ChipType.Nand or ChipType.And or ChipType.Or or ChipType.Not or ChipType.Nor or ChipType.Xor or ChipType.Xnor;
+
 		public static bool IsRomType(ChipType type) => type == ChipType.Rom_256x16;
 
 		public static ChipType GetCorrespondingBusTerminusType(ChipType type)

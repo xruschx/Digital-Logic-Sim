@@ -22,6 +22,12 @@ namespace DLS.Simulation
 			new KeyChip(),
 			// ---- Basic Chips ----
 			new NandChip(),
+			new AndChip(),
+			new OrChip(),
+			new NotChip(),
+			new NorChip(),
+			new XorChip(),
+			new XnorChip(),
 			new TriStateBufferChip(),
 			new ClockChip(),
 			new PulseChip(),

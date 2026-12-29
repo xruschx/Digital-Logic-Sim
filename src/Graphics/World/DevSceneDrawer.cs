@@ -385,6 +385,24 @@ namespace DLS.Graphics
 			}
 		}
 
+		static void DrawLogicGate(SubChipInstance gate)
+		{
+			LogicGateSymbol.DrawLeads(gate);
+
+			foreach (PinInstance pin in gate.AllPins)
+			{
+				DrawPin(pin);
+			}
+
+			LogicGateSymbol.DrawBody(gate);
+
+			// Mouse over detection
+			if (InputHelper.MouseInsideBounds_World(gate.Position, gate.Size) && InteractionState.PinUnderMouse?.parent != gate)
+			{
+				InteractionState.NotifyElementUnderMouse(gate);
+			}
+		}
+
 		static void DrawLcdModule(SubChipInstance module)
 		{
 			LcdModule.DrawBoard(module);
@@ -424,6 +442,12 @@ namespace DLS.Graphics
 			if (subchip.ChipType == ChipType.BC547)
 			{
 				DrawTransistor(subchip);
+				return;
+			}
+
+			if (ChipTypeHelper.IsLogicGateType(subchip.ChipType))
+			{
+				DrawLogicGate(subchip);
 				return;
 			}
 
@@ -1049,11 +1073,11 @@ namespace DLS.Graphics
 			else Draw.Point(pinPos, IsAtEndOfLead(pin) ? SmallPinRadius : PinRadius, pinCol);
 		}
 
-		// Pins of electrical components and input/output pins are at the end of a lead, whereas those of other chips are at the edge of the chip
+		// Pins of electrical components, logic gates, and input/output pins are at the end of a lead, whereas those of other chips are at the edge of the chip
 		static bool IsAtEndOfLead(PinInstance pin)
 		{
 			if (pin.parent is not SubChipInstance chip) return true;
-			return ElectricalState.IsElectricalType(chip.ChipType) || PowerSymbol.IsPowerType(chip.ChipType);
+			return ElectricalState.IsElectricalType(chip.ChipType) || PowerSymbol.IsPowerType(chip.ChipType) || ChipTypeHelper.IsLogicGateType(chip.ChipType);
 		}
 
 		static void DrawMultiBitPin(PinInstance pin)

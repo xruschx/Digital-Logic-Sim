@@ -1,0 +1,162 @@
+using DLS.Description;
+using DLS.DigitalLogicSim;
+using Seb.Engine;
+using Seb.Vis;
+using static DLS.Graphics.DrawSettings;
+
+namespace DLS.Graphics
+{
+	// Drawing of the logic gates as ANSI/IEEE circuit symbols (used instead of the regular chip body).
+	// Positions are relative to the centre of the chip.
+	public static class LogicGateSymbol
+	{
+		const float lineThickness = 0.014f; // distance from centre of line to its edge
+
+		// Body of the gate (without the bubble)
+		const float left = -0.28f;
+		const float right = 0.25f;
+		const float halfHeight = GridSize * 2;
+		const float notHalfHeight = 0.21f;
+		const float backCurveDepth = 0.09f; // distance by which the back of OR-type gates curves inwards
+		const float xorGap = 0.07f; // distance between the two curves at the back of XOR-type gates
+		const float bubbleRadius = 0.05f;
+
+		// Letters next to the pins
+		const float fontSizePinLetter = 0.14f;
+		const float letterX = 0.42f;
+		const float letterOffsetY = 0.12f;
+
+		const int curveResolution = 32;
+
+		static readonly Color lineCol = new(0.13f, 0.14f, 0.15f);
+
+		// Outlines of the different bodies (all points must be visible from the centre)
+		static readonly Vector2[] andBody = CreateAndBody();
+		static readonly Vector2[] orBody = CreateOrBody();
+		static readonly Vector2[] notBody = [new(left, notHalfHeight), new(right, 0), new(left, -notHalfHeight)];
+
+		// Wires leading from the pins to the body (drawn beneath the pins)
+		public static void DrawLeads(SubChipInstance gate)
+		{
+			foreach (PinInstance pin in gate.InputPins)
+			{
+				Vector2 pinPos = pin.GetWorldPos();
+				Draw.Line(pinPos, new Vector2(gate.Position.x + BackX(gate.ChipType, pinPos.y - gate.Position.y), pinPos.y), lineThickness, lineCol);
+			}
+
+			Draw.Line(gate.OutputPins[0].GetWorldPos(), gate.Position + new Vector2(right, 0), lineThickness, lineCol);
+		}
+
+		public static void DrawBody(SubChipInstance gate)
+		{
+			Vector2 centre = gate.Position;
+			Vector2[] body = gate.ChipType switch
+			{
+				ChipType.And or ChipType.Nand => andBody,
+				ChipType.Not => notBody,
+				_ => orBody
+			};
+
+			for (int i = 0; i < body.Length; i++)
+			{
+				Draw.Triangle(centre, centre + body[i], centre + body[(i + 1) % body.Length], gate.Colour);
+			}
+
+			for (int i = 0; i < body.Length; i++)
+			{
+				Draw.Line(centre + body[i], centre + body[(i + 1) % body.Length], lineThickness, lineCol);
+			}
+
+			if (IsXorType(gate.ChipType))
+			{
+				for (int i = 0; i < curveResolution; i++)
+				{
+					Draw.Line(centre + BackCurvePoint(i) + Vector2.left * xorGap, centre + BackCurvePoint(i + 1) + Vector2.left * xorGap, lineThickness, lineCol);
+				}
+			}
+
+			if (gate.ChipType is ChipType.Nand or ChipType.Not or ChipType.Nor or ChipType.Xnor)
+			{
+				Vector2 bubbleCentre = centre + new Vector2(right + bubbleRadius, 0);
+				Draw.Point(bubbleCentre, bubbleRadius + lineThickness, lineCol);
+				Draw.Point(bubbleCentre, bubbleRadius - lineThickness, Color.white);
+			}
+
+			DrawLetters(gate);
+		}
+
+		// Letters are above the leads, except for the bottom input (where it is below, so that there's enough space between them)
+		static void DrawLetters(SubChipInstance gate)
+		{
+			foreach (PinInstance pin in gate.AllPins)
+			{
+				float offsetY = pin.LocalPosY < 0 ? -letterOffsetY : letterOffsetY;
+				Vector2 pos = gate.Position + new Vector2(pin.IsSourcePin ? letterX : -letterX, pin.LocalPosY + offsetY);
+				Draw.Text(FontBold, pin.Name, fontSizePinLetter, pos, Anchor.TextCentre, Color.white);
+			}
+		}
+
+		static bool IsXorType(ChipType type) => type is ChipType.Xor or ChipType.Xnor;
+
+		// Position at which an input meets the body
+		static float BackX(ChipType type, float y)
+		{
+			if (type is ChipType.And or ChipType.Nand or ChipType.Not) return left;
+			return BackCurveX(y) - (IsXorType(type) ? xorGap : 0);
+		}
+
+		static float BackCurveX(float y)
+		{
+			float t = y / halfHeight;
+			return left + backCurveDepth * (1 - t * t);
+		}
+
+		// From bottom to top
+		static Vector2 BackCurvePoint(int i)
+		{
+			float y = Mathf.Lerp(-halfHeight, halfHeight, i / (float)curveResolution);
+			return new Vector2(BackCurveX(y), y);
+		}
+
+		// Rectangle with a semicircle on the right
+		static Vector2[] CreateAndBody()
+		{
+			Vector2[] points = new Vector2[curveResolution + 3];
+			points[0] = new Vector2(left, -halfHeight);
+			points[1] = new Vector2(left, halfHeight);
+
+			for (int i = 0; i <= curveResolution; i++)
+			{
+				float angle = Mathf.PI * (0.5f - i / (float)curveResolution);
+				points[i + 2] = new Vector2(right - halfHeight + Mathf.Cos(angle) * halfHeight, Mathf.Sin(angle) * halfHeight);
+			}
+
+			return points;
+		}
+
+		// Curved back, with the top and bottom curving towards the tip on the right
+		static Vector2[] CreateOrBody()
+		{
+			Vector2[] points = new Vector2[curveResolution * 3];
+			Vector2 top = new(left, halfHeight);
+			Vector2 control = new(left + (right - left) * 0.6f, halfHeight);
+			Vector2 tip = new(right, 0);
+
+			for (int i = 0; i < curveResolution; i++)
+			{
+				points[i] = BackCurvePoint(i);
+				points[curveResolution + i] = SideCurvePoint(i);
+				Vector2 mirrored = SideCurvePoint(curveResolution - i);
+				points[curveResolution * 2 + i] = new Vector2(mirrored.x, -mirrored.y);
+			}
+
+			return points;
+
+			Vector2 SideCurvePoint(int i)
+			{
+				float t = i / (float)curveResolution;
+				return Vector2.Lerp(Vector2.Lerp(top, control, t), Vector2.Lerp(control, tip, t), t);
+			}
+		}
+	}
+}

@@ -6,6 +6,8 @@ namespace DLS.DigitalLogicSim
 {
 	public static class BuiltinCollectionCreator
 	{
+		public const string BasicCollectionName = "BASIC";
+
 		public const string IntegratedCircuitsCollectionName = "74LS";
 
 		public const string ElectricalComponentsCollectionName = "ELECTRICAL";
@@ -22,6 +24,17 @@ namespace DLS.DigitalLogicSim
 			ChipType.LED_Green,
 			ChipType.LED_Blue,
 			ChipType.LED_Yellow
+		];
+
+		static readonly ChipType[] logicGates =
+		[
+			ChipType.Nand,
+			ChipType.And,
+			ChipType.Or,
+			ChipType.Not,
+			ChipType.Nor,
+			ChipType.Xor,
+			ChipType.Xnor
 		];
 
 		static readonly ChipType[] displayModules =
@@ -61,13 +74,7 @@ namespace DLS.DigitalLogicSim
 		{
 			return
 			[
-				CreateChipCollection("BASIC",
-					ChipType.Nand,
-					ChipType.Clock,
-					ChipType.Pulse,
-					ChipType.Key,
-					ChipType.TriStateBuffer
-				),
+				CreateChipCollection(BasicCollectionName, [.. logicGates, ChipType.Clock, ChipType.Pulse, ChipType.Key, ChipType.TriStateBuffer]),
 				CreateChipCollection("IN/OUT",
 					ChipType.In_1Bit,
 					ChipType.In_4Bit,
@@ -108,18 +115,43 @@ namespace DLS.DigitalLogicSim
 		// (If the player has moved it to some other collection, then it is left there)
 		public static void AddMissingChips(List<ChipCollection> collections, ChipLibrary library)
 		{
+			AddMissingLogicGates(collections, library);
 			AddMissingChips(collections, library, IntegratedCircuitsCollectionName, integratedCircuits);
 			AddMissingChips(collections, library, ElectricalComponentsCollectionName, electricalComponents);
 			AddMissingChips(collections, library, DisplayCollectionName, displayModules);
 		}
+
+		// Gates are inserted after the NAND gate, in whichever collection it is (since the player may have renamed the collection)
+		static void AddMissingLogicGates(List<ChipCollection> collections, ChipLibrary library)
+		{
+			string nandName = ChipTypeHelper.GetName(ChipType.Nand);
+			ChipCollection collection = collections.FirstOrDefault(c => c.Chips.Any(chip => ChipDescription.NameMatch(chip, nandName)));
+
+			if (collection == null)
+			{
+				AddMissingChips(collections, library, BasicCollectionName, logicGates);
+				return;
+			}
+
+			int insertIndex = collection.Chips.FindIndex(chip => ChipDescription.NameMatch(chip, nandName)) + 1;
+
+			foreach (ChipType type in logicGates)
+			{
+				string chipName = ChipTypeHelper.GetName(type);
+				if (IsMissing(collections, library, chipName)) collection.Chips.Insert(insertIndex++, chipName);
+			}
+		}
+
+		// (not counted as missing if replaced by a custom chip with the same name)
+		static bool IsMissing(List<ChipCollection> collections, ChipLibrary library, string chipName) =>
+			library.IsBuiltinChip(chipName) && !collections.Any(c => c.Chips.Any(chip => ChipDescription.NameMatch(chip, chipName)));
 
 		static void AddMissingChips(List<ChipCollection> collections, ChipLibrary library, string collectionName, ChipType[] chipTypes)
 		{
 			foreach (ChipType type in chipTypes)
 			{
 				string chipName = ChipTypeHelper.GetName(type);
-				if (!library.IsBuiltinChip(chipName)) continue; // replaced by a custom chip with the same name
-				if (collections.Any(c => c.Chips.Any(chip => ChipDescription.NameMatch(chip, chipName)))) continue;
+				if (!IsMissing(collections, library, chipName)) continue;
 
 				ChipCollection collection = collections.FirstOrDefault(c => ChipDescription.NameMatch(c.Name, collectionName));
 				if (collection == null)

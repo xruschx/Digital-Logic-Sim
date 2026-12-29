@@ -79,6 +79,14 @@ namespace DLS.Description
 		LED_Red,
 		LED_Green,
 		LED_Blue,
-		LED_Yellow
+		LED_Yellow,
+
+		// ---- Logic Gates (see also: Nand) ----
+		And,
+		Or,
+		Not,
+		Nor,
+		Xor,
+		Xnor
 	}
 }
