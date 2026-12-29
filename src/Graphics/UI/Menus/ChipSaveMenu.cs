@@ -134,7 +134,7 @@ namespace DLS.Graphics
 		static SubChipInstance CreatePreviewSubChipInstance(ChipDescription desc)
 		{
 			SubChipDescription subChipDesc = new(desc.Name, 0, string.Empty, Vector2.zero, []);
-			return new SubChipInstance(desc, subChipDesc);
+			return SubChipInstance.Create(desc, subChipDesc);
 		}
 
 		public static bool ValidateChipNameInput(string nameInput) => nameInput.Length <= MaxLengthChipName.Length && !SaveUtils.NameContainsForbiddenChar(nameInput);

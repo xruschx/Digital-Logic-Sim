@@ -109,13 +109,13 @@ namespace DLS.DigitalLogicSim
 			});
 		}
 
-		public void RecordChangeColour(SubChipInstance chip, Color? originalColour)
+		public void RecordChangeColour(IColorable element, Color? originalColour)
 		{
 			RecordUndoAction(new ColourUndoAction
 			{
-				subChipID = chip.ID,
+				elementID = element.ID,
 				originalColour = originalColour,
-				newColour = chip.CustomColour
+				newColour = element.CustomColour
 			});
 		}
 
@@ -276,15 +276,15 @@ namespace DLS.DigitalLogicSim
 
 		sealed class ColourUndoAction : UndoAction
 		{
-			public int subChipID;
+			public int elementID;
 			public Color? originalColour;
 			public Color? newColour;
 
 			public void Trigger(bool undo, DevChipInstance devChip)
 			{
-				SubChipInstance chip = devChip.GetSubchips().First(s => s.ID == subChipID);
-				chip.CustomColour = undo ? originalColour : newColour;
-				Project.ActiveProject.controller.Select(chip);
+				IColorable element = devChip.Elements.OfType<IColorable>().First(e => e.ID == elementID);
+				element.CustomColour = undo ? originalColour : newColour;
+				Project.ActiveProject.controller.Select(element);
 			}
 		}
 
@@ -364,7 +364,7 @@ namespace DLS.DigitalLogicSim
 
 					if (addElement)
 					{
-						SubChipInstance subchip = new(description, subchipDescriptions[i]);
+						SubChipInstance subchip = SubChipInstance.Create(description, subchipDescriptions[i]);
 						devChip.AddNewSubChip(subchip, false);
 						Project.ActiveProject.controller.Select(subchip);
 					}

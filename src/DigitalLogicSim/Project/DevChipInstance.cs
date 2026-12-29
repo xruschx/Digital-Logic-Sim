@@ -78,7 +78,7 @@ namespace DLS.DigitalLogicSim
 			{
 				if (library.TryGetChipDescription(subChipDescription.Name, out ChipDescription fullDescriptionOfSubchip))
 				{
-					SubChipInstance subChip = new(fullDescriptionOfSubchip, subChipDescription);
+					SubChipInstance subChip = SubChipInstance.Create(fullDescriptionOfSubchip, subChipDescription);
 					instance.AddNewSubChip(subChip, true);
 				}
 				else anyElementFailedToLoad = true;
@@ -445,7 +445,7 @@ namespace DLS.DigitalLogicSim
 						{
 							SimChip simSubChip = simChip.TryGetSubChipFromID(subChip.ID).chip;
 							subChip.IsDamaged = simSubChip != null && ElectricalState.IsDamaged(simSubChip);
-							if (simSubChip != null && ChipTypeHelper.IsElectricalLedType(subChip.ChipType)) subChip.LedBrightness = ElectricalState.GetLedBrightness(simSubChip);
+							if (simSubChip != null && subChip is LedInstance led) led.Brightness = ElectricalState.GetLedBrightness(simSubChip);
 							subChip.HasBaseResistorWarning = simSubChip != null && simSubChip.HasBaseResistorWarning;
 
 							// Input pins can be the source of a wire as well, since they're bidirectional

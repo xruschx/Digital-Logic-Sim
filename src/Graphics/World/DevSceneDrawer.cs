@@ -346,7 +346,7 @@ namespace DLS.Graphics
 			}
 		}
 
-		static void DrawLed(SubChipInstance led)
+		static void DrawLed(LedInstance led)
 		{
 			LedSymbol.DrawLeads(led);
 
@@ -389,9 +389,9 @@ namespace DLS.Graphics
 				return;
 			}
 
-			if (ChipTypeHelper.IsElectricalLedType(subchip.ChipType))
+			if (subchip is LedInstance led)
 			{
-				DrawLed(subchip);
+				DrawLed(led);
 				return;
 			}
 

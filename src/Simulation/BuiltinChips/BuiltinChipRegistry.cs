@@ -71,10 +71,10 @@ namespace DLS.Simulation
 			new ResistorChip(),
 			new PowerChip(ChipType.VCC, "VCC", "Supply voltage (5 V)", PinState.LogicHigh),
 			new PowerChip(ChipType.GND, "GND", "Ground (0 V)", PinState.LogicLow),
-			new LedChip(ChipType.LED_Red, "LED RED", "Red LED (2.1 V, max. 30 mA)", LedModel.Red, new Color(1f, 0.16f, 0.12f)),
-			new LedChip(ChipType.LED_Green, "LED GREEN", "Green LED (3.1 V, max. 30 mA)", LedModel.Green, new Color(0.15f, 0.95f, 0.3f)),
-			new LedChip(ChipType.LED_Blue, "LED BLUE", "Blue LED (3.0 V, max. 30 mA)", LedModel.Blue, new Color(0.15f, 0.45f, 1f)),
-			new LedChip(ChipType.LED_Yellow, "LED YELLOW", "Yellow LED (2.2 V, max. 30 mA)", LedModel.Yellow, new Color(1f, 0.82f, 0.1f))
+			new LedChip(ChipType.LED_Red, "LED RED", "LED (2.1 V, max. 30 mA)", LedModel.Red, new Color(1f, 0.16f, 0.12f)),
+			new LedChip(ChipType.LED_Green, "LED GREEN", "LED (3.1 V, max. 30 mA)", LedModel.Green, new Color(0.15f, 0.95f, 0.3f)),
+			new LedChip(ChipType.LED_Blue, "LED BLUE", "LED (3.0 V, max. 30 mA)", LedModel.Blue, new Color(0.15f, 0.45f, 1f)),
+			new LedChip(ChipType.LED_Yellow, "LED YELLOW", "LED (2.2 V, max. 30 mA)", LedModel.Yellow, new Color(1f, 0.82f, 0.1f))
 		];
 
 		static readonly Dictionary<ChipType, IBuiltinChip> chipsByType = All.ToDictionary(chip => chip.ChipType);

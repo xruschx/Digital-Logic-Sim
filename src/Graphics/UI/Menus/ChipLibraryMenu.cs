@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using DLS.Description;
@@ -179,13 +180,15 @@ namespace DLS.Graphics
 
 			if (collection.IsToggledOpen)
 			{
+				float summaryOffsetX = CalculateChipSummaryOffset(collection);
+
 				for (int chipIndex = 0; chipIndex < collection.Chips.Count; chipIndex++)
 				{
 					string chipName = collection.Chips[chipIndex];
 					ButtonTheme activeChipTheme = collectionIndex == selectedCollectionIndex && chipIndex == selectedChipInCollectionIndex ? ActiveUITheme.ChipLibraryChipToggleOn : ActiveUITheme.ChipLibraryChipToggleOff;
 					Vector2 chipLabelPos = new(topLeft.x + nestedInset, UI.PrevBounds.Bottom - UILayoutHelper.DefaultSpacing);
 					bool chipPressed = UI.Button(chipName, activeChipTheme, chipLabelPos, new Vector2(width - nestedInset, 2), true, false, false, Anchor.TopLeft, true, 1, isScrolling);
-					DrawChipSummary(chipName, activeChipTheme, UI.PrevBounds);
+					DrawChipSummary(chipName, activeChipTheme, UI.PrevBounds, summaryOffsetX);
 					if (chipPressed)
 					{
 						bool alreadySelected = selectedChipInCollectionIndex == chipIndex && collectionHighlighted;
@@ -204,10 +207,30 @@ namespace DLS.Graphics
 			}
 		}
 
-		// Draw short explanation of what the chip is (if it has one) next to its name
-		static void DrawChipSummary(string chipName, ButtonTheme theme, Bounds2D buttonBounds)
+		// Leave enough space for the longest name in the collection, so that the summaries are aligned with one another
+		static float CalculateChipSummaryOffset(ChipCollection collection)
 		{
-			const float offsetX = 8.5f; // leaves space for names of the integrated circuits, so that the summaries are aligned with one another
+			const float minOffset = 8.5f;
+			const float textPad = 1; // same as for the text of the button
+			const float spacing = 1;
+			ButtonTheme theme = ActiveUITheme.ChipLibraryChipToggleOff;
+			float offset = minOffset;
+
+			foreach (string chipName in collection.Chips)
+			{
+				if (!project.chipLibrary.TryGetChipDescription(chipName, out ChipDescription description)) continue;
+				if (string.IsNullOrEmpty(ChipTypeHelper.GetSummary(description.ChipType))) continue;
+
+				float nameWidth = Draw.CalculateTextBoundsSize(chipName.AsSpan(), theme.fontSize, theme.font).x;
+				offset = Mathf.Max(offset, textPad + nameWidth + spacing);
+			}
+
+			return offset;
+		}
+
+		// Draw short explanation of what the chip is (if it has one) next to its name
+		static void DrawChipSummary(string chipName, ButtonTheme theme, Bounds2D buttonBounds, float offsetX)
+		{
 			const float fontScale = 0.75f;
 
 			if (!project.chipLibrary.TryGetChipDescription(chipName, out ChipDescription description)) return;

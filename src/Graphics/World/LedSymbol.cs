@@ -46,9 +46,9 @@ namespace DLS.Graphics
 			Draw.Line(led.OutputPins[0].GetWorldPos(), ToWorld(led, new Vector2(radius, 0)), lineThickness, lineCol);
 		}
 
-		public static void DrawBody(SubChipInstance led)
+		public static void DrawBody(LedInstance led)
 		{
-			float brightness = led.IsDamaged ? 0 : led.LedBrightness;
+			float brightness = led.IsDamaged ? 0 : led.Brightness;
 			Color litCol = led.Colour;
 			Color bodyCol = Color.Lerp(ColHelper.Darken(litCol, 0.62f), litCol, brightness);
 

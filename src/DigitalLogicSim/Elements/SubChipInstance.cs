@@ -13,7 +13,7 @@ using Exception = System.Exception;
 
 namespace DLS.DigitalLogicSim
 {
-	public class SubChipInstance : IRotatable
+	public abstract class SubChipInstance : IRotatable
 	{
 		public readonly PinInstance[] AllPins;
 		public readonly ChipType ChipType;
@@ -31,12 +31,16 @@ namespace DLS.DigitalLogicSim
 		public string activationKeyString; // input char for the 'key chip' type (stored as string to avoid allocating when drawing)
 		public string resistanceString; // displayed on resistors
 		public bool IsDamaged; // transistor or led has been overloaded (updated from simulation)
-		public float LedBrightness; // electrical leds only, between 0 and 1 (updated from simulation)
 		public bool HasBaseResistorWarning; // transistor only (updated from simulation)
 		public string Label;
-		public Color? CustomColour; // chosen by the player for this specific chip (null if using the default colour)
 
-		public SubChipInstance(ChipDescription description, SubChipDescription subChipDesc)
+		public static SubChipInstance Create(ChipDescription description, SubChipDescription subChipDesc)
+		{
+			if (ChipTypeHelper.IsElectricalLedType(description.ChipType)) return new LedInstance(description, subChipDesc);
+			return new ColorableSubChipInstance(description, subChipDesc);
+		}
+
+		protected SubChipInstance(ChipDescription description, SubChipDescription subChipDesc)
 		{
 			InitialSubChipDesc = subChipDesc;
 			ChipType = description.ChipType;
@@ -44,7 +48,6 @@ namespace DLS.DigitalLogicSim
 			Position = subChipDesc.Position;
 			ID = subChipDesc.ID;
 			Label = subChipDesc.Label;
-			CustomColour = subChipDesc.Colour;
 			IsBus = ChipTypeHelper.IsBusType(ChipType);
 			MultiLineName = CreateMultiLineName(description.Name);
 			MinSize = CalculateMinChipSize(description.InputPins, description.OutputPins, description.Name);
@@ -105,10 +108,8 @@ namespace DLS.DigitalLogicSim
 		public bool BusIsFlipped => IsBus && InternalData.Length > 1 && InternalData[1] == 1;
 		public uint[] InternalData { get; private set; }
 
-		public Color Colour => CustomColour ?? DefaultColour;
-
 		// Elements drawn as a circuit symbol have the colour of the symbol, instead of the colour from the description
-		Color DefaultColour => ChipType switch
+		public virtual Color Colour => ChipType switch
 		{
 			ChipType.BC547 => TransistorSymbol.DefaultColour,
 			ChipType.Resistor => ResistorSymbol.DefaultColour,

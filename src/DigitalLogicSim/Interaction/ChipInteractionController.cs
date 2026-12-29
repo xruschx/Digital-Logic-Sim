@@ -1059,7 +1059,7 @@ namespace DLS.DigitalLogicSim
 			else // SubChip
 			{
 				SubChipDescription subChipDesc = DescriptionCreator.CreateBuiltinSubChipDescriptionForPlacement(chipDescription.ChipType, chipDescription.Name, instanceID, Vector2.zero);
-				elementToPlace = new SubChipInstance(chipDescription, subChipDesc);
+				elementToPlace = SubChipInstance.Create(chipDescription, subChipDesc);
 			}
 
 			return elementToPlace;
@@ -1081,7 +1081,7 @@ namespace DLS.DigitalLogicSim
 				subChipDesc.ID = instanceID;
 				// Get description from library, since chip may have been edited since it was copied
 				ChipDescription chipDescription = project.chipLibrary.GetChipDescription(subChipDesc.Name);
-				element = new SubChipInstance(chipDescription, subChipDesc);
+				element = SubChipInstance.Create(chipDescription, subChipDesc);
 			}
 
 			return element;

@@ -114,7 +114,7 @@ namespace DLS.Graphics
 			if (UI.Button(displayName, theme.ButtonTheme, pos, new Vector2(width, 0), enabled, false, true, Anchor.TopLeft))
 			{
 				SubChipDescription subChipDesc = new(chipDesc.Name, subChipsWithDisplays[i].ID, string.Empty, Vector2.zero, null);
-				SubChipInstance instance = new(chipDesc, subChipDesc);
+				SubChipInstance instance = SubChipInstance.Create(chipDesc, subChipDesc);
 				CustomizationSceneDrawer.StartPlacingDisplay(instance);
 			}
 		}

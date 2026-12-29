@@ -213,6 +213,8 @@ namespace DLS.Graphics
 							else activeContextMenuEntries = entries_builtinSubchip;
 						}
 
+						if (subChip is not IColorable) activeContextMenuEntries = activeContextMenuEntries.Where(entry => entry.Text != changeColourEntry.Text).ToArray();
+
 						Project.ActiveProject.controller.Select(interactionContext as IMoveable, false);
 					}
 					else if (openDevPinContextMenu)

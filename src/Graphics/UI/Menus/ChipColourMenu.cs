@@ -6,7 +6,7 @@ using Seb.Vis.UI;
 
 namespace DLS.Graphics
 {
-	// Menu for changing the colour of a single chip. The chip is displayed in the selected colour while the menu is open.
+	// Menu for changing the colour of a single element. The element is displayed in the selected colour while the menu is open.
 	public static class ChipColourMenu
 	{
 		const float width = 18;
@@ -15,19 +15,19 @@ namespace DLS.Graphics
 		static readonly ColourSelector colourSelector = new("ChipColourMenu");
 
 		// ---- State ----
-		static SubChipInstance subChip;
+		static IColorable element;
 		static Color? originalColour;
 		static Color initialSelectedColour;
 		static bool drawOnRight;
 
 		public static void OnMenuOpened()
 		{
-			subChip = (SubChipInstance)ContextMenu.interactionContext;
-			originalColour = subChip.CustomColour;
-			colourSelector.SetColour(subChip.Colour);
+			element = (IColorable)ContextMenu.interactionContext;
+			originalColour = element.CustomColour;
+			colourSelector.SetColour(element.Colour);
 			initialSelectedColour = colourSelector.Colour;
 
-			// Keep the chip visible by drawing the menu on the opposite side of the screen (mouse is close to the chip, since this is opened from its context menu)
+			// Keep the element visible by drawing the menu on the opposite side of the screen (mouse is close to the element, since this is opened from its context menu)
 			drawOnRight = InputHelper.MousePos.x < Screen.width / 2f;
 		}
 
@@ -46,13 +46,13 @@ namespace DLS.Graphics
 				bool hasChanged = selectedColour != initialSelectedColour;
 				MenuHelper.DrawReservedMenuPanel(panelID, UI.GetCurrentBoundsScope());
 
-				subChip.CustomColour = hasChanged && result != MenuHelper.CancelConfirmResult.Cancel ? selectedColour : originalColour;
+				element.CustomColour = hasChanged && result != MenuHelper.CancelConfirmResult.Cancel ? selectedColour : originalColour;
 
 				if (result == MenuHelper.CancelConfirmResult.None) return;
 
 				if (result == MenuHelper.CancelConfirmResult.Confirm && hasChanged)
 				{
-					Project.ActiveProject.controller.ActiveDevChip.UndoController.RecordChangeColour(subChip, originalColour);
+					Project.ActiveProject.controller.ActiveDevChip.UndoController.RecordChangeColour(element, originalColour);
 				}
 
 				UIDrawer.SetActiveMenu(UIDrawer.MenuType.None);
