@@ -134,6 +134,7 @@ namespace DLS.Platform
 			{
 				Keys.Back => KeyCode.Backspace,
 				Keys.Tab => KeyCode.Tab,
+				Keys.F8 => KeyCode.F8,
 				Keys.Enter => KeyCode.Return,
 				Keys.Escape => KeyCode.Escape,
 				Keys.Space => KeyCode.Space,

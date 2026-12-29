@@ -22,6 +22,10 @@ namespace DLS.Graphics
 		public const int StarredChipsLocation_BottomBar = 0;
 		public const int StarredChipsLocation_Sidebar = 1;
 
+		public const int StraightWires_HoldKey = 0;
+		public const int StraightWires_IfGridShown = 1;
+		public const int StraightWires_Always = 2;
+
 		static readonly string[] PinDisplayOptions =
 		[
 			"Always",
@@ -77,6 +81,7 @@ namespace DLS.Graphics
 
 		static readonly string showGridLabel = "Show grid" + CreateShortcutString(InputHelper.ShortcutModifierName + "+G");
 		static readonly string starredChipsLocationLabel = "Show starred chips in" + CreateShortcutString(InputHelper.ShortcutModifierName + "+B");
+		static readonly string straightWiresLabel = "Straight wires" + CreateShortcutString("F8");
 		static readonly string simStatusLabel = "Sim Status" + CreateShortcutString("Ctrl+Space"); // (cmd+space is reserved by macOS)
 		static readonly Func<string, bool> integerInputValidator = ValidateIntegerInput;
 
@@ -122,7 +127,7 @@ namespace DLS.Graphics
 				DrawPanKeysEntry("Move view up / down", PanDirection.Up, PanDirection.Down);
 				DrawHeader("EDITING:");
 				int snappingMode = DrawNextWheel("Snap to grid", SnappingOptions, ID_Snapping);
-				int straightWireMode = DrawNextWheel("Straight wires", StraightWireOptions, ID_StraightWires);
+				int straightWireMode = DrawNextWheel(straightWiresLabel, StraightWireOptions, ID_StraightWires);
 
 				DrawHeader("SIMULATION:");
 				bool pauseSim = MenuHelper.LabeledOptionsWheel(simStatusLabel, labelCol, labelPosCurr, entrySize, ID_SimStatus, SimulationStatusOptions, settingFieldSize.x, true) == 1;
@@ -304,6 +309,12 @@ namespace DLS.Graphics
 			if (KeyboardShortcuts.ToggleSidebarShortcutTriggered && (inPrefsMenu || UIDrawer.ActiveMenu is UIDrawer.MenuType.None or UIDrawer.MenuType.BottomBarMenuPopup))
 			{
 				Project.ActiveProject.ToggleStarredChipsLocation();
+				anyChange = true;
+			}
+
+			if (KeyboardShortcuts.ToggleStraightWiresShortcutTriggered && (inPrefsMenu || UIDrawer.ActiveMenu is UIDrawer.MenuType.None or UIDrawer.MenuType.BottomBarMenuPopup))
+			{
+				Project.ActiveProject.ToggleStraightWires();
 				anyChange = true;
 			}
 

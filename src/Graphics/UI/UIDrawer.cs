@@ -92,6 +92,7 @@ namespace DLS.Graphics
 			{
 				if (showSimPausedBanner) SimPausedUI.DrawPausedBanner();
 				if (showViewedChipsBanner) ViewedChipsBar.DrawViewedChipsBanner(project, showSimPausedBanner);
+				StraightWiresIndicator.DrawIfEnabled(project);
 				StatusMessageUI.Draw();
 			}
 

@@ -512,8 +512,16 @@ namespace DLS.DigitalLogicSim
 			description.Prefs_StarredChipsLocation = SidebarUI.IsEnabled ? PreferencesMenu.StarredChipsLocation_BottomBar : PreferencesMenu.StarredChipsLocation_Sidebar;
 		}
 
+		public void ToggleStraightWires()
+		{
+			description.Prefs_StraightWires = StraightWiresEnabled ? PreferencesMenu.StraightWires_HoldKey : PreferencesMenu.StraightWires_Always;
+		}
+
 		public bool ShouldSnapToGrid => KeyboardShortcuts.SnapModeHeld || (description.Prefs_Snapping == 1 && ShowGrid) || description.Prefs_Snapping == 2;
-		public bool ForceStraightWires => KeyboardShortcuts.StraightLineModeHeld || (description.Prefs_StraightWires == 1 && ShowGrid) || description.Prefs_StraightWires == 2;
+		public bool ForceStraightWires => KeyboardShortcuts.StraightLineModeHeld || StraightWiresEnabled;
+
+		// Are wires always straight with the current preferences (without having to hold down the key)
+		public bool StraightWiresEnabled => (description.Prefs_StraightWires == PreferencesMenu.StraightWires_IfGridShown && ShowGrid) || description.Prefs_StraightWires == PreferencesMenu.StraightWires_Always;
 
 		public void NotifyExit()
 		{
