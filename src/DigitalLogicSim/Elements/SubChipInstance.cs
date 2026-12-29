@@ -329,6 +329,12 @@ namespace DLS.DigitalLogicSim
 				return Bounds2D.CreateFromCentreAndSize(Position, Size + Vector2.one * (DrawSettings.PinRadius * 2 + pad));
 			}
 
+			// Pins are inside of the circuit board
+			if (ChipType == ChipType.LCD_16x2)
+			{
+				return Bounds2D.CreateFromCentreAndSize(Position, Size + Vector2.one * (DrawSettings.ChipOutlineWidth + pad));
+			}
+
 			if (PowerSymbol.IsPowerType(ChipType))
 			{
 				Vector2 pinDir = OutputPins[0].ForwardDir;

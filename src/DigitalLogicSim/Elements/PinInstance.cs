@@ -25,6 +25,7 @@ namespace DLS.DigitalLogicSim
 		public PinColour Colour;
 		bool faceRight;
 		readonly bool isTransistorPin; // transistor pins have fixed positions, given by the circuit symbol
+		public readonly bool IsLcdPin; // pins of the LCD module have fixed positions along the top of its circuit board
 		public float LocalPosY;
 		public string Name;
 
@@ -41,6 +42,7 @@ namespace DLS.DigitalLogicSim
 			IsBusPin = parent is SubChipInstance { IsBus: true };
 			IsBidirectional = parent is SubChipInstance subChip && ElectricalState.IsElectricalType(subChip.ChipType);
 			isTransistorPin = parent is SubChipInstance { ChipType: ChipType.BC547 };
+			IsLcdPin = parent is SubChipInstance { ChipType: ChipType.LCD_16x2 };
 			faceRight = isSourcePin;
 			PinState.SetAllDisconnected(ref State);
 		}
@@ -50,6 +52,7 @@ namespace DLS.DigitalLogicSim
 			get
 			{
 				if (isTransistorPin) return TransistorSymbol.GetPinLayout(Address.PinID).forwardDir;
+				if (IsLcdPin) return Vector2.up;
 				Vector2 dir = faceRight ? Vector2.right : Vector2.left;
 				if (parent is not SubChipInstance subchip) return dir;
 				if (PowerSymbol.IsPowerType(subchip.ChipType)) dir = PowerSymbol.PinDir(subchip.ChipType);
@@ -66,6 +69,8 @@ namespace DLS.DigitalLogicSim
 					return devPin.PinPosition;
 				case SubChipInstance transistor when isTransistorPin:
 					return transistor.Position + TransistorSymbol.GetPinLayout(Address.PinID).pos;
+				case SubChipInstance lcd when IsLcdPin:
+					return lcd.Position + LcdModule.GetPinPos(Address.PinID);
 				case SubChipInstance power when PowerSymbol.IsPowerType(power.ChipType):
 					return power.Position + power.ApplyRotation(PowerSymbol.PinPos(power.ChipType));
 				case SubChipInstance subchip:

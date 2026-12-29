@@ -10,12 +10,19 @@ namespace DLS.DigitalLogicSim
 
 		public const string ElectricalComponentsCollectionName = "ELECTRICAL";
 
+		public const string DisplayCollectionName = "DISPLAY";
+
 		static readonly ChipType[] electricalComponents =
 		[
 			ChipType.BC547,
 			ChipType.Resistor,
 			ChipType.VCC,
 			ChipType.GND
+		];
+
+		static readonly ChipType[] displayModules =
+		[
+			ChipType.LCD_16x2
 		];
 
 		static readonly ChipType[] integratedCircuits =
@@ -78,11 +85,12 @@ namespace DLS.DigitalLogicSim
 					ChipType.Bus_4Bit,
 					ChipType.Bus_8Bit
 				),
-				CreateChipCollection("DISPLAY",
+				CreateChipCollection(DisplayCollectionName,
 					ChipType.SevenSegmentDisplay,
 					ChipType.DisplayDot,
 					ChipType.DisplayRGB,
-					ChipType.DisplayLED
+					ChipType.DisplayLED,
+					ChipType.LCD_16x2
 				),
 				CreateChipCollection("MEMORY",
 					ChipType.Rom_256x16
@@ -98,6 +106,7 @@ namespace DLS.DigitalLogicSim
 		{
 			AddMissingChips(collections, library, IntegratedCircuitsCollectionName, integratedCircuits);
 			AddMissingChips(collections, library, ElectricalComponentsCollectionName, electricalComponents);
+			AddMissingChips(collections, library, DisplayCollectionName, displayModules);
 		}
 
 		static void AddMissingChips(List<ChipCollection> collections, ChipLibrary library, string collectionName, ChipType[] chipTypes)

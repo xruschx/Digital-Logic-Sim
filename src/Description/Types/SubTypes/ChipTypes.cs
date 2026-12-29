@@ -70,6 +70,9 @@ namespace DLS.Description
 		BC547,
 		Resistor,
 		VCC,
-		GND
+		GND,
+
+		// ---- Display Modules ----
+		LCD_16x2
 	}
 }

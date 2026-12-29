@@ -106,7 +106,8 @@ namespace DLS.Graphics
 				}
 				else if (element is SubChipInstance subchip)
 				{
-					if (drawAllSubchipPinNames)
+					// (pin names of the LCD module are already printed on its circuit board)
+					if (drawAllSubchipPinNames && subchip.ChipType != ChipType.LCD_16x2)
 					{
 						foreach (PinInstance subChipPin in subchip.AllPins)
 						{
@@ -344,6 +345,22 @@ namespace DLS.Graphics
 			}
 		}
 
+		static void DrawLcdModule(SubChipInstance module)
+		{
+			LcdModule.DrawBoard(module);
+
+			foreach (PinInstance pin in module.AllPins)
+			{
+				DrawPin(pin);
+			}
+
+			// Mouse over detection
+			if (InputHelper.MouseInsideBounds_World(module.Position, module.Size) && InteractionState.PinUnderMouse?.parent != module)
+			{
+				InteractionState.NotifyElementUnderMouse(module);
+			}
+		}
+
 		public static void DrawSubChip(SubChipInstance subchip)
 		{
 			if (subchip.ChipType == ChipType.Resistor)
@@ -361,6 +378,12 @@ namespace DLS.Graphics
 			if (subchip.ChipType == ChipType.BC547)
 			{
 				DrawTransistor(subchip);
+				return;
+			}
+
+			if (subchip.ChipType == ChipType.LCD_16x2)
+			{
+				DrawLcdModule(subchip);
 				return;
 			}
 
@@ -545,6 +568,10 @@ namespace DLS.Graphics
 				}
 
 				bounds = DrawDisplay_LED(posWorld, scaleWorld, col);
+			}
+			else if (display.DisplayType == ChipType.LCD_16x2)
+			{
+				bounds = LcdModule.DrawDisplay(posWorld, scaleWorld, sim);
 			}
 
 			display.LastDrawBounds = bounds;
@@ -972,7 +999,8 @@ namespace DLS.Graphics
 				pinCol = ActiveTheme.PinInvalidCol;
 			}
 
-			Draw.Point(pinPos, PinRadius, pinCol);
+			if (pin.IsLcdPin) LcdModule.DrawPin(pinPos, pinCol == ActiveTheme.PinCol ? Color.white : pinCol);
+			else Draw.Point(pinPos, PinRadius, pinCol);
 		}
 
 		static void DrawMultiBitPin(PinInstance pin)

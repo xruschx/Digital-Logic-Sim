@@ -38,6 +38,7 @@ namespace DLS.Simulation
 			new DisplayRGBChip(),
 			new DisplayDotChip(),
 			new DisplayLEDChip(),
+			new LcdChip(),
 			// ---- Buses ----
 			new BusChip(ChipType.Bus_1Bit, PinBitCount.Bit1),
 			new BusTerminusChip(ChipType.BusTerminus_1Bit, PinBitCount.Bit1),
