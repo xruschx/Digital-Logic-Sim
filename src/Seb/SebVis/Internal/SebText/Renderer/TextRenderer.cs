@@ -160,8 +160,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.Internal.SebText.Renderer
 
 			public static bool operator ==(LayoutSettings a, LayoutSettings b) => a.Equals(b);
 			public static bool operator !=(LayoutSettings a, LayoutSettings b) => !a.Equals(b);
-
-			public static LayoutSettings CreateDefault(float fontSize) => new(fontSize, 1, 1, 1);
 		}
 	}
 }

@@ -145,38 +145,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 
 		//  --------------------------- Draw functions ---------------------------
 
-		public static void DrawSlider(Vector2 pos, Vector2 size, Anchor anchor, ref SliderState state)
-		{
-			Vector2 centre = CalculateCentre(pos, size, anchor);
-			(Vector2 centre, Vector2 size) ss = UIToScreenSpace(pos, size);
-
-			Draw.Quad(ss.centre, ss.size, Color.white);
-
-
-			Vector2 handlePos_ss = Vector2.Lerp(ss.centre + Vector2.left * ss.size.x / 2, ss.centre + Vector2.right * ss.size.x / 2, state.progressT);
-			float handleSize_ss = ss.size.y * 1.5f;
-
-			bool mouseOverHandle = InputHelper.MouseInPoint_ScreenSpace(handlePos_ss, handleSize_ss);
-			if (InputHelper.IsMouseDownThisFrame(MouseButton.Left) && mouseOverHandle)
-			{
-				state.handleSelected = true;
-			}
-			else if (InputHelper.IsMouseUpThisFrame(MouseButton.Left))
-			{
-				state.handleSelected = false;
-			}
-
-			if (state.handleSelected)
-			{
-				float minX = ss.centre.x - ss.size.x / 2;
-				float maxX = ss.centre.x + ss.size.x / 2;
-				state.progressT = (InputHelper.MousePos.x - minX) / (maxX - minX);
-			}
-
-			Draw.Point(handlePos_ss, handleSize_ss, mouseOverHandle || state.handleSelected ? Color.red : Color.yellow);
-			OnFinishedDrawingUIElement(centre, size);
-		}
-
 
 		public static ScrollBarState DrawScrollView(UIHandle scrollID, Vector2 pos, Vector2 size, float spacing, Anchor anchor, ScrollViewTheme theme, ScrollViewDrawElementFunc drawElementFunc, int count, bool hideScrollbarIfUnused = false)
 		{
@@ -830,95 +798,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 			return buttonPressIndex;
 		}
 
-		// A stateful version of Button, allowing for more complex behaviour like detecting if button was pressed and then later released
-		public static ButtonState Button_Stateful(UIHandle id, string text, ButtonTheme theme, Vector2 pos, Vector2 size, bool enabled, bool fitTextX, bool fitTextY, Anchor anchor)
-		{
-			ButtonState state = GetButtonState(id);
-			// --- Calculate centre and size in screen space ---
-			// Optionally resize button to fit text (given size is treated as padding in this case; text assumed single line)
-			if (fitTextX || fitTextY)
-			{
-				float minSizeX = Draw.CalculateTextBoundsSize(text.AsSpan(), theme.fontSize, theme.font).x;
-				float minSizeY = Draw.CalculateTextBoundsSize(MString.AsSpan(), theme.fontSize, theme.font).y;
-				float padX = minSizeY * theme.paddingScale.x;
-				float padY = minSizeY * theme.paddingScale.y;
-				if (fitTextX) size.x += minSizeX + padX;
-				if (fitTextY) size.y += minSizeY + padY;
-			}
-
-			Vector2 centre = CalculateCentre(pos, size, anchor);
-			(Vector2 centre, Vector2 size) ss = UIToScreenSpace(centre, size);
-
-			if (IsRendering)
-			{
-				float fontSize_ss = theme.fontSize * scale;
-
-				// --- Handle interation ---
-				bool mouseInsideMask = Draw.IsPointInsideActiveMask(InputHelper.MousePos);
-				bool mouseOver = mouseInsideMask && InputHelper.MouseInBounds_ScreenSpace(ss.centre, ss.size);
-				bool mouseIsDown = InputHelper.IsMouseHeld(MouseButton.Left);
-				if (InputHelper.IsMouseDownThisFrame(MouseButton.Left))
-				{
-					if (mouseOver) state.NotifyPressed();
-					else state.NotifyCancelled();
-				}
-
-				if (InputHelper.IsMouseUpThisFrame(MouseButton.Left))
-				{
-					if (mouseOver && state.isDown) state.NotifyReleased();
-					else state.NotifyCancelled();
-				}
-
-				// --- Draw ---
-				Color buttonCol = theme.buttonCols.GetCol(mouseOver, mouseIsDown, enabled);
-				Draw.Quad(ss.centre, ss.size, buttonCol);
-
-				Color textCol = theme.textCols.GetCol(mouseOver, mouseIsDown, enabled);
-				if (!string.IsNullOrEmpty(text))
-				{
-					Draw.Text(theme.font, text, fontSize_ss, ss.centre, Anchor.Centre, textCol);
-				}
-			}
-
-			// Update layout and return
-			OnFinishedDrawingUIElement(centre, size);
-			return state;
-		}
-
-		public static void DrawToggle(UIHandle id, Vector2 pos, float size, CheckboxTheme theme, Anchor anchor = Anchor.Centre)
-		{
-			Vector2 boxSize = Vector2.one * size;
-			Vector2 centre = CalculateCentre(pos, boxSize, anchor);
-
-			if (IsRendering)
-			{
-				bool state = GetOrCreateState(id, checkBoxStates);
-				(Vector2 centre, Vector2 size) ss = UIToScreenSpace(centre, boxSize);
-
-				if (InputHelper.MouseInBounds_ScreenSpace(ss.centre, ss.size))
-				{
-					if (InputHelper.IsMouseDownThisFrame(MouseButton.Left))
-					{
-						state = !state;
-						checkBoxStates[id] = state;
-					}
-				}
-
-				DrawPanel(centre, boxSize, Color.red);
-				DrawPanel(centre, Vector2.one * boxSize, Color.white);
-
-				if (!state)
-				{
-					float thickness = ss.size.y / 15;
-					float crossScale = ss.size.y * 0.3f;
-					Draw.Line(ss.centre - Vector2.one * crossScale, ss.centre + Vector2.one * crossScale, thickness, theme.tickCol);
-					Draw.Line(ss.centre + new Vector2(1, -1) * crossScale, ss.centre + new Vector2(-1, 1) * crossScale, thickness, theme.tickCol);
-				}
-			}
-
-			OnFinishedDrawingUIElement(centre, boxSize);
-		}
-
 		// Box that displays one of multiple supplied string values. Buttons on either side allow for moving between the options.
 		// Returns the index of the currently displayed element.
 		public static int WheelSelector(UIHandle id, Span<string> elements, Vector2 pos, Vector2 size, WheelSelectorTheme theme, Anchor anchor = Anchor.Centre, bool allowWrapAround = true, bool enabled = true)
@@ -968,11 +847,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 			return elementIndex;
 		}
 
-		public static void DrawCanvasRegion(Color col)
-		{
-			Draw.Quad(CalculateCentre(canvasBottomLeft, canvasSize, Anchor.BottomLeft), canvasSize, col);
-		}
-
 		public static void DrawLetterboxes()
 		{
 			Vector2 canvasTopRight = canvasBottomLeft + canvasSize;
@@ -1000,12 +874,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 		public static Vector2 UIToScreenSpace(Vector2 point) => canvasBottomLeft + point * scale;
 
 		static (Vector2 centre, Vector2 size) UIToScreenSpace(Vector2 centre, Vector2 size) => (canvasBottomLeft + centre * scale, size * scale);
-
-		public static float CalculateSizeToFitElements(float boundsSize, float spacing, int numElements)
-		{
-			if (numElements <= 0) return 0;
-			return (boundsSize - spacing * (numElements - 1)) / numElements;
-		}
 
 		public static string CreateColouredText(string text, Color color)
 		{

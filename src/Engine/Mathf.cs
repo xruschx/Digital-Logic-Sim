@@ -26,11 +26,8 @@ namespace DigitalLogicSimEvoMod.Engine
 
 		public static float Sqrt(float v) => MathF.Sqrt(v);
 		public static float Pow(float v, float p) => MathF.Pow(v, p);
-		public static float Log(float v) => MathF.Log(v);
 		public static float Sin(float v) => MathF.Sin(v);
 		public static float Cos(float v) => MathF.Cos(v);
-		public static float Asin(float v) => MathF.Asin(v);
-		public static float Atan2(float y, float x) => MathF.Atan2(y, x);
 
 		public static int RoundToInt(float v) => (int)Math.Round(v);
 	}

@@ -24,7 +24,6 @@ namespace DigitalLogicSimEvoMod.Engine
 		public static Color clear => new(0, 0, 0, 0);
 		public static Color red => new(1, 0, 0);
 		public static Color blue => new(0, 0, 1);
-		public static Color gray => new(0.5f, 0.5f, 0.5f);
 		public static Color magenta => new(1, 0, 1);
 		public static Color yellow => new(1, 0.92156863f, 0.015686275f);
 

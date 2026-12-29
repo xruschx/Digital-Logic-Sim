@@ -1,10 +1,6 @@
 using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using DigitalLogicSimEvoMod.Engine;
 using static System.Math;
-using static System.MathF;
-using Random = System.Random;
 
 namespace DigitalLogicSimEvoMod.Seb.Helpers
 {
@@ -18,20 +14,8 @@ namespace DigitalLogicSimEvoMod.Seb.Helpers
 			_ => v
 		};
 
-		/* OVERVIEW:
-		 * #Constants
-		 * #Easing
-		 * #ShapesAndLines2D
-		 * #Intersection-Distance-Contains
-		 * #RNGUtils
-		 * #StatsAndCounting
-		 * #Miscellaneous
-		 * #SphericalGeometry
-		 */
-
 		#region #Constants
 
-		const float PI = 3.1415926f;
 		const float Epsilon = 1.175494351E-38f;
 
 		#endregion
@@ -43,12 +27,6 @@ namespace DigitalLogicSimEvoMod.Seb.Helpers
 		#endregion
 
 		#region #ShapesAndLines2D
-
-		static bool TriangleIsClockwiseTest(Vector2 a, Vector2 b, Vector2 c) => Vector2.Dot(b - a, Perpendicular(c - b)) > 0;
-
-		static Vector2 Perpendicular(Vector2 v) => new(-v.y, v.x);
-
-
 
 		/// <summary>
 		///     Returns the signed area of a triangle in 2D space.
@@ -63,6 +41,7 @@ namespace DigitalLogicSimEvoMod.Seb.Helpers
 		 *	Vector2 basePerp = new Vector2(-baseEdge.y, baseEdge.x);
 		 *	return 0.5f * Vector2.Dot(basePerp, a - b);
 		 */
+
 		public static bool PointInCircle2D(Vector2 point, Vector2 circleCentre, float circleRadius) => (point - circleCentre).sqrMagnitude <= circleRadius * circleRadius;
 
 		/// <summary> Test if point p is inside the triangle (a, b, c) </summary>
@@ -134,96 +113,11 @@ namespace DigitalLogicSimEvoMod.Seb.Helpers
 			return (true, intersectionPoint);
 		}
 
-		static float Determinant(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
-
-
-
-		/// <summary> Returns -1 or +1 depending which side point p is of the line (a1, a2). Returns 0 if on line. </summary>
-		static int SideOfLine(Vector2 p, Vector2 a, Vector2 b)
-		{
-			float det = Determinant(b - a, p - a);
-			return Math.Sign(det);
-		}
-
-		#endregion
-
-		#region #RNGUtils
-
-		/// <summary> Random point on circumference of circle </summary>
-		static Vector2 RandomPointOnCircle(Random rng)
-		{
-			float angle = (float)rng.NextDouble() * 2 * PI;
-			float x = Mathf.Cos(angle);
-			float y = Mathf.Sin(angle);
-			return new Vector2(x, y);
-		}
-
-		/// <summary> Randomly shuffles the elements of the given array </summary>
-		static void ShuffleArray<T>(T[] array, Random rng)
-		{
-			// wikipedia.org/wiki/Fisher–Yates_shuffle#The_modern_algorithm
-			for (int i = 0; i < array.Length - 1; i++)
-			{
-				int randomIndex = rng.Next(i, array.Length);
-				(array[randomIndex], array[i]) = (array[i], array[randomIndex]); // Swap
-			}
-		}
-
-		/// <summary> Populates array with indices from 0 up to array.Length-1, but with the order shuffled randomly </summary>
-		static void PopulateWithUniqueRandomIndices(int[] array, Random rng)
-		{
-			for (int i = 0; i < array.Length; i++)
-			{
-				array[i] = i;
-			}
-
-			ShuffleArray(array, rng);
-		}
-
-		#endregion
-
-		#region #StatsAndCounting
-
-		/// <summary>
-		///     Returns a random value with normal distribution.
-		///     The mean determines the 'centre' of the distribution.
-		///     The standardDeviation controls the spread of the distribution (i.e. how likely it is to get values that are far from the mean).
-		///     See https://www.desmos.com/calculator/0dnzmd0x0h for example.
-		/// </summary>
-		static float RandomNormal(Random rng, float mean = 0, float standardDeviation = 1)
-		{
-			// Thanks to https://stackoverflow.com/a/6178290
-			float theta = 2 * Mathf.PI * (float)rng.NextDouble();
-			float rho = Mathf.Sqrt(-2 * Mathf.Log((float)rng.NextDouble()));
-			float scale = standardDeviation * rho;
-			return mean + scale * Mathf.Cos(theta);
-		}
-
 		#endregion
 
 		#region #VectorUtils
 
-		static Vector2 Rotate2D(Vector2 p, float angle)
-		{
-			float sinAngle = Sin(angle);
-			float cosAngle = Cos(angle);
-			Vector2 iHat = new(cosAngle, sinAngle);
-			Vector2 jHat = new(-sinAngle, cosAngle);
-			return iHat * p.x + jHat * p.y;
-		}
-
 		public static Vector2 Abs(Vector2 vec) => new(MathF.Abs(vec.x), MathF.Abs(vec.y));
-
-		#endregion
-
-		#region SphericalGeometry
-
-		/// <summary>
-		///     Returns the length of the shortest arc between two points on the surface of a unit sphere.
-		/// </summary>
-		static float ArcLengthBetweenPointsOnUnitSphere(Vector3 a, Vector3 b) =>
-			// Thanks to https://www.movable-type.co.uk/scripts/latlong-vectors.html
-			Mathf.Atan2(Vector3.Cross(a, b).magnitude, Vector3.Dot(a, b));
 
 		#endregion
 
@@ -236,15 +130,7 @@ namespace DigitalLogicSimEvoMod.Seb.Helpers
 
 		public static float AbsoluteMax(float a, float b) => Mathf.Abs(a) > Mathf.Abs(b) ? a : b;
 
-
-		static Vector3 RotateAroundAxis(Vector3 point, Vector3 axis, float sinAngle, float cosAngle) =>
-			// Rodrigues' rotation formula: https://en.wikipedia.org/wiki/Rodrigues%27_rotation_formula
-			point * cosAngle + Vector3.Cross(axis, point) * sinAngle + axis * Vector3.Dot(axis, point) * (1 - cosAngle);
-
 		static bool ApproximatelyEqual(float a, float b) => Math.Abs(a - b) < Epsilon;
-		static float Min(float a, float b) => a < b ? a : b;
-		static float Max(float a, float b) => a > b ? a : b;
-
 
 		static float Clamp01(float t) => Clamp(t, 0, 1);
 		static float Square(float x) => x * x;

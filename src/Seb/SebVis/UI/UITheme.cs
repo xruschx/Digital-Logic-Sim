@@ -17,11 +17,6 @@ namespace DigitalLogicSimEvoMod.Seb.SebVis.UI
 	}
 
 
-	public struct CheckboxTheme
-	{
-		public Color tickCol;
-	}
-
 	public struct WheelSelectorTheme
 	{
 		public ButtonTheme buttonTheme;

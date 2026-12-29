@@ -4,43 +4,10 @@ namespace DigitalLogicSimEvoMod.Seb.Types
 {
 	public class Pool<T> where T : new()
 	{
-		readonly Queue<T> available;
-		readonly HashSet<T> inUse;
+		readonly Queue<T> available = [];
 
+		public T GetNextAvailableOrCreate() => available.TryDequeue(out T item) ? item : new T();
 
-		public Pool()
-		{
-			available = new Queue<T>();
-			inUse = [];
-		}
-
-
-		bool HasAvailable() => available.Count > 0;
-
-		T GetNextAvailable()
-		{
-			T pooledItem = available.Dequeue();
-			inUse.Add(pooledItem);
-			return pooledItem;
-		}
-
-		public T GetNextAvailableOrCreate()
-		{
-			if (HasAvailable())
-			{
-				return GetNextAvailable();
-			}
-
-			T newItem = new();
-
-			inUse.Add(newItem);
-			return newItem;
-		}
-
-		public void Return(T item)
-		{
-			available.Enqueue(item);
-			inUse.Remove(item);
-		}
+		public void Return(T item) => available.Enqueue(item);
 	}
 }
