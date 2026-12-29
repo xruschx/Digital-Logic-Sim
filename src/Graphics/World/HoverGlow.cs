@@ -7,7 +7,7 @@ namespace DLS.Graphics
 	// Subtle glow around the element which is currently under the mouse (must be drawn before the element itself)
 	public static class HoverGlow
 	{
-		public const float Size = 0.1f; // distance by which the glow extends past the element
+		public const float Size = 0.03f; // distance by which the glow extends past the element
 		public const int NumSteps = 5;
 
 		const float stepAlpha = 0.055f;
