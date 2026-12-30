@@ -15,6 +15,7 @@ namespace DigitalLogicSimEvoMod.Description.Types
 		// Prefs
 		public int Prefs_MainPinNamesDisplayMode;
 		public int Prefs_ChipPinNamesDisplayMode;
+		public bool Prefs_HideGateNames; // (names are shown by default, including in projects from before this option was added)
 		public int Prefs_GridDisplayMode;
 		public int Prefs_StarredChipsLocation;
 		public int Prefs_Snapping;

@@ -1,6 +1,8 @@
 using DigitalLogicSimEvoMod.Description.Types.SubTypes;
 using DigitalLogicSimEvoMod.Elements;
 using DigitalLogicSimEvoMod.Engine;
+using DigitalLogicSimEvoMod.Projects;
+using DigitalLogicSimEvoMod.Seb.Helpers;
 using DigitalLogicSimEvoMod.Seb.SebVis;
 using static DigitalLogicSimEvoMod.Graphics.DrawSettings;
 
@@ -25,6 +27,9 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 		const float fontSizePinLetter = 0.16f;
 		const float letterX = 0.54f;
 		const float letterOffsetY = 0.13f;
+
+		// Name of the gate inside of the body
+		const float fontSizeName = 0.165f;
 
 		const int curveResolution = 32;
 
@@ -63,7 +68,22 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 			DrawOutline(gate, lineThickness, lineCol);
 			if (HasBubble(gate.ChipType)) Draw.Point(centre + bubblePos, bubbleRadius - lineThickness, Color.white);
 
+			if (Project.ActiveProject.ShowGateNames) DrawName(gate, bodyCol);
 			if (gate.ShowPinLabels) DrawLetters(gate);
+		}
+
+		static void DrawName(SubChipInstance gate, Color bodyCol)
+		{
+			// The bodies aren't symmetrical, so the space for the name isn't in the centre
+			float offsetX = gate.ChipType switch
+			{
+				ChipType.And or ChipType.Nand => -0.03f,
+				ChipType.Not => -0.13f,
+				_ => 0
+			};
+
+			Color col = ColHelper.ShouldUseBlackText(bodyCol) ? Color.black : Color.white;
+			Draw.Text(FontBold, gate.Description.Name, fontSizeName, gate.Position + new Vector2(offsetX, 0), Anchor.TextCentre, col);
 		}
 
 		public static void DrawGlow(SubChipInstance gate)

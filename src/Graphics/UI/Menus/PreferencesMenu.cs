@@ -13,9 +13,10 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 {
 	public static class PreferencesMenu
 	{
-		const float entrySpacing = 0.5f;
+		const float entryHeight = 2.5f;
+		const float entrySpacing = 0.45f;
 		const float menuWidth = 55;
-		const float verticalOffset = 26;
+		const float verticalOffset = 25.5f;
 
 		public const int DisplayMode_Always = 0;
 		public const int DisplayMode_OnHover = 1;
@@ -35,7 +36,7 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 			"F7 to Toggle",
 		];
 
-		static readonly string[] GridDisplayOptions =
+		static readonly string[] OffOnOptions =
 		[
 			"Off",
 			"On"
@@ -67,12 +68,13 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 			"Paused"
 		];
 
-		static readonly Vector2 entrySize = new(menuWidth, DrawSettings.SelectorWheelHeight);
+		static readonly Vector2 entrySize = new(menuWidth, entryHeight);
 		static readonly Vector2 settingFieldSize = new(entrySize.x / 3, entrySize.y);
 
 		// ---- State ----
 		static readonly UIHandle ID_MainPinNames = new("PREFS_MainPinNames");
 		static readonly UIHandle ID_ChipPinNames = new("PREFS_ChipPinNames");
+		static readonly UIHandle ID_GateNames = new("PREFS_GateNames");
 		static readonly UIHandle ID_GridDisplay = new("PREFS_GridDisplay");
 		static readonly UIHandle ID_StarredChipsLocation = new("PREFS_StarredChipsLocation");
 		static readonly UIHandle ID_Snapping = new("PREFS_Snapping");
@@ -123,7 +125,8 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 				DrawHeader("DISPLAY:");
 				int mainPinNamesMode = DrawNextWheel("Show I/O pin names", PinDisplayOptions, ID_MainPinNames);
 				int chipPinNamesMode = DrawNextWheel("Show chip pin names", PinDisplayOptions, ID_ChipPinNames);
-				int gridDisplayMode = DrawNextWheel(showGridLabel, GridDisplayOptions, ID_GridDisplay);
+				bool showGateNames = DrawNextWheel("Show logic gate names", OffOnOptions, ID_GateNames) == 1;
+				int gridDisplayMode = DrawNextWheel(showGridLabel, OffOnOptions, ID_GridDisplay);
 				int starredChipsLocation = DrawNextWheel(starredChipsLocationLabel, StarredChipsLocationOptions, ID_StarredChipsLocation);
 				DrawPanKeysEntry("Move view left / right", PanDirection.Left, PanDirection.Right);
 				DrawPanKeysEntry("Move view up / down", PanDirection.Up, PanDirection.Down);
@@ -162,6 +165,7 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 				// Assign changes immediately so can see them take effect in background
 				project.description.Prefs_MainPinNamesDisplayMode = mainPinNamesMode;
 				project.description.Prefs_ChipPinNamesDisplayMode = chipPinNamesMode;
+				project.description.Prefs_HideGateNames = !showGateNames;
 				project.description.Prefs_GridDisplayMode = gridDisplayMode;
 				project.description.Prefs_StarredChipsLocation = starredChipsLocation;
 				project.description.Prefs_Snapping = snappingMode;
@@ -286,6 +290,7 @@ namespace DigitalLogicSimEvoMod.Graphics.UI.Menus
 			// -- Wheels
 			Seb.SebVis.UI.UI.GetWheelSelectorState(ID_MainPinNames).index = projDesc.Prefs_MainPinNamesDisplayMode;
 			Seb.SebVis.UI.UI.GetWheelSelectorState(ID_ChipPinNames).index = projDesc.Prefs_ChipPinNamesDisplayMode;
+			Seb.SebVis.UI.UI.GetWheelSelectorState(ID_GateNames).index = projDesc.Prefs_HideGateNames ? 0 : 1;
 			Seb.SebVis.UI.UI.GetWheelSelectorState(ID_GridDisplay).index = projDesc.Prefs_GridDisplayMode;
 			Seb.SebVis.UI.UI.GetWheelSelectorState(ID_StarredChipsLocation).index = projDesc.Prefs_StarredChipsLocation;
 			Seb.SebVis.UI.UI.GetWheelSelectorState(ID_Snapping).index = projDesc.Prefs_Snapping;

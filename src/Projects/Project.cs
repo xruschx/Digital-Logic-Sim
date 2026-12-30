@@ -42,6 +42,7 @@ namespace DigitalLogicSimEvoMod.Projects
 
 		// ---- Display state ----
 		public bool ShowGrid => description.Prefs_GridDisplayMode == 1;
+		public bool ShowGateNames => !description.Prefs_HideGateNames;
 		public bool PinNameDisplayIsToggledOn;
 
 		// ---- Chip view / edit state ----
