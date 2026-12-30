@@ -30,6 +30,7 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 
 		// Name of the gate inside of the body
 		const float fontSizeName = 0.165f;
+		const float blackNameLuminance = 0.75f; // names are white, except on very bright bodies (where white would be unreadable)
 
 		const int curveResolution = 32;
 
@@ -68,11 +69,11 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 			DrawOutline(gate, lineThickness, lineCol);
 			if (HasBubble(gate.ChipType)) Draw.Point(centre + bubblePos, bubbleRadius - lineThickness, Color.white);
 
-			if (Project.ActiveProject.ShowGateNames) DrawName(gate, bodyCol);
+			if (Project.ActiveProject.ShowGateNames) DrawName(gate);
 			if (gate.ShowPinLabels) DrawLetters(gate);
 		}
 
-		static void DrawName(SubChipInstance gate, Color bodyCol)
+		static void DrawName(SubChipInstance gate)
 		{
 			// The bodies aren't symmetrical, so the space for the name isn't in the centre
 			float offsetX = gate.ChipType switch
@@ -82,7 +83,7 @@ namespace DigitalLogicSimEvoMod.Graphics.World
 				_ => 0
 			};
 
-			Color col = ColHelper.ShouldUseBlackText(bodyCol) ? Color.black : Color.white;
+			Color col = ColHelper.ShouldUseBlackText(gate.Colour, blackNameLuminance) ? Color.black : Color.white;
 			Draw.Text(FontBold, gate.Description.Name, fontSizeName, gate.Position + new Vector2(offsetX, 0), Anchor.TextCentre, col);
 		}
 

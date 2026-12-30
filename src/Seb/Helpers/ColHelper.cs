@@ -54,7 +54,7 @@ namespace DigitalLogicSimEvoMod.Seb.Helpers
 		}
 
 
-		public static bool ShouldUseBlackText(Color backgroundCol) => Luminance(backgroundCol) > 0.57f;
+		public static bool ShouldUseBlackText(Color backgroundCol, float luminanceThreshold = 0.57f) => Luminance(backgroundCol) > luminanceThreshold;
 
 		static float Luminance(Color col) => 0.2126f * col.r + 0.7152f * col.g + 0.0722f * col.b;
 
